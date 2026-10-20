@@ -1,10 +1,10 @@
 {
   "$meta": {
-    "source_digest": "17692e50578a8d5c42a3bd1abba1f97d496f6470f9c5e971bdbf92404374f24a",
-    "measured_commit": "f9b88250a5",
+    "source_digest": "8b60f85a1ce019af80c1d577cff7cbea37ee09c1c5565f6a383c890631e8fbf1",
+    "measured_commit": "5751507fa3",
     "generated_by": "desde la raiz del repo (factuarea), con el documento congelado en backend/api.json:  python3 -c 'import json;O=\"backend/docs/api/v1-command-tree-manifest.json\";m=json.load(open(O))[\"$meta\"];d=json.load(open(\"backend/api.json\"));M=[\"get\",\"post\",\"put\",\"patch\",\"delete\"];ops=[{\"operation_id\":o[\"operationId\"],\"method\":x.upper(),\"path\":p,\"path_params\":[q[\"name\"] for q in o.get(\"parameters\",[]) if q.get(\"in\")==\"path\"],\"command\":\" \".join([\"factuarea\"]+[s.replace(\"_\",\"-\") for s in o[\"operationId\"].removeprefix(\"public-api.v1.\").split(\".\")])} for p,it in d[\"paths\"].items() for x in M if it.get(x) for o in [it[x]]];m[\"operations\"]=len(ops);m[\"paths\"]=len(d[\"paths\"]);json.dump({\"$meta\":m,\"operations\":ops},open(O,\"w\"),indent=2,ensure_ascii=False);open(O,\"a\").write(\"\\n\")'  -- el programa RECONSTRUYE operations[] desde backend/api.json y CONSERVA literalmente $meta.source_digest, $meta.measured_commit y $meta.generated_by del fichero existente, asi que regenerarlo es idempotente. source_digest es el sha256 CANONICO del documento (parsear -> ordenar claves recursivamente -> descartar x-codeSamples -> serializar sin espacios -> sha256; `canonicalize` de ../factuarea-node/scripts/spec-sync.mjs), NUNCA el sha256 crudo del fichero, que para el mismo contrato cambia con el sangrado. NO EDITAR A MANO: el gate ../factuarea-cli/internal/cmd/axis_tree_test.go compara este manifiesto contra el arbol de comandos de la CLI y re-deriva cada `command` desde su `operation_id`.",
-    "operations": 830,
-    "paths": 666
+    "operations": 851,
+    "paths": 687
   },
   "operations": [
     {
@@ -3344,6 +3344,82 @@
       "command": "factuarea delivery-notes pdf"
     },
     {
+      "operation_id": "public-api.v1.purchase_orders.imports.errors",
+      "method": "GET",
+      "path": "/companies/{company}/purchase-orders/imports/{id}/errors.csv",
+      "path_params": [
+        "company",
+        "id"
+      ],
+      "command": "factuarea purchase-orders imports errors"
+    },
+    {
+      "operation_id": "public-api.v1.sales_orders.imports.errors",
+      "method": "GET",
+      "path": "/companies/{company}/sales-orders/imports/{id}/errors.csv",
+      "path_params": [
+        "company",
+        "id"
+      ],
+      "command": "factuarea sales-orders imports errors"
+    },
+    {
+      "operation_id": "public-api.v1.warehouses.imports.errors",
+      "method": "GET",
+      "path": "/companies/{company}/warehouses/imports/{id}/errors.csv",
+      "path_params": [
+        "company",
+        "id"
+      ],
+      "command": "factuarea warehouses imports errors"
+    },
+    {
+      "operation_id": "public-api.v1.warehouse_stock.imports.errors",
+      "method": "GET",
+      "path": "/companies/{company}/warehouse-stock/imports/{id}/errors.csv",
+      "path_params": [
+        "company",
+        "id"
+      ],
+      "command": "factuarea warehouse-stock imports errors"
+    },
+    {
+      "operation_id": "public-api.v1.purchase_orders.import_template",
+      "method": "GET",
+      "path": "/companies/{company}/purchase-orders/import/template",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea purchase-orders import-template"
+    },
+    {
+      "operation_id": "public-api.v1.sales_orders.import_template",
+      "method": "GET",
+      "path": "/companies/{company}/sales-orders/import/template",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea sales-orders import-template"
+    },
+    {
+      "operation_id": "public-api.v1.warehouses.import_template",
+      "method": "GET",
+      "path": "/companies/{company}/warehouses/import/template",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea warehouses import-template"
+    },
+    {
+      "operation_id": "public-api.v1.warehouse_stock.import_template",
+      "method": "GET",
+      "path": "/companies/{company}/warehouse-stock/import/template",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea warehouse-stock import-template"
+    },
+    {
       "operation_id": "public-api.v1.invoices.facturae",
       "method": "GET",
       "path": "/companies/{company}/invoices/{invoice}/facturae",
@@ -4239,6 +4315,46 @@
       "command": "factuarea time-balances employee"
     },
     {
+      "operation_id": "public-api.v1.purchase_orders.imports.show",
+      "method": "GET",
+      "path": "/companies/{company}/purchase-orders/imports/{id}",
+      "path_params": [
+        "company",
+        "id"
+      ],
+      "command": "factuarea purchase-orders imports show"
+    },
+    {
+      "operation_id": "public-api.v1.sales_orders.imports.show",
+      "method": "GET",
+      "path": "/companies/{company}/sales-orders/imports/{id}",
+      "path_params": [
+        "company",
+        "id"
+      ],
+      "command": "factuarea sales-orders imports show"
+    },
+    {
+      "operation_id": "public-api.v1.warehouses.imports.show",
+      "method": "GET",
+      "path": "/companies/{company}/warehouses/imports/{id}",
+      "path_params": [
+        "company",
+        "id"
+      ],
+      "command": "factuarea warehouses imports show"
+    },
+    {
+      "operation_id": "public-api.v1.warehouse_stock.imports.show",
+      "method": "GET",
+      "path": "/companies/{company}/warehouse-stock/imports/{id}",
+      "path_params": [
+        "company",
+        "id"
+      ],
+      "command": "factuarea warehouse-stock imports show"
+    },
+    {
       "operation_id": "public-api.v1.face_submissions.show",
       "method": "GET",
       "path": "/companies/{company}/face-submissions/{faceSubmission}",
@@ -4789,6 +4905,42 @@
       "command": "factuarea projects tasks import"
     },
     {
+      "operation_id": "public-api.v1.purchase_orders.import",
+      "method": "POST",
+      "path": "/companies/{company}/purchase-orders/import",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea purchase-orders import"
+    },
+    {
+      "operation_id": "public-api.v1.sales_orders.import",
+      "method": "POST",
+      "path": "/companies/{company}/sales-orders/import",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea sales-orders import"
+    },
+    {
+      "operation_id": "public-api.v1.warehouse_stock.import",
+      "method": "POST",
+      "path": "/companies/{company}/warehouse-stock/import",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea warehouse-stock import"
+    },
+    {
+      "operation_id": "public-api.v1.warehouses.import",
+      "method": "POST",
+      "path": "/companies/{company}/warehouses/import",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea warehouses import"
+    },
+    {
       "operation_id": "public-api.v1.account.invitations.list",
       "method": "GET",
       "path": "/accounts/{account}/invitations",
@@ -5023,6 +5175,15 @@
         "company"
       ],
       "command": "factuarea verifactu certificates upload"
+    },
+    {
+      "operation_id": "public-api.v1.stock_movements.list",
+      "method": "GET",
+      "path": "/companies/{company}/stock-movements",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea stock-movements list"
     },
     {
       "operation_id": "public-api.v1.stripe_autoinvoicing.accounts.list",
@@ -6140,6 +6301,15 @@
       "command": "factuarea products base-unit-replacement preview"
     },
     {
+      "operation_id": "public-api.v1.purchase_orders.preview_import",
+      "method": "POST",
+      "path": "/companies/{company}/purchase-orders/import/preview",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea purchase-orders preview-import"
+    },
+    {
       "operation_id": "public-api.v1.recurring_invoices.preview",
       "method": "GET",
       "path": "/companies/{company}/recurring-invoices/{recurring_invoice}/preview",
@@ -6148,6 +6318,15 @@
         "recurring_invoice"
       ],
       "command": "factuarea recurring-invoices preview"
+    },
+    {
+      "operation_id": "public-api.v1.sales_orders.preview_import",
+      "method": "POST",
+      "path": "/companies/{company}/sales-orders/import/preview",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea sales-orders preview-import"
     },
     {
       "operation_id": "public-api.v1.projects.time_invoices.preview",
@@ -6167,6 +6346,24 @@
         "company"
       ],
       "command": "factuarea tax-reports preview"
+    },
+    {
+      "operation_id": "public-api.v1.warehouses.preview_import",
+      "method": "POST",
+      "path": "/companies/{company}/warehouses/import/preview",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea warehouses preview-import"
+    },
+    {
+      "operation_id": "public-api.v1.warehouse_stock.preview_import",
+      "method": "POST",
+      "path": "/companies/{company}/warehouse-stock/import/preview",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea warehouse-stock preview-import"
     },
     {
       "operation_id": "public-api.v1.price-lists.items.purge_retired",
