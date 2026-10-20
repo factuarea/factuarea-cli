@@ -3532,6 +3532,10 @@
       {
         "name": "sort",
         "type": "string"
+      },
+      {
+        "name": "list_state",
+        "type": "string"
       }
     ],
     "irreversible": false,
@@ -4831,6 +4835,10 @@
         "type": "string"
       },
       {
+        "name": "has_rejections",
+        "type": "boolean"
+      },
+      {
         "name": "sort",
         "type": "string"
       },
@@ -5084,6 +5092,10 @@
       },
       {
         "name": "discard_reason",
+        "type": "string"
+      },
+      {
+        "name": "store_id",
         "type": "string"
       },
       {
@@ -8616,6 +8628,18 @@
         "type": "string"
       },
       {
+        "name": "purchase_order_id",
+        "type": "string"
+      },
+      {
+        "name": "match_status",
+        "type": "string"
+      },
+      {
+        "name": "match_status[in]",
+        "type": "string"
+      },
+      {
         "name": "sort",
         "type": "string"
       },
@@ -9177,6 +9201,83 @@
     "irreversible": false,
     "mutating": false,
     "operation_id": "public-api.v1.purchase_orders.find_by_supplier_reference",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea purchase-orders import",
+    "flags": [],
+    "irreversible": true,
+    "mutating": true,
+    "operation_id": "public-api.v1.purchase_orders.import",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea purchase-orders preview-import",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "public-api.v1.purchase_orders.preview_import",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": true,
+    "command": "factuarea purchase-orders import-template",
+    "flags": [],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.purchase_orders.import_template",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "id"
+    ],
+    "binary": false,
+    "command": "factuarea purchase-orders imports show",
+    "flags": [],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.purchase_orders.imports.show",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "id"
+    ],
+    "binary": true,
+    "command": "factuarea purchase-orders imports errors",
+    "flags": [],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.purchase_orders.imports.errors",
     "optional_args": {
       "company": "--company"
     },
@@ -10821,6 +10922,10 @@
         "type": "string"
       },
       {
+        "name": "origin_id",
+        "type": "string"
+      },
+      {
         "name": "reason",
         "type": "string"
       },
@@ -11349,6 +11454,83 @@
     "irreversible": false,
     "mutating": false,
     "operation_id": "public-api.v1.sales_orders.find_by_external_id",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea sales-orders import",
+    "flags": [],
+    "irreversible": true,
+    "mutating": true,
+    "operation_id": "public-api.v1.sales_orders.import",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea sales-orders preview-import",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "public-api.v1.sales_orders.preview_import",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": true,
+    "command": "factuarea sales-orders import-template",
+    "flags": [],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.sales_orders.import_template",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "id"
+    ],
+    "binary": false,
+    "command": "factuarea sales-orders imports show",
+    "flags": [],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.sales_orders.imports.show",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "id"
+    ],
+    "binary": true,
+    "command": "factuarea sales-orders imports errors",
+    "flags": [],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.sales_orders.imports.errors",
     "optional_args": {
       "company": "--company"
     },
@@ -12025,6 +12207,66 @@
       "company"
     ],
     "binary": false,
+    "command": "factuarea stock-movements list",
+    "flags": [
+      {
+        "name": "limit",
+        "type": "integer"
+      },
+      {
+        "name": "starting_after",
+        "type": "string"
+      },
+      {
+        "name": "direction",
+        "type": "string"
+      },
+      {
+        "name": "product_id",
+        "type": "string"
+      },
+      {
+        "name": "warehouse_id",
+        "type": "string"
+      },
+      {
+        "name": "reason",
+        "type": "string"
+      },
+      {
+        "name": "reason[in]",
+        "type": "string"
+      },
+      {
+        "name": "source_type",
+        "type": "string"
+      },
+      {
+        "name": "source_type[in]",
+        "type": "string"
+      },
+      {
+        "name": "occurred_at[gte]",
+        "type": "string"
+      },
+      {
+        "name": "occurred_at[lte]",
+        "type": "string"
+      }
+    ],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.stock_movements.list",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": true
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
     "command": "factuarea stock-reservations list",
     "flags": [
       {
@@ -12229,6 +12471,14 @@
       },
       {
         "name": "status[in]",
+        "type": "string"
+      },
+      {
+        "name": "warehouse_id",
+        "type": "string"
+      },
+      {
+        "name": "warehouse_id[in]",
         "type": "string"
       },
       {
@@ -16083,6 +16333,83 @@
       "company"
     ],
     "binary": false,
+    "command": "factuarea warehouse-stock import",
+    "flags": [],
+    "irreversible": true,
+    "mutating": true,
+    "operation_id": "public-api.v1.warehouse_stock.import",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea warehouse-stock preview-import",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "public-api.v1.warehouse_stock.preview_import",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": true,
+    "command": "factuarea warehouse-stock import-template",
+    "flags": [],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.warehouse_stock.import_template",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "id"
+    ],
+    "binary": false,
+    "command": "factuarea warehouse-stock imports show",
+    "flags": [],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.warehouse_stock.imports.show",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "id"
+    ],
+    "binary": true,
+    "command": "factuarea warehouse-stock imports errors",
+    "flags": [],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.warehouse_stock.imports.errors",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
     "command": "factuarea warehouses list",
     "flags": [
       {
@@ -16190,6 +16517,83 @@
     "irreversible": false,
     "mutating": false,
     "operation_id": "public-api.v1.warehouses.find_by_code",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea warehouses import",
+    "flags": [],
+    "irreversible": true,
+    "mutating": true,
+    "operation_id": "public-api.v1.warehouses.import",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea warehouses preview-import",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "public-api.v1.warehouses.preview_import",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": true,
+    "command": "factuarea warehouses import-template",
+    "flags": [],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.warehouses.import_template",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "id"
+    ],
+    "binary": false,
+    "command": "factuarea warehouses imports show",
+    "flags": [],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.warehouses.imports.show",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "id"
+    ],
+    "binary": true,
+    "command": "factuarea warehouses imports errors",
+    "flags": [],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.warehouses.imports.errors",
     "optional_args": {
       "company": "--company"
     },
