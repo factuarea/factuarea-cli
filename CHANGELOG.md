@@ -11,6 +11,81 @@ anteriores (hasta `v0.4.0`) no tienen entrada aquí.
 
 ## [Unreleased]
 
+### Añadido
+
+- **El árbol de comandos pasa a 851 operaciones en 687 paths** (digest canónico
+  `8b60f85a1ce019af80c1d577cff7cbea37ee09c1c5565f6a383c890631e8fbf1`), frente
+  a las 830 operaciones y 666 paths de la entrada «Comandos del ERP omnicanal»
+  de la `0.9.0`: 21 comandos nuevos y ninguno retirado. Los 21 son los 20 de
+  importación por entidad y el listado de movimientos de stock de la empresa
+  (más abajo). Los comandos de importación y los nuevos ya van en el manifiesto
+  de `factuarea commands --json`, con su `required_scope` y sus marcas.
+
+- **Importación por entidad: 20 comandos en cuatro grupos.** Cada entidad
+  (`warehouses`, `warehouse-stock`, `sales-orders` y `purchase-orders`) publica
+  los mismos cinco comandos: vista previa, ejecución, plantilla y consulta y
+  descarga de errores de una importación.
+
+  | Grupo | Comandos | Scope |
+  | --- | --- | --- |
+  | `warehouses` | `import`, `preview-import` | `warehouses:write` |
+  | `warehouses` | `import-template`, `imports show`, `imports errors` | `warehouses:read` |
+  | `warehouse-stock` | `import`, `preview-import` | `warehouses:write` |
+  | `warehouse-stock` | `import-template`, `imports show`, `imports errors` | `warehouses:read` |
+  | `sales-orders` | `import`, `preview-import` | `sales_orders:write` |
+  | `sales-orders` | `import-template`, `imports show`, `imports errors` | `sales_orders:read` |
+  | `purchase-orders` | `import`, `preview-import` | `purchase_orders:write` |
+  | `purchase-orders` | `import-template`, `imports show`, `imports errors` | `purchase_orders:read` |
+
+  Las cuatro ejecuciones (`import`) son irreversibles y piden `--confirm` con
+  la empresa; la vista previa no escribe. La plantilla y la descarga de errores
+  son binarias (CSV): se guardan con `-o`. El fichero va por `--file-file` y los
+  campos de texto del formulario, por `-d` como objeto JSON plano.
+
+- **DeCA propuesto desde un traspaso.** `transport-documents create` acepta
+  `--stock-transfer-ids` (lista separada por comas) junto a `--delivery-note-ids`.
+  El almacén de origen de cada envío viaja en `shipments[].origin_warehouse_id`,
+  por `-d/--data-file`, en `create`, `update` y `modify`.
+
+- **Catorce tipos de vínculo de tarea.** `tasks entity-links create` (y
+  `entity_link.type` de `tasks create`) y el filtro `--entity_type` de
+  `tasks linked` aceptan `invoice`, `quote`, `proforma`, `delivery_note`,
+  `purchase_invoice`, `recurring_invoice`, `contact`, `product`, `employee`,
+  `sales_order`, `purchase_order`, `return_order`, `goods_receipt` y
+  `stock_transfer`.
+
+- **Pedido sugerido del escáner.** `purchase-scans show` publica en
+  `order_matching` la referencia leída (`order_reference`), el pedido elegido
+  (`purchase_order_id`), el sugerido por la conversión automática
+  (`suggested_purchase_order_id`) y sus candidatos. Se corrigen en la revisión
+  con `fields.order_reference` y `fields.purchase_order_id` de
+  `purchase-scans review`, y `purchase-scans convert` acepta `--purchase-order-id`
+  (pide además el scope `purchase_orders:write`).
+
+- **Movimientos de stock de la empresa y opciones nuevas de la segunda ronda.**
+  - `factuarea stock-movements list` (scope `products:read`) lista el libro de
+    movimientos de toda la empresa, con `--direction`, `--product_id`,
+    `--warehouse_id`, `--reason` y `--reason[in]`, `--source_type` y
+    `--source_type[in]`, y `--occurred_at[gte]` / `--occurred_at[lte]` para acotar
+    un periodo. Es un grupo propio: `products stock-movements list` sigue siendo
+    el de un artículo.
+  - `carriers create` y `carriers update` admiten `--tax-id` y la dirección del
+    transportista (`--address.line`, `--address.postal-code`, `--address.city`,
+    `--address.province` y `--address.country`).
+  - `purchase-orders close` admite `--reason`, el motivo del cierre.
+  - `products create` y `products update` admiten `--default-warehouse-id`, el
+    almacén por defecto del artículo.
+  - Filtros de listado nuevos: `stock-transfers list` con `--warehouse_id` y
+    `--warehouse_id[in]` (origen o destino); `goods-receipts list` con
+    `--has_rejections`; `purchase-invoices list` con `--purchase_order_id`,
+    `--match_status` y `--match_status[in]`; `returns list` con `--origin_id`;
+    `delivery-notes picking-queue list` con `--list_state` (`open`, `not_started`
+    o `all`); e `integrations events list` con `--store_id`.
+  - Por `-d/--data-file`: `contents` de cada bulto (`delivery-notes packages
+    create` y `update`), `rejected_quantity`, `rejection_reason` y
+    `rejection_note` de las líneas de `goods-receipts create`, y
+    `lines[].destination_location_id` en `stock-transfers receive`.
+
 ## [0.9.0] - 2026-10-17
 
 El artefacto de este repositorio YA viaja con el contrato del eje: `internal/spec/openapi.json` embebe el documento de **664 operaciones** en **534 paths**, el mismo que sirve producción desde el despliegue del 2026-10-17, y `internal/cmd/resources_gen.go` se ha regenerado entero desde él.

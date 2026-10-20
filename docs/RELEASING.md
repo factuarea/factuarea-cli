@@ -56,26 +56,31 @@ make generate-dev
 ### Prerrequisito vigente: la superficie del ERP omnicanal
 
 El spec embebido de `internal/spec/openapi.json` está fijado al **contrato
-público congelado** que incluye el ERP omnicanal: **830 operaciones en 666
+público congelado** que incluye el ERP omnicanal: **851 operaciones en 687
 paths** (digest canónico del documento
-`17692e50578a8d5c42a3bd1abba1f97d496f6470f9c5e971bdbf92404374f24a`, el que declara
+`8b60f85a1ce019af80c1d577cff7cbea37ee09c1c5565f6a383c890631e8fbf1`, el que declara
 `internal/cmd/testdata/v1-command-tree-manifest.json`). La foto anterior
-declaraba 664 operaciones: el delta es **+166**, todo el ERP.
+declaraba 830 operaciones en 666 paths (digest
+`17692e50578a8d5c42a3bd1abba1f97d496f6470f9c5e971bdbf92404374f24a`): el delta
+es **+21** operaciones y +21 paths, los 20 comandos de importación por entidad
+y `stock-movements list`. Frente al contrato de 664 operaciones anterior al
+ERP, el delta total es **+187**, todo el ERP. La `0.9.0` ya publicada
+embebe la foto de 830.
 
 **Mientras esa superficie no esté desplegada en producción, `make generate` es
 destructivo**: `https://api.factuarea.com/v1/openapi.json` sigue sirviendo el
-contrato anterior, así que regenerar contra él retiraría del binario las 166
+contrato anterior, así que regenerar contra él retiraría del binario las 187
 operaciones nuevas. El orden correcto es:
 
 1. desplegar el ERP a producción;
-2. comprobar que el contrato publicado ya declara 830 operaciones
+2. comprobar que el contrato publicado ya declara 851 operaciones
    (`curl -fsSL https://api.factuarea.com/v1/openapi.json | jq '[.paths[] | keys[]] | length'`);
 3. sólo entonces `make generate`, y volver a dejar en verde el contraste del
    árbol con
    `go test ./internal/cmd/ -run TestCommandTreeMatchesGolden -update-command-tree`;
 4. etiquetar la release.
 
-Si el paso 2 mide menos de 830, **para**: la release se corta con
+Si el paso 2 mide menos de 851, **para**: la release se corta con
 `make generate-from-file SPEC_FILE=<contrato congelado>` y el paso 3 se pospone.
 El `spec drift-guard` de CI **no** protege de esto: es `continue-on-error` y su
 rojo es el resultado esperado mientras dure la ventana.
