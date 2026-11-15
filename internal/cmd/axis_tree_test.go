@@ -38,36 +38,35 @@ type frozenOperation struct {
 	Command     string   `json:"command"`
 
 	// RouteNamed: operationId no canónico (CRM). El manifiesto publica su
-	// `command` derivado del operationId (`factuarea crmListLeads`), pero la CLI
-	// nombra el comando por `x-route-name` (9.12): Command pasa a ser el del
-	// árbol generado y Groups su grupo, medidos del propio generador.
+	// `command` ya derivado de `x-route-name` (9.12, 17.4): Groups es su grupo,
+	// medido del propio `command` del manifiesto, sin tocarlo.
 	RouteNamed bool     `json:"-"`
 	Groups     []string `json:"-"`
 }
 
-// rebaseRouteNamed sustituye, en las operaciones de operationId no canónico, el
-// comando derivado del operationId por el que genera la CLI (grupos y acción
-// del descriptor generado con el mismo operationId). Devuelve cuántas.
-func rebaseRouteNamed(ops []frozenOperation) int {
-	generated := map[string]genOp{}
-	for _, g := range generatedOps() {
-		generated[g.OperationID] = g
-	}
-	n := 0
+// markRouteNamed marca las operaciones de operationId no canónico y extrae sus
+// grupos del `command` del manifiesto (todo menos `factuarea` y la acción). No
+// sustituye el comando: lo contrasta TestFrozenOperationManifestIsCoherentWithItsHeader con el generado.
+func markRouteNamed(ops []frozenOperation) {
 	for i := range ops {
 		if _, _, canonical := spec.Resolve(ops[i].OperationID); canonical {
 			continue
 		}
-		g, ok := generated[ops[i].OperationID]
-		if !ok {
-			continue // lo denuncia el gate de cobertura: sin descriptor no hay comando
+		words := strings.Fields(ops[i].Command)
+		if len(words) < 3 {
+			continue // lo denuncia el gate de comando generado
 		}
 		ops[i].RouteNamed = true
-		ops[i].Groups = g.Groups
-		ops[i].Command = strings.Join(append(append([]string{"factuarea"}, g.Groups...), g.Action), " ")
-		n++
+		ops[i].Groups = words[1 : len(words)-1]
 	}
-	return n
+}
+
+func generatedByID() map[string]genOp {
+	m := map[string]genOp{}
+	for _, g := range generatedOps() {
+		m[g.OperationID] = g
+	}
+	return m
 }
 
 type frozenOperationManifest struct {
@@ -102,7 +101,7 @@ func loadFrozenOperationManifest(t *testing.T) frozenOperationManifest {
 		t.Fatalf("%s no declara $meta.source_digest: sin él la guarda por digest no puede armarse",
 			frozenOperationManifestPath)
 	}
-	rebaseRouteNamed(m.Operations)
+	markRouteNamed(m.Operations)
 	return m
 }
 
@@ -422,7 +421,15 @@ func TestFrozenOperationManifestIsCoherentWithItsHeader(t *testing.T) {
 
 		if op.RouteNamed {
 			routeNamed++
-			continue // su comando es el del descriptor generado (por x-route-name)
+			g, ok := generatedByID()[op.OperationID]
+			if !ok {
+				t.Errorf("%s: sin descriptor generado: no puede producir comando", op.OperationID)
+				continue
+			}
+			if want := strings.Join(append(append([]string{"factuarea"}, g.Groups...), g.Action), " "); op.Command != want {
+				t.Errorf("%s declara el comando %q pero la CLI genera %q (x-route-name)", op.OperationID, op.Command, want)
+			}
+			continue
 		}
 		groups, action, ok := spec.Resolve(op.OperationID)
 		if !ok {
