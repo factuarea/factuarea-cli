@@ -1,10 +1,10 @@
 {
   "$meta": {
-    "source_digest": "6ec087d0d39bb4cc62d2051c3a960f9d5d7c641c3ad3a4d0db9f28d75c40a44b",
-    "measured_commit": "6332d0a7c8",
+    "source_digest": "fda57836698a6175dfa37d24aa0f8535e63b2ba0a1c9394f883a5ccf54c18af5",
+    "measured_commit": "7d88d54fc8",
     "generated_by": "desde la raiz del repo (factuarea), con el documento congelado en backend/api.json:  python3 -c 'import json;O=\"backend/docs/api/v1-command-tree-manifest.json\";m=json.load(open(O))[\"$meta\"];d=json.load(open(\"backend/api.json\"));M=[\"get\",\"post\",\"put\",\"patch\",\"delete\"];ops=[{\"operation_id\":o[\"operationId\"],\"method\":x.upper(),\"path\":p,\"path_params\":[q[\"name\"] for q in o.get(\"parameters\",[]) if q.get(\"in\")==\"path\"],\"command\":\" \".join([\"factuarea\"]+[s.replace(\"_\",\"-\") for s in o[\"operationId\"].removeprefix(\"public-api.v1.\").split(\".\")])} for p,it in d[\"paths\"].items() for x in M if it.get(x) for o in [it[x]]];m[\"operations\"]=len(ops);m[\"paths\"]=len(d[\"paths\"]);json.dump({\"$meta\":m,\"operations\":ops},open(O,\"w\"),indent=2,ensure_ascii=False);open(O,\"a\").write(\"\\n\")'  -- el programa RECONSTRUYE operations[] desde backend/api.json y CONSERVA literalmente $meta.source_digest, $meta.measured_commit y $meta.generated_by del fichero existente, asi que regenerarlo es idempotente. source_digest es el sha256 CANONICO del documento (parsear -> ordenar claves recursivamente -> descartar x-codeSamples -> serializar sin espacios -> sha256; `canonicalize` de ../factuarea-node/scripts/spec-sync.mjs), NUNCA el sha256 crudo del fichero, que para el mismo contrato cambia con el sangrado. NO EDITAR A MANO: el gate ../factuarea-cli/internal/cmd/axis_tree_test.go compara este manifiesto contra el arbol de comandos de la CLI y re-deriva cada `command` desde su `operation_id`.",
-    "operations": 714,
-    "paths": 572
+    "operations": 1144,
+    "paths": 944
   },
   "operations": [
     {
@@ -122,6 +122,46 @@
       "command": "factuarea account connect-return-domains create"
     },
     {
+      "operation_id": "crmAddOpportunityLine",
+      "method": "POST",
+      "path": "/companies/{company}/crm/opportunity/{opportunity}/lines",
+      "path_params": [
+        "company",
+        "opportunity"
+      ],
+      "command": "factuarea crmAddOpportunityLine"
+    },
+    {
+      "operation_id": "crmReplaceOpportunityLines",
+      "method": "PATCH",
+      "path": "/companies/{company}/crm/opportunity/{opportunity}/lines",
+      "path_params": [
+        "company",
+        "opportunity"
+      ],
+      "command": "factuarea crmReplaceOpportunityLines"
+    },
+    {
+      "operation_id": "addServiceNote",
+      "method": "POST",
+      "path": "/companies/{company}/crm/service-tickets/{ticket}/notes",
+      "path_params": [
+        "company",
+        "ticket"
+      ],
+      "command": "factuarea addServiceNote"
+    },
+    {
+      "operation_id": "addServiceWatcher",
+      "method": "POST",
+      "path": "/companies/{company}/crm/service-tickets/{ticket}/watchers",
+      "path_params": [
+        "company",
+        "ticket"
+      ],
+      "command": "factuarea addServiceWatcher"
+    },
+    {
       "operation_id": "public-api.v1.tasks.comments.list",
       "method": "GET",
       "path": "/companies/{company}/tasks/{task}/comments",
@@ -172,11 +212,60 @@
       "command": "factuarea invoices annul"
     },
     {
+      "operation_id": "crmConfigurationApplyPack",
+      "method": "POST",
+      "path": "/companies/{company}/crm/configuration/pack-plans/{plan}/apply",
+      "path_params": [
+        "company",
+        "plan"
+      ],
+      "command": "factuarea crmConfigurationApplyPack"
+    },
+    {
+      "operation_id": "public-api.v1.crm-spreadsheet-imports.apply",
+      "method": "POST",
+      "path": "/companies/{company}/crm/imports/{run}/apply",
+      "path_params": [
+        "company",
+        "run"
+      ],
+      "command": "factuarea crm-spreadsheet-imports apply"
+    },
+    {
+      "operation_id": "crmApplyLeadScoreRecalculation",
+      "method": "POST",
+      "path": "/companies/{company}/crm/lead-score-runs/{run}/apply",
+      "path_params": [
+        "company",
+        "run"
+      ],
+      "command": "factuarea crmApplyLeadScoreRecalculation"
+    },
+    {
       "operation_id": "public-api.v1.managed_accounts.imports.create",
       "method": "POST",
       "path": "/accounts/imports",
       "path_params": [],
       "command": "factuarea managed-accounts imports create"
+    },
+    {
+      "operation_id": "applyServiceMacro",
+      "method": "POST",
+      "path": "/companies/{company}/crm/service-macros/{macro}/apply",
+      "path_params": [
+        "company",
+        "macro"
+      ],
+      "command": "factuarea applyServiceMacro"
+    },
+    {
+      "operation_id": "applyServiceTicketBulkAction",
+      "method": "POST",
+      "path": "/companies/{company}/crm/service-tickets/bulk-actions",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea applyServiceTicketBulkAction"
     },
     {
       "operation_id": "public-api.v1.absence-requests.approve",
@@ -187,6 +276,16 @@
         "absence_request"
       ],
       "command": "factuarea absence-requests approve"
+    },
+    {
+      "operation_id": "crmApproveCrmDataRequest",
+      "method": "POST",
+      "path": "/companies/{company}/crm/crmdatagovernance/requests/{request}/approve",
+      "path_params": [
+        "company",
+        "request"
+      ],
+      "command": "factuarea crmApproveCrmDataRequest"
     },
     {
       "operation_id": "public-api.v1.time_corrections.approve",
@@ -229,6 +328,16 @@
       "command": "factuarea contacts archive"
     },
     {
+      "operation_id": "crmArchiveCommercialDocument",
+      "method": "POST",
+      "path": "/companies/{company}/crm/documents/{document}/archive",
+      "path_params": [
+        "company",
+        "document"
+      ],
+      "command": "factuarea crmArchiveCommercialDocument"
+    },
+    {
       "operation_id": "public-api.v1.pdf_commercial_identities.archive",
       "method": "POST",
       "path": "/companies/{company}/pdf-commercial-identities/{identity}/archive",
@@ -237,6 +346,67 @@
         "identity"
       ],
       "command": "factuarea pdf-commercial-identities archive"
+    },
+    {
+      "operation_id": "crmContactPeopleArchive",
+      "method": "POST",
+      "path": "/companies/{company}/crm/contact-people/{person}/archive",
+      "path_params": [
+        "company",
+        "person"
+      ],
+      "command": "factuarea crmContactPeopleArchive"
+    },
+    {
+      "operation_id": "archiveConversationV1Controllerarchive",
+      "method": "POST",
+      "path": "/companies/{company}/crm/conversation/{conversation}/archive",
+      "path_params": [
+        "company",
+        "conversation"
+      ],
+      "command": "factuarea archiveConversationV1Controllerarchive"
+    },
+    {
+      "operation_id": "crmConfigurationArchiveFieldDefinition",
+      "method": "POST",
+      "path": "/companies/{company}/crm/configuration/field-definitions/{id}/archive",
+      "path_params": [
+        "company",
+        "id"
+      ],
+      "command": "factuarea crmConfigurationArchiveFieldDefinition"
+    },
+    {
+      "operation_id": "public-api.v1.packs.archive",
+      "method": "POST",
+      "path": "/companies/{company}/packs/{pack}/archive",
+      "path_params": [
+        "company",
+        "pack"
+      ],
+      "command": "factuarea packs archive"
+    },
+    {
+      "operation_id": "archivePipelineStage",
+      "method": "POST",
+      "path": "/companies/{company}/crm/pipelines/{pipeline}/stages/{stage}/archive",
+      "path_params": [
+        "company",
+        "pipeline",
+        "stage"
+      ],
+      "command": "factuarea archivePipelineStage"
+    },
+    {
+      "operation_id": "archivePipeline",
+      "method": "POST",
+      "path": "/companies/{company}/crm/pipelines/{pipeline}/archive",
+      "path_params": [
+        "company",
+        "pipeline"
+      ],
+      "command": "factuarea archivePipeline"
     },
     {
       "operation_id": "public-api.v1.projects.archive",
@@ -269,6 +439,26 @@
       "command": "factuarea purchase-scans archive"
     },
     {
+      "operation_id": "crmArchiveSalesGoal",
+      "method": "POST",
+      "path": "/companies/{company}/crm/sales-goals/{goal}/archive",
+      "path_params": [
+        "company",
+        "goal"
+      ],
+      "command": "factuarea crmArchiveSalesGoal"
+    },
+    {
+      "operation_id": "crmArchiveSalesTeam",
+      "method": "POST",
+      "path": "/companies/{company}/crm/sales-teams/{team}/archive",
+      "path_params": [
+        "company",
+        "team"
+      ],
+      "command": "factuarea crmArchiveSalesTeam"
+    },
+    {
       "operation_id": "public-api.v1.series.archive",
       "method": "POST",
       "path": "/companies/{company}/series/{series}/archive",
@@ -277,6 +467,26 @@
         "series"
       ],
       "command": "factuarea series archive"
+    },
+    {
+      "operation_id": "archiveServiceMacro",
+      "method": "POST",
+      "path": "/companies/{company}/crm/service-macros/{macro}/archive",
+      "path_params": [
+        "company",
+        "macro"
+      ],
+      "command": "factuarea archiveServiceMacro"
+    },
+    {
+      "operation_id": "archiveServiceTicket",
+      "method": "POST",
+      "path": "/companies/{company}/crm/service-tickets/{ticket}/archive",
+      "path_params": [
+        "company",
+        "ticket"
+      ],
+      "command": "factuarea archiveServiceTicket"
     },
     {
       "operation_id": "public-api.v1.pdf_templates.archive",
@@ -421,6 +631,16 @@
       "command": "factuarea invoices assign-real-number"
     },
     {
+      "operation_id": "crmAssignLead",
+      "method": "PATCH",
+      "path": "/companies/{company}/crm/leads/{lead}/owner",
+      "path_params": [
+        "company",
+        "lead"
+      ],
+      "command": "factuarea crmAssignLead"
+    },
+    {
       "operation_id": "public-api.v1.work_schedules.assign",
       "method": "POST",
       "path": "/companies/{company}/work-schedules/{schedule}/assign",
@@ -451,6 +671,16 @@
       "command": "factuarea series assign-pdf-template"
     },
     {
+      "operation_id": "assignServiceTicket",
+      "method": "POST",
+      "path": "/companies/{company}/crm/service-tickets/{ticket}/assign",
+      "path_params": [
+        "company",
+        "ticket"
+      ],
+      "command": "factuarea assignServiceTicket"
+    },
+    {
       "operation_id": "public-api.v1.tasks.labels.assign",
       "method": "POST",
       "path": "/companies/{company}/tasks/{task}/labels",
@@ -471,6 +701,16 @@
       "command": "factuarea tasks assign"
     },
     {
+      "operation_id": "attachCrmMakeWebhook",
+      "method": "POST",
+      "path": "/companies/{company}/crm/make/webhooks/{verification_id}/attach",
+      "path_params": [
+        "company",
+        "verification_id"
+      ],
+      "command": "factuarea attachCrmMakeWebhook"
+    },
+    {
       "operation_id": "public-api.v1.purchase_invoices.attach_file",
       "method": "POST",
       "path": "/companies/{company}/purchase-invoices/{purchase_invoice}/attach-file",
@@ -479,6 +719,34 @@
         "purchase_invoice"
       ],
       "command": "factuarea purchase-invoices attach-file"
+    },
+    {
+      "operation_id": "attachServiceTicketDocument",
+      "method": "POST",
+      "path": "/companies/{company}/crm/service-tickets/{ticket}/attachments",
+      "path_params": [
+        "company",
+        "ticket"
+      ],
+      "command": "factuarea attachServiceTicketDocument"
+    },
+    {
+      "operation_id": "crmGetSalesGoalDealTypeBinding",
+      "method": "GET",
+      "path": "/companies/{company}/crm/sales-goals/deal-type-binding",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea crmGetSalesGoalDealTypeBinding"
+    },
+    {
+      "operation_id": "crmBindSalesGoalDealType",
+      "method": "POST",
+      "path": "/companies/{company}/crm/sales-goals/deal-type-binding",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea crmBindSalesGoalDealType"
     },
     {
       "operation_id": "public-api.v1.series.bootstrap",
@@ -515,6 +783,15 @@
         "company"
       ],
       "command": "factuarea tasks bulk-status"
+    },
+    {
+      "operation_id": "public-api.v1.products.bulk_channels",
+      "method": "POST",
+      "path": "/companies/{company}/products/bulk-channels",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea products bulk-channels"
     },
     {
       "operation_id": "public-api.v1.contacts.bulk_create",
@@ -751,6 +1028,24 @@
       "command": "factuarea recurring-invoices bulk-status"
     },
     {
+      "operation_id": "crmBulkUpdateLeads",
+      "method": "POST",
+      "path": "/companies/{company}/crm/leads/bulk",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea crmBulkUpdateLeads"
+    },
+    {
+      "operation_id": "crmBulkUpdateOpportunities",
+      "method": "POST",
+      "path": "/companies/{company}/crm/opportunity/bulk",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea crmBulkUpdateOpportunities"
+    },
+    {
       "operation_id": "public-api.v1.products.bulk_update_stock",
       "method": "POST",
       "path": "/companies/{company}/products/bulk-update-stock",
@@ -827,6 +1122,26 @@
       "command": "factuarea account invitations cancel"
     },
     {
+      "operation_id": "crmCancelCrmDataRequest",
+      "method": "POST",
+      "path": "/companies/{company}/crm/crmdatagovernance/requests/{request}/cancel",
+      "path_params": [
+        "company",
+        "request"
+      ],
+      "command": "factuarea crmCancelCrmDataRequest"
+    },
+    {
+      "operation_id": "v1.crm.sequences.cancel",
+      "method": "PATCH",
+      "path": "/companies/{company}/crm/crmsequence/enrolments/{enrolment}/cancel",
+      "path_params": [
+        "company",
+        "enrolment"
+      ],
+      "command": "factuarea v1 crm sequences cancel"
+    },
+    {
       "operation_id": "public-api.v1.delivery_notes.cancel",
       "method": "POST",
       "path": "/companies/{company}/delivery-notes/{delivery_note}/cancel",
@@ -876,6 +1191,16 @@
       "command": "factuarea face-submissions cancel"
     },
     {
+      "operation_id": "public-api.v1.promotions.cancel",
+      "method": "POST",
+      "path": "/companies/{company}/promotions/{promotion}/cancel",
+      "path_params": [
+        "company",
+        "promotion"
+      ],
+      "command": "factuarea promotions cancel"
+    },
+    {
       "operation_id": "public-api.v1.recurring_invoices.cancel",
       "method": "POST",
       "path": "/companies/{company}/recurring-invoices/{recurring_invoice}/cancel",
@@ -906,6 +1231,17 @@
       "command": "factuarea gestoria-seat-offer-redemptions cancel"
     },
     {
+      "operation_id": "cancelServiceApproval",
+      "method": "PATCH",
+      "path": "/companies/{company}/crm/service-tickets/{ticket}/approvals/{approval}/cancel",
+      "path_params": [
+        "company",
+        "ticket",
+        "approval"
+      ],
+      "command": "factuarea cancelServiceApproval"
+    },
+    {
       "operation_id": "public-api.v1.transport_documents.cancel",
       "method": "POST",
       "path": "/companies/{company}/transport-documents/{transport_document}/cancel",
@@ -914,6 +1250,15 @@
         "transport_document"
       ],
       "command": "factuarea transport-documents cancel"
+    },
+    {
+      "operation_id": "CaptureCrmForecastSnapshot",
+      "method": "POST",
+      "path": "/companies/{company}/crm/forecast/snapshots",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea CaptureCrmForecastSnapshot"
     },
     {
       "operation_id": "public-api.v1.account.members.show",
@@ -964,6 +1309,16 @@
         "account"
       ],
       "command": "factuarea employee-seats change-quantity"
+    },
+    {
+      "operation_id": "crmChangeLeadStage",
+      "method": "PATCH",
+      "path": "/companies/{company}/crm/leads/{lead}/stage",
+      "path_params": [
+        "company",
+        "lead"
+      ],
+      "command": "factuarea crmChangeLeadStage"
     },
     {
       "operation_id": "public-api.v1.managed_accounts.access_level.update",
@@ -1049,6 +1404,26 @@
       "command": "factuarea monthly-time-record-closes create"
     },
     {
+      "operation_id": "crmCloseOpportunity",
+      "method": "POST",
+      "path": "/companies/{company}/crm/opportunity/{opportunity}/close",
+      "path_params": [
+        "company",
+        "opportunity"
+      ],
+      "command": "factuarea crmCloseOpportunity"
+    },
+    {
+      "operation_id": "closeServiceTicket",
+      "method": "POST",
+      "path": "/companies/{company}/crm/service-tickets/{ticket}/close",
+      "path_params": [
+        "company",
+        "ticket"
+      ],
+      "command": "factuarea closeServiceTicket"
+    },
+    {
       "operation_id": "public-api.v1.transport_documents.close",
       "method": "POST",
       "path": "/companies/{company}/transport-documents/{transport_document}/close",
@@ -1059,6 +1434,35 @@
       "command": "factuarea transport-documents close"
     },
     {
+      "operation_id": "crmCommentCrmActivity",
+      "method": "POST",
+      "path": "/companies/{company}/crm/crmactivity/{activity}/comments",
+      "path_params": [
+        "company",
+        "activity"
+      ],
+      "command": "factuarea crmCommentCrmActivity"
+    },
+    {
+      "operation_id": "CompareCrmForecastSnapshot",
+      "method": "GET",
+      "path": "/companies/{company}/crm/forecast/snapshots/{snapshot}/comparison",
+      "path_params": [
+        "company",
+        "snapshot"
+      ],
+      "command": "factuarea CompareCrmForecastSnapshot"
+    },
+    {
+      "operation_id": "completeCrmMetaOAuth",
+      "method": "POST",
+      "path": "/companies/{company}/crm/connections/meta-lead-ads/oauth/complete",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea completeCrmMetaOAuth"
+    },
+    {
       "operation_id": "public-api.v1.absence-policies.carryover",
       "method": "POST",
       "path": "/companies/{company}/absence-policies/{absence_policy}/carryover",
@@ -1067,6 +1471,46 @@
         "absence_policy"
       ],
       "command": "factuarea absence-policies carryover"
+    },
+    {
+      "operation_id": "crmConfigureActivityResponseSla",
+      "method": "PATCH",
+      "path": "/companies/{company}/crm/crmactivity-response-sla/policies/{policy}",
+      "path_params": [
+        "company",
+        "policy"
+      ],
+      "command": "factuarea crmConfigureActivityResponseSla"
+    },
+    {
+      "operation_id": "getServiceSlaStatus",
+      "method": "GET",
+      "path": "/companies/{company}/crm/service-tickets/{ticket}/sla",
+      "path_params": [
+        "company",
+        "ticket"
+      ],
+      "command": "factuarea getServiceSlaStatus"
+    },
+    {
+      "operation_id": "configureServiceSla",
+      "method": "PATCH",
+      "path": "/companies/{company}/crm/service-tickets/{ticket}/sla",
+      "path_params": [
+        "company",
+        "ticket"
+      ],
+      "command": "factuarea configureServiceSla"
+    },
+    {
+      "operation_id": "configureCrmWhatsAppAccount",
+      "method": "POST",
+      "path": "/companies/{company}/crm/conversation/mailboxes/{mailbox}/whatsapp-cloud/consent",
+      "path_params": [
+        "company",
+        "mailbox"
+      ],
+      "command": "factuarea configureCrmWhatsAppAccount"
     },
     {
       "operation_id": "public-api.v1.employee-batches.confirm",
@@ -1125,6 +1569,27 @@
         "delivery_note"
       ],
       "command": "factuarea delivery-notes convert"
+    },
+    {
+      "operation_id": "crmConvertLead",
+      "method": "POST",
+      "path": "/companies/{company}/crm/leads/{lead}/convert",
+      "path_params": [
+        "company",
+        "lead"
+      ],
+      "command": "factuarea crmConvertLead"
+    },
+    {
+      "operation_id": "crmConvertOpportunityQuoteToInvoice",
+      "method": "POST",
+      "path": "/companies/{company}/crm/opportunitydocuments/{opportunity}/quotes/{quote}/convert-to-invoice",
+      "path_params": [
+        "company",
+        "opportunity",
+        "quote"
+      ],
+      "command": "factuarea crmConvertOpportunityQuoteToInvoice"
     },
     {
       "operation_id": "public-api.v1.proformas.convert",
@@ -1321,6 +1786,24 @@
       "command": "factuarea pdf-commercial-identities create"
     },
     {
+      "operation_id": "crmContactPeopleIndex",
+      "method": "GET",
+      "path": "/companies/{company}/crm/contact-people",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea crmContactPeopleIndex"
+    },
+    {
+      "operation_id": "crmContactPeopleCreate",
+      "method": "POST",
+      "path": "/companies/{company}/crm/contact-people",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea crmContactPeopleCreate"
+    },
+    {
       "operation_id": "public-api.v1.invoices.corrective",
       "method": "POST",
       "path": "/companies/{company}/invoices/{invoice}/corrective",
@@ -1329,6 +1812,144 @@
         "invoice"
       ],
       "command": "factuarea invoices corrective"
+    },
+    {
+      "operation_id": "crmListCrmActivities",
+      "method": "GET",
+      "path": "/companies/{company}/crm/crmactivity",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea crmListCrmActivities"
+    },
+    {
+      "operation_id": "crmCreateCrmActivity",
+      "method": "POST",
+      "path": "/companies/{company}/crm/crmactivity",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea crmCreateCrmActivity"
+    },
+    {
+      "operation_id": "crmListCrmAssignmentPolicies",
+      "method": "GET",
+      "path": "/companies/{company}/crm/assignment-policies",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea crmListCrmAssignmentPolicies"
+    },
+    {
+      "operation_id": "crmCreateCrmAssignmentPolicy",
+      "method": "POST",
+      "path": "/companies/{company}/crm/assignment-policies",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea crmCreateCrmAssignmentPolicy"
+    },
+    {
+      "operation_id": "crmListCrmFieldAccessPolicies",
+      "method": "GET",
+      "path": "/companies/{company}/crm/field-policies",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea crmListCrmFieldAccessPolicies"
+    },
+    {
+      "operation_id": "crmCreateCrmFieldAccessPolicy",
+      "method": "POST",
+      "path": "/companies/{company}/crm/field-policies",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea crmCreateCrmFieldAccessPolicy"
+    },
+    {
+      "operation_id": "CreateCrmForecastAdjustment",
+      "method": "POST",
+      "path": "/companies/{company}/crm/forecast/adjustments",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea CreateCrmForecastAdjustment"
+    },
+    {
+      "operation_id": "CreateCrmForecastPeriodPolicy",
+      "method": "POST",
+      "path": "/companies/{company}/crm/forecast/period-policies",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea CreateCrmForecastPeriodPolicy"
+    },
+    {
+      "operation_id": "ListCrmReportDefinitions",
+      "method": "GET",
+      "path": "/companies/{company}/crm/report-definitions",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea ListCrmReportDefinitions"
+    },
+    {
+      "operation_id": "CreateCrmReportDefinition",
+      "method": "POST",
+      "path": "/companies/{company}/crm/report-definitions",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea CreateCrmReportDefinition"
+    },
+    {
+      "operation_id": "crmConfigurationListCrmScoringPolicies",
+      "method": "GET",
+      "path": "/companies/{company}/crm/scoring-policies",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea crmConfigurationListCrmScoringPolicies"
+    },
+    {
+      "operation_id": "crmConfigurationCreateCrmScoringPolicy",
+      "method": "POST",
+      "path": "/companies/{company}/crm/scoring-policies",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea crmConfigurationCreateCrmScoringPolicy"
+    },
+    {
+      "operation_id": "findCrmStagePlaybook",
+      "method": "GET",
+      "path": "/companies/{company}/crm/stages/{stage}/playbook",
+      "path_params": [
+        "company",
+        "stage"
+      ],
+      "command": "factuarea findCrmStagePlaybook"
+    },
+    {
+      "operation_id": "createCrmStagePlaybook",
+      "method": "POST",
+      "path": "/companies/{company}/crm/stages/{stage}/playbook",
+      "path_params": [
+        "company",
+        "stage"
+      ],
+      "command": "factuarea createCrmStagePlaybook"
+    },
+    {
+      "operation_id": "saveCrmStagePlaybook",
+      "method": "PATCH",
+      "path": "/companies/{company}/crm/stages/{stage}/playbook",
+      "path_params": [
+        "company",
+        "stage"
+      ],
+      "command": "factuarea saveCrmStagePlaybook"
     },
     {
       "operation_id": "public-api.v1.delivery_notes.list",
@@ -1405,6 +2026,51 @@
       "command": "factuarea invoices verifactu-create"
     },
     {
+      "operation_id": "crmListLeads",
+      "method": "GET",
+      "path": "/companies/{company}/crm/leads",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea crmListLeads"
+    },
+    {
+      "operation_id": "crmCreateLead",
+      "method": "POST",
+      "path": "/companies/{company}/crm/leads",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea crmCreateLead"
+    },
+    {
+      "operation_id": "crmListLinkedCrmTasks",
+      "method": "GET",
+      "path": "/companies/{company}/crm/task-links",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea crmListLinkedCrmTasks"
+    },
+    {
+      "operation_id": "crmCreateLinkedCrmTask",
+      "method": "POST",
+      "path": "/companies/{company}/crm/task-links",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea crmCreateLinkedCrmTask"
+    },
+    {
+      "operation_id": "createMailboxConfigurationV1",
+      "method": "POST",
+      "path": "/companies/{company}/crm/conversation/mailboxes",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea createMailboxConfigurationV1"
+    },
+    {
       "operation_id": "public-api.v1.account.nif_transfers.list",
       "method": "GET",
       "path": "/accounts/{account}/nif-transfers",
@@ -1423,6 +2089,52 @@
       "command": "factuarea account nif-transfers create"
     },
     {
+      "operation_id": "crmCreateOpportunityQuote",
+      "method": "POST",
+      "path": "/companies/{company}/crm/opportunitydocuments/{opportunity}/quotes",
+      "path_params": [
+        "company",
+        "opportunity"
+      ],
+      "command": "factuarea crmCreateOpportunityQuote"
+    },
+    {
+      "operation_id": "crmListOpportunities",
+      "method": "GET",
+      "path": "/companies/{company}/crm/opportunity",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea crmListOpportunities"
+    },
+    {
+      "operation_id": "crmCreateOpportunity",
+      "method": "POST",
+      "path": "/companies/{company}/crm/opportunity",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea crmCreateOpportunity"
+    },
+    {
+      "operation_id": "public-api.v1.packs.list",
+      "method": "GET",
+      "path": "/companies/{company}/packs",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea packs list"
+    },
+    {
+      "operation_id": "public-api.v1.packs.create",
+      "method": "POST",
+      "path": "/companies/{company}/packs",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea packs create"
+    },
+    {
       "operation_id": "public-api.v1.pdf_template_previews.create",
       "method": "POST",
       "path": "/companies/{company}/pdf-template-previews",
@@ -1430,6 +2142,24 @@
         "company"
       ],
       "command": "factuarea pdf-template-previews create"
+    },
+    {
+      "operation_id": "listPipelines",
+      "method": "GET",
+      "path": "/companies/{company}/crm/pipelines",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea listPipelines"
+    },
+    {
+      "operation_id": "createPipeline",
+      "method": "POST",
+      "path": "/companies/{company}/crm/pipelines",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea createPipeline"
     },
     {
       "operation_id": "public-api.v1.price-lists.list",
@@ -1564,6 +2294,24 @@
       "command": "factuarea projects create"
     },
     {
+      "operation_id": "public-api.v1.promotions.list",
+      "method": "GET",
+      "path": "/companies/{company}/promotions",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea promotions list"
+    },
+    {
+      "operation_id": "public-api.v1.promotions.create",
+      "method": "POST",
+      "path": "/companies/{company}/promotions",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea promotions create"
+    },
+    {
       "operation_id": "public-api.v1.purchase_invoices.list",
       "method": "GET",
       "path": "/companies/{company}/purchase-invoices",
@@ -1628,6 +2376,42 @@
       "command": "factuarea recurring-invoices create"
     },
     {
+      "operation_id": "crmListSalesGoals",
+      "method": "GET",
+      "path": "/companies/{company}/crm/sales-goals",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea crmListSalesGoals"
+    },
+    {
+      "operation_id": "crmCreateSalesGoal",
+      "method": "POST",
+      "path": "/companies/{company}/crm/sales-goals",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea crmCreateSalesGoal"
+    },
+    {
+      "operation_id": "crmListSalesTeams",
+      "method": "GET",
+      "path": "/companies/{company}/crm/sales-teams",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea crmListSalesTeams"
+    },
+    {
+      "operation_id": "crmCreateSalesTeam",
+      "method": "POST",
+      "path": "/companies/{company}/crm/sales-teams",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea crmCreateSalesTeam"
+    },
+    {
       "operation_id": "public-api.v1.series.list",
       "method": "GET",
       "path": "/companies/{company}/series",
@@ -1644,6 +2428,24 @@
         "company"
       ],
       "command": "factuarea series create"
+    },
+    {
+      "operation_id": "listServiceTickets",
+      "method": "GET",
+      "path": "/companies/{company}/crm/service-tickets",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea listServiceTickets"
+    },
+    {
+      "operation_id": "createServiceTicket",
+      "method": "POST",
+      "path": "/companies/{company}/crm/service-tickets",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea createServiceTicket"
     },
     {
       "operation_id": "public-api.v1.products.supplier-offers.list",
@@ -1822,6 +2624,15 @@
         "company"
       ],
       "command": "factuarea webhook-endpoints create"
+    },
+    {
+      "operation_id": "createCrmWhatsAppAccount",
+      "method": "POST",
+      "path": "/companies/{company}/crm/conversation/accounts/whatsapp-cloud",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea createCrmWhatsAppAccount"
     },
     {
       "operation_id": "public-api.v1.work_schedules.list",
@@ -2004,6 +2815,58 @@
       "command": "factuarea companies delete"
     },
     {
+      "operation_id": "crmDownloadCrmActivityAttachment",
+      "method": "GET",
+      "path": "/companies/{company}/crm/crmactivity/{activity}/attachments/{attachment}",
+      "path_params": [
+        "company",
+        "activity",
+        "attachment"
+      ],
+      "command": "factuarea crmDownloadCrmActivityAttachment"
+    },
+    {
+      "operation_id": "crmDeleteCrmActivityAttachment",
+      "method": "DELETE",
+      "path": "/companies/{company}/crm/crmactivity/{activity}/attachments/{attachment}",
+      "path_params": [
+        "company",
+        "activity",
+        "attachment"
+      ],
+      "command": "factuarea crmDeleteCrmActivityAttachment"
+    },
+    {
+      "operation_id": "crmSavedViewsGet",
+      "method": "GET",
+      "path": "/companies/{company}/crm/crmsavedview/{view}",
+      "path_params": [
+        "company",
+        "view"
+      ],
+      "command": "factuarea crmSavedViewsGet"
+    },
+    {
+      "operation_id": "crmSavedViewsUpdate",
+      "method": "PATCH",
+      "path": "/companies/{company}/crm/crmsavedview/{view}",
+      "path_params": [
+        "company",
+        "view"
+      ],
+      "command": "factuarea crmSavedViewsUpdate"
+    },
+    {
+      "operation_id": "crmSavedViewsDelete",
+      "method": "DELETE",
+      "path": "/companies/{company}/crm/crmsavedview/{view}",
+      "path_params": [
+        "company",
+        "view"
+      ],
+      "command": "factuarea crmSavedViewsDelete"
+    },
+    {
       "operation_id": "public-api.v1.delivery_notes.show",
       "method": "GET",
       "path": "/companies/{company}/delivery-notes/{delivery_note}",
@@ -2062,6 +2925,88 @@
         "invoice"
       ],
       "command": "factuarea invoices delete"
+    },
+    {
+      "operation_id": "crmFindLead",
+      "method": "GET",
+      "path": "/companies/{company}/crm/leads/{lead}",
+      "path_params": [
+        "company",
+        "lead"
+      ],
+      "command": "factuarea crmFindLead"
+    },
+    {
+      "operation_id": "crmUpdateLead",
+      "method": "PATCH",
+      "path": "/companies/{company}/crm/leads/{lead}",
+      "path_params": [
+        "company",
+        "lead"
+      ],
+      "command": "factuarea crmUpdateLead"
+    },
+    {
+      "operation_id": "crmDeleteLead",
+      "method": "DELETE",
+      "path": "/companies/{company}/crm/leads/{lead}",
+      "path_params": [
+        "company",
+        "lead"
+      ],
+      "command": "factuarea crmDeleteLead"
+    },
+    {
+      "operation_id": "public-api.v1.packs.show",
+      "method": "GET",
+      "path": "/companies/{company}/packs/{pack}",
+      "path_params": [
+        "company",
+        "pack"
+      ],
+      "command": "factuarea packs show"
+    },
+    {
+      "operation_id": "public-api.v1.packs.update",
+      "method": "PATCH",
+      "path": "/companies/{company}/packs/{pack}",
+      "path_params": [
+        "company",
+        "pack"
+      ],
+      "command": "factuarea packs update"
+    },
+    {
+      "operation_id": "public-api.v1.packs.delete",
+      "method": "DELETE",
+      "path": "/companies/{company}/packs/{pack}",
+      "path_params": [
+        "company",
+        "pack"
+      ],
+      "command": "factuarea packs delete"
+    },
+    {
+      "operation_id": "public-api.v1.packs.images.update",
+      "method": "PATCH",
+      "path": "/companies/{company}/packs/{pack}/images/{image}",
+      "path_params": [
+        "company",
+        "pack",
+        "image"
+      ],
+      "command": "factuarea packs images update"
+    },
+    {
+      "operation_id": "public-api.v1.packs.images.delete",
+      "method": "DELETE",
+      "path": "/companies/{company}/packs/{pack}/images/{image}",
+      "path_params": [
+        "company",
+        "pack",
+        "image"
+      ],
+      "command": "factuarea packs images delete"
     },
     {
       "operation_id": "public-api.v1.price-lists.show",
@@ -2290,6 +3235,36 @@
         "project"
       ],
       "command": "factuarea projects delete"
+    },
+    {
+      "operation_id": "public-api.v1.promotions.show",
+      "method": "GET",
+      "path": "/companies/{company}/promotions/{promotion}",
+      "path_params": [
+        "company",
+        "promotion"
+      ],
+      "command": "factuarea promotions show"
+    },
+    {
+      "operation_id": "public-api.v1.promotions.update",
+      "method": "PATCH",
+      "path": "/companies/{company}/promotions/{promotion}",
+      "path_params": [
+        "company",
+        "promotion"
+      ],
+      "command": "factuarea promotions update"
+    },
+    {
+      "operation_id": "public-api.v1.promotions.delete",
+      "method": "DELETE",
+      "path": "/companies/{company}/promotions/{promotion}",
+      "path_params": [
+        "company",
+        "promotion"
+      ],
+      "command": "factuarea promotions delete"
     },
     {
       "operation_id": "public-api.v1.purchase_invoices.show",
@@ -2684,6 +3659,26 @@
       "command": "factuarea webhook-endpoints delete"
     },
     {
+      "operation_id": "detachCrmMakeWebhook",
+      "method": "DELETE",
+      "path": "/companies/{company}/crm/make/webhooks/{verification_id}",
+      "path_params": [
+        "company",
+        "verification_id"
+      ],
+      "command": "factuarea detachCrmMakeWebhook"
+    },
+    {
+      "operation_id": "detachServiceTicketDocument",
+      "method": "POST",
+      "path": "/companies/{company}/crm/service-tickets/{ticket}/attachments/remove",
+      "path_params": [
+        "company",
+        "ticket"
+      ],
+      "command": "factuarea detachServiceTicketDocument"
+    },
+    {
       "operation_id": "public-api.v1.stripe_autoinvoicing.accounts.show",
       "method": "GET",
       "path": "/companies/{company}/connected-accounts/{account}",
@@ -2712,6 +3707,16 @@
         "account"
       ],
       "command": "factuarea stripe-autoinvoicing accounts disconnect"
+    },
+    {
+      "operation_id": "public-api.v1.crm-crmsync.disconnect",
+      "method": "POST",
+      "path": "/companies/{company}/crm/crmsync/{connection}/disconnect",
+      "path_params": [
+        "company",
+        "connection"
+      ],
+      "command": "factuarea crm-crmsync disconnect"
     },
     {
       "operation_id": "public-api.v1.stores.show",
@@ -2744,6 +3749,16 @@
       "command": "factuarea stores disconnect"
     },
     {
+      "operation_id": "crmDisqualifyLead",
+      "method": "POST",
+      "path": "/companies/{company}/crm/leads/{lead}/disqualify",
+      "path_params": [
+        "company",
+        "lead"
+      ],
+      "command": "factuarea crmDisqualifyLead"
+    },
+    {
       "operation_id": "public-api.v1.contacts.imports.errors",
       "method": "GET",
       "path": "/companies/{company}/contacts/imports/{id}/errors.csv",
@@ -2771,6 +3786,57 @@
         "monthly_time_record_close"
       ],
       "command": "factuarea monthly-time-record-closes export"
+    },
+    {
+      "operation_id": "crmDownloadCommercialDocument",
+      "method": "GET",
+      "path": "/companies/{company}/crm/documents/{document}/download",
+      "path_params": [
+        "company",
+        "document"
+      ],
+      "command": "factuarea crmDownloadCommercialDocument"
+    },
+    {
+      "operation_id": "crmDownloadCrmDataExport",
+      "method": "GET",
+      "path": "/companies/{company}/crm/crmdatagovernance/requests/{request}/download",
+      "path_params": [
+        "company",
+        "request"
+      ],
+      "command": "factuarea crmDownloadCrmDataExport"
+    },
+    {
+      "operation_id": "public-api.v1.crm-entity-exports.download",
+      "method": "GET",
+      "path": "/companies/{company}/crm/entity-exports/{export}/download",
+      "path_params": [
+        "company",
+        "export"
+      ],
+      "command": "factuarea crm-entity-exports download"
+    },
+    {
+      "operation_id": "public-api.v1.crm-insights.export-download",
+      "method": "GET",
+      "path": "/companies/{company}/crm/crminsights/exports/{uuid}/download",
+      "path_params": [
+        "company",
+        "uuid"
+      ],
+      "command": "factuarea crm-insights export-download"
+    },
+    {
+      "operation_id": "public-api.v1.crm-crmsync.issues.export.download",
+      "method": "GET",
+      "path": "/companies/{company}/crm/crmsync/runs/{run}/exports/{export}/download",
+      "path_params": [
+        "company",
+        "run",
+        "export"
+      ],
+      "command": "factuarea crm-crmsync issues export download"
     },
     {
       "operation_id": "public-api.v1.delivery_notes.pdf",
@@ -3002,6 +4068,15 @@
       "command": "factuarea pdf-templates duplicate"
     },
     {
+      "operation_id": "crmConfigurationEnableContactLifecycle",
+      "method": "POST",
+      "path": "/companies/{company}/crm/configuration/contact-lifecycle",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea crmConfigurationEnableContactLifecycle"
+    },
+    {
       "operation_id": "public-api.v1.managed_accounts.management.end",
       "method": "DELETE",
       "path": "/accounts/{account}/management",
@@ -3011,6 +4086,76 @@
       "command": "factuarea managed-accounts management end"
     },
     {
+      "operation_id": "v1.crm.sequences.enrol",
+      "method": "POST",
+      "path": "/companies/{company}/crm/crmsequence/{sequence}/enrolments",
+      "path_params": [
+        "company",
+        "sequence"
+      ],
+      "command": "factuarea v1 crm sequences enrol"
+    },
+    {
+      "operation_id": "crmSavedViewsEvaluate",
+      "method": "GET",
+      "path": "/companies/{company}/crm/crmsavedview/{view}/records",
+      "path_params": [
+        "company",
+        "view"
+      ],
+      "command": "factuarea crmSavedViewsEvaluate"
+    },
+    {
+      "operation_id": "crmExecuteCrmDataRequest",
+      "method": "POST",
+      "path": "/companies/{company}/crm/crmdatagovernance/requests/{request}/execute",
+      "path_params": [
+        "company",
+        "request"
+      ],
+      "command": "factuarea crmExecuteCrmDataRequest"
+    },
+    {
+      "operation_id": "crmConfigurationExportCrmFieldValues",
+      "method": "GET",
+      "path": "/companies/{company}/crm/configuration/values/{scope}/{id}/export",
+      "path_params": [
+        "company",
+        "id",
+        "scope"
+      ],
+      "command": "factuarea crmConfigurationExportCrmFieldValues"
+    },
+    {
+      "operation_id": "ExportCrmInsights",
+      "method": "POST",
+      "path": "/companies/{company}/crm/crminsights/exports",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea ExportCrmInsights"
+    },
+    {
+      "operation_id": "crmSavedViewsExport",
+      "method": "POST",
+      "path": "/companies/{company}/crm/crmsavedview/{view}/exports",
+      "path_params": [
+        "company",
+        "view"
+      ],
+      "command": "factuarea crmSavedViewsExport"
+    },
+    {
+      "operation_id": "public-api.v1.crm-crmsync.issues.export",
+      "method": "POST",
+      "path": "/companies/{company}/crm/crmsync/runs/{run}/exports",
+      "path_params": [
+        "company",
+        "run"
+      ],
+      "command": "factuarea crm-crmsync issues export"
+    },
+    {
       "operation_id": "public-api.v1.invoices.export_excel",
       "method": "POST",
       "path": "/companies/{company}/invoices/export/excel",
@@ -3018,6 +4163,25 @@
         "company"
       ],
       "command": "factuarea invoices export-excel"
+    },
+    {
+      "operation_id": "crmExportLeadData",
+      "method": "GET",
+      "path": "/companies/{company}/crm/leads/{lead}/export",
+      "path_params": [
+        "company",
+        "lead"
+      ],
+      "command": "factuarea crmExportLeadData"
+    },
+    {
+      "operation_id": "crmExportOpportunities",
+      "method": "GET",
+      "path": "/companies/{company}/crm/opportunity/export",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea crmExportOpportunities"
     },
     {
       "operation_id": "public-api.v1.projects.tasks.export",
@@ -3068,6 +4232,46 @@
       "command": "factuarea pdf-commercial-identities update"
     },
     {
+      "operation_id": "crmContactPeopleDuplicates",
+      "method": "GET",
+      "path": "/companies/{company}/crm/contact-people/{person}/duplicates",
+      "path_params": [
+        "company",
+        "person"
+      ],
+      "command": "factuarea crmContactPeopleDuplicates"
+    },
+    {
+      "operation_id": "crmContactPeopleShow",
+      "method": "GET",
+      "path": "/companies/{company}/crm/contact-people/{person}",
+      "path_params": [
+        "company",
+        "person"
+      ],
+      "command": "factuarea crmContactPeopleShow"
+    },
+    {
+      "operation_id": "crmContactPeopleUpdate",
+      "method": "PATCH",
+      "path": "/companies/{company}/crm/contact-people/{person}",
+      "path_params": [
+        "company",
+        "person"
+      ],
+      "command": "factuarea crmContactPeopleUpdate"
+    },
+    {
+      "operation_id": "public-api.v1.crm-spreadsheet-imports.show",
+      "method": "GET",
+      "path": "/companies/{company}/crm/imports/{run}",
+      "path_params": [
+        "company",
+        "run"
+      ],
+      "command": "factuarea crm-spreadsheet-imports show"
+    },
+    {
       "operation_id": "public-api.v1.delivery_notes.find_by_external_id",
       "method": "POST",
       "path": "/companies/{company}/delivery-notes/find-by-external-id",
@@ -3102,6 +4306,26 @@
         "company"
       ],
       "command": "factuarea invoices find-by-number"
+    },
+    {
+      "operation_id": "crmFindLeadDuplicates",
+      "method": "GET",
+      "path": "/companies/{company}/crm/leads/{lead}/duplicates",
+      "path_params": [
+        "company",
+        "lead"
+      ],
+      "command": "factuarea crmFindLeadDuplicates"
+    },
+    {
+      "operation_id": "crmFindLeadScoreRecalculationRun",
+      "method": "GET",
+      "path": "/companies/{company}/crm/lead-score-runs/{run}",
+      "path_params": [
+        "company",
+        "run"
+      ],
+      "command": "factuarea crmFindLeadScoreRecalculationRun"
     },
     {
       "operation_id": "public-api.v1.products.find_by_external_id",
@@ -3353,6 +4577,53 @@
       "command": "factuarea taxes active"
     },
     {
+      "operation_id": "crmGetCrmActivityCreateOriginal",
+      "method": "GET",
+      "path": "/companies/{company}/crm/crmactivity/create/original",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea crmGetCrmActivityCreateOriginal"
+    },
+    {
+      "operation_id": "crmGetActivityResponseSla",
+      "method": "GET",
+      "path": "/companies/{company}/crm/crmactivity/{activity}/response-sla",
+      "path_params": [
+        "company",
+        "activity"
+      ],
+      "command": "factuarea crmGetActivityResponseSla"
+    },
+    {
+      "operation_id": "crmGetAddOpportunityLineOriginal",
+      "method": "GET",
+      "path": "/companies/{company}/crm/opportunity/{opportunity}/lines/add/original",
+      "path_params": [
+        "company",
+        "opportunity"
+      ],
+      "command": "factuarea crmGetAddOpportunityLineOriginal"
+    },
+    {
+      "operation_id": "public-api.v1.additional-nif-seats.status",
+      "method": "GET",
+      "path": "/accounts/{account}/additional-nif-seats",
+      "path_params": [
+        "account"
+      ],
+      "command": "factuarea additional-nif-seats status"
+    },
+    {
+      "operation_id": "public-api.v1.additional-nif-seats.update",
+      "method": "PATCH",
+      "path": "/accounts/{account}/additional-nif-seats",
+      "path_params": [
+        "account"
+      ],
+      "command": "factuarea additional-nif-seats update"
+    },
+    {
       "operation_id": "public-api.v1.agenda.list",
       "method": "GET",
       "path": "/companies/{company}/agenda",
@@ -3370,6 +4641,16 @@
         "api_key"
       ],
       "command": "factuarea account api-keys usage"
+    },
+    {
+      "operation_id": "public-api.v1.crm-spreadsheet-imports.apply-original",
+      "method": "GET",
+      "path": "/companies/{company}/crm/imports/{run}/apply/original",
+      "path_params": [
+        "company",
+        "run"
+      ],
+      "command": "factuarea crm-spreadsheet-imports apply-original"
     },
     {
       "operation_id": "public-api.v1.automations.catalog.show",
@@ -3398,6 +4679,36 @@
         "company"
       ],
       "command": "factuarea automations usage show"
+    },
+    {
+      "operation_id": "getBookingSequenceStopDecision",
+      "method": "GET",
+      "path": "/companies/{company}/crm/booking/bookings/{booking}/sequence-stop-decision",
+      "path_params": [
+        "company",
+        "booking"
+      ],
+      "command": "factuarea getBookingSequenceStopDecision"
+    },
+    {
+      "operation_id": "getBookingService",
+      "method": "GET",
+      "path": "/companies/{company}/crm/booking/services/{service}",
+      "path_params": [
+        "company",
+        "service"
+      ],
+      "command": "factuarea getBookingService"
+    },
+    {
+      "operation_id": "saveBookingService",
+      "method": "PATCH",
+      "path": "/companies/{company}/crm/booking/services/{service}",
+      "path_params": [
+        "company",
+        "service"
+      ],
+      "command": "factuarea saveBookingService"
     },
     {
       "operation_id": "public-api.v1.contacts.activities",
@@ -3436,6 +4747,36 @@
         "company"
       ],
       "command": "factuarea contacts stats"
+    },
+    {
+      "operation_id": "crmGetCaptureForm",
+      "method": "GET",
+      "path": "/companies/{company}/crm/capture/forms/{form}",
+      "path_params": [
+        "company",
+        "form"
+      ],
+      "command": "factuarea crmGetCaptureForm"
+    },
+    {
+      "operation_id": "crmGetCaptureMetrics",
+      "method": "GET",
+      "path": "/companies/{company}/crm/capture/forms/{form}/metrics",
+      "path_params": [
+        "company",
+        "form"
+      ],
+      "command": "factuarea crmGetCaptureMetrics"
+    },
+    {
+      "operation_id": "crmGetCommercialDocument",
+      "method": "GET",
+      "path": "/companies/{company}/crm/documents/{document}",
+      "path_params": [
+        "company",
+        "document"
+      ],
+      "command": "factuarea crmGetCommercialDocument"
     },
     {
       "operation_id": "public-api.v1.pdf_commercial_identities.impact",
@@ -3503,6 +4844,390 @@
         "account"
       ],
       "command": "factuarea gestoria workforce-summary"
+    },
+    {
+      "operation_id": "crmContactPeopleOptions",
+      "method": "GET",
+      "path": "/companies/{company}/crm/contact-people/options",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea crmContactPeopleOptions"
+    },
+    {
+      "operation_id": "getConversationAttachmentOriginalV1Controllerattachmentsoriginal",
+      "method": "GET",
+      "path": "/companies/{company}/crm/conversation/{conversation}/messages/{message}/attachments/write-original",
+      "path_params": [
+        "company",
+        "conversation",
+        "message"
+      ],
+      "command": "factuarea getConversationAttachmentOriginalV1Controllerattachmentsoriginal"
+    },
+    {
+      "operation_id": "getConversationAttachmentV1Controllerattachmentsget",
+      "method": "GET",
+      "path": "/companies/{company}/crm/conversation/{conversation}/attachments/{attachment}",
+      "path_params": [
+        "company",
+        "conversation",
+        "attachment"
+      ],
+      "command": "factuarea getConversationAttachmentV1Controllerattachmentsget"
+    },
+    {
+      "operation_id": "getConversationSendOriginalV1Controllerhumansendoriginal",
+      "method": "GET",
+      "path": "/companies/{company}/crm/conversation/{conversation}/messages/{message}/send-original",
+      "path_params": [
+        "company",
+        "conversation",
+        "message"
+      ],
+      "command": "factuarea getConversationSendOriginalV1Controllerhumansendoriginal"
+    },
+    {
+      "operation_id": "getConversationWriteOriginalV1Controllerdraftsoriginalcreate",
+      "method": "GET",
+      "path": "/companies/{company}/crm/conversation/{conversation}/drafts/write-original",
+      "path_params": [
+        "company",
+        "conversation"
+      ],
+      "command": "factuarea getConversationWriteOriginalV1Controllerdraftsoriginalcreate"
+    },
+    {
+      "operation_id": "getConversationWriteOriginalV1Controllerdraftsoriginalupdate",
+      "method": "GET",
+      "path": "/companies/{company}/crm/conversation/{conversation}/drafts/{message}/write-original",
+      "path_params": [
+        "company",
+        "conversation",
+        "message"
+      ],
+      "command": "factuarea getConversationWriteOriginalV1Controllerdraftsoriginalupdate"
+    },
+    {
+      "operation_id": "getConversationWriteOriginalV1Controllerlinksoriginal",
+      "method": "GET",
+      "path": "/companies/{company}/crm/conversation/{conversation}/links/write-original",
+      "path_params": [
+        "company",
+        "conversation"
+      ],
+      "command": "factuarea getConversationWriteOriginalV1Controllerlinksoriginal"
+    },
+    {
+      "operation_id": "getConversationWriteOriginalV1Controllerarchiveoriginal",
+      "method": "GET",
+      "path": "/companies/{company}/crm/conversation/{conversation}/archive/write-original",
+      "path_params": [
+        "company",
+        "conversation"
+      ],
+      "command": "factuarea getConversationWriteOriginalV1Controllerarchiveoriginal"
+    },
+    {
+      "operation_id": "crmGetCrmAccessContext",
+      "method": "GET",
+      "path": "/companies/{company}/crm/access-context",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea crmGetCrmAccessContext"
+    },
+    {
+      "operation_id": "crmGetCrmActivity",
+      "method": "GET",
+      "path": "/companies/{company}/crm/crmactivity/{activity}",
+      "path_params": [
+        "company",
+        "activity"
+      ],
+      "command": "factuarea crmGetCrmActivity"
+    },
+    {
+      "operation_id": "crmUpdateCrmActivity",
+      "method": "PATCH",
+      "path": "/companies/{company}/crm/crmactivity/{activity}",
+      "path_params": [
+        "company",
+        "activity"
+      ],
+      "command": "factuarea crmUpdateCrmActivity"
+    },
+    {
+      "operation_id": "crmGetCrmAssignmentPolicy",
+      "method": "GET",
+      "path": "/companies/{company}/crm/assignment-policies/{policy}",
+      "path_params": [
+        "company",
+        "policy"
+      ],
+      "command": "factuarea crmGetCrmAssignmentPolicy"
+    },
+    {
+      "operation_id": "crmSaveCrmAssignmentPolicy",
+      "method": "PATCH",
+      "path": "/companies/{company}/crm/assignment-policies/{policy}",
+      "path_params": [
+        "company",
+        "policy"
+      ],
+      "command": "factuarea crmSaveCrmAssignmentPolicy"
+    },
+    {
+      "operation_id": "crmGetCrmContactability",
+      "method": "GET",
+      "path": "/companies/{company}/crm/crmdatagovernance/subjects/{subject}/contactability",
+      "path_params": [
+        "company",
+        "subject"
+      ],
+      "command": "factuarea crmGetCrmContactability"
+    },
+    {
+      "operation_id": "crmSetCrmContactability",
+      "method": "PATCH",
+      "path": "/companies/{company}/crm/crmdatagovernance/subjects/{subject}/contactability",
+      "path_params": [
+        "company",
+        "subject"
+      ],
+      "command": "factuarea crmSetCrmContactability"
+    },
+    {
+      "operation_id": "crmGetCrmDataRequest",
+      "method": "GET",
+      "path": "/companies/{company}/crm/crmdatagovernance/requests/{request}",
+      "path_params": [
+        "company",
+        "request"
+      ],
+      "command": "factuarea crmGetCrmDataRequest"
+    },
+    {
+      "operation_id": "v1.crm.sequences.original_enrol",
+      "method": "GET",
+      "path": "/companies/{company}/crm/crmsequence/enrolments/original",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea v1 crm sequences original-enrol"
+    },
+    {
+      "operation_id": "public-api.v1.crm-entity-exports.show",
+      "method": "GET",
+      "path": "/companies/{company}/crm/entity-exports/{export}",
+      "path_params": [
+        "company",
+        "export"
+      ],
+      "command": "factuarea crm-entity-exports show"
+    },
+    {
+      "operation_id": "crmGetCrmFieldAccessPolicy",
+      "method": "GET",
+      "path": "/companies/{company}/crm/field-policies/{policy}",
+      "path_params": [
+        "company",
+        "policy"
+      ],
+      "command": "factuarea crmGetCrmFieldAccessPolicy"
+    },
+    {
+      "operation_id": "crmSaveCrmFieldAccessPolicy",
+      "method": "PATCH",
+      "path": "/companies/{company}/crm/field-policies/{policy}",
+      "path_params": [
+        "company",
+        "policy"
+      ],
+      "command": "factuarea crmSaveCrmFieldAccessPolicy"
+    },
+    {
+      "operation_id": "crmConfigurationGetCrmFieldValues",
+      "method": "GET",
+      "path": "/companies/{company}/crm/configuration/values/{scope}/{id}",
+      "path_params": [
+        "company",
+        "id",
+        "scope"
+      ],
+      "command": "factuarea crmConfigurationGetCrmFieldValues"
+    },
+    {
+      "operation_id": "crmConfigurationReplaceCrmFieldValues",
+      "method": "PATCH",
+      "path": "/companies/{company}/crm/configuration/values/{scope}/{id}",
+      "path_params": [
+        "company",
+        "id",
+        "scope"
+      ],
+      "command": "factuarea crmConfigurationReplaceCrmFieldValues"
+    },
+    {
+      "operation_id": "GetCrmForecastPeriodPolicy",
+      "method": "GET",
+      "path": "/companies/{company}/crm/forecast/period-policy",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea GetCrmForecastPeriodPolicy"
+    },
+    {
+      "operation_id": "GetCrmForecast",
+      "method": "GET",
+      "path": "/companies/{company}/crm/crminsights/forecast",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea GetCrmForecast"
+    },
+    {
+      "operation_id": "public-api.v1.crm-insights.export-status",
+      "method": "GET",
+      "path": "/companies/{company}/crm/crminsights/exports/{uuid}",
+      "path_params": [
+        "company",
+        "uuid"
+      ],
+      "command": "factuarea crm-insights export-status"
+    },
+    {
+      "operation_id": "crmConfigurationGetCrmOptions",
+      "method": "GET",
+      "path": "/companies/{company}/crm/configuration/options",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea crmConfigurationGetCrmOptions"
+    },
+    {
+      "operation_id": "crmConfigurationGetPackConflicts",
+      "method": "POST",
+      "path": "/companies/{company}/crm/configuration/pack-plans/{plan}/conflicts",
+      "path_params": [
+        "company",
+        "plan"
+      ],
+      "command": "factuarea crmConfigurationGetPackConflicts"
+    },
+    {
+      "operation_id": "crmConfigurationGetPackPlan",
+      "method": "POST",
+      "path": "/companies/{company}/crm/configuration/pack-plans/{plan}/read",
+      "path_params": [
+        "company",
+        "plan"
+      ],
+      "command": "factuarea crmConfigurationGetPackPlan"
+    },
+    {
+      "operation_id": "GetCrmReportCatalog",
+      "method": "GET",
+      "path": "/companies/{company}/crm/crminsights/report-catalog",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea GetCrmReportCatalog"
+    },
+    {
+      "operation_id": "GetCrmReportDefinitionOriginal",
+      "method": "GET",
+      "path": "/companies/{company}/crm/report-definitions/{definition}/original",
+      "path_params": [
+        "company",
+        "definition"
+      ],
+      "command": "factuarea GetCrmReportDefinitionOriginal"
+    },
+    {
+      "operation_id": "GetCrmSalesInsights",
+      "method": "GET",
+      "path": "/companies/{company}/crm/crminsights/funnel",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea GetCrmSalesInsights"
+    },
+    {
+      "operation_id": "crmSavedViewsGetExport",
+      "method": "GET",
+      "path": "/companies/{company}/crm/crmsavedview/{view}/exports/{effect}",
+      "path_params": [
+        "company",
+        "view",
+        "effect"
+      ],
+      "command": "factuarea crmSavedViewsGetExport"
+    },
+    {
+      "operation_id": "crmSavedViewsGetCreateReceipt",
+      "method": "GET",
+      "path": "/companies/{company}/crm/crmsavedview/receipts/create",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea crmSavedViewsGetCreateReceipt"
+    },
+    {
+      "operation_id": "crmSavedViewsGetUpdateReceipt",
+      "method": "GET",
+      "path": "/companies/{company}/crm/crmsavedview/receipts/update",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea crmSavedViewsGetUpdateReceipt"
+    },
+    {
+      "operation_id": "crmSavedViewsGetDeleteReceipt",
+      "method": "GET",
+      "path": "/companies/{company}/crm/crmsavedview/receipts/delete",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea crmSavedViewsGetDeleteReceipt"
+    },
+    {
+      "operation_id": "v1.crm.sequences.original_save",
+      "method": "GET",
+      "path": "/companies/{company}/crm/crmsequence/original",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea v1 crm sequences original-save"
+    },
+    {
+      "operation_id": "public-api.v1.crm-crmsync.run",
+      "method": "GET",
+      "path": "/companies/{company}/crm/crmsync/{connection}/runs/{run}",
+      "path_params": [
+        "company",
+        "connection",
+        "run"
+      ],
+      "command": "factuarea crm-crmsync run"
+    },
+    {
+      "operation_id": "crmGetCrmTaskActionAvailability",
+      "method": "GET",
+      "path": "/companies/{company}/crm/task-links/availability",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea crmGetCrmTaskActionAvailability"
+    },
+    {
+      "operation_id": "getCrmServiceInsights",
+      "method": "GET",
+      "path": "/companies/{company}/crm/service-insights",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea getCrmServiceInsights"
     },
     {
       "operation_id": "public-api.v1.time_entries.current",
@@ -3617,6 +5342,15 @@
       "command": "factuarea employee-seats status"
     },
     {
+      "operation_id": "public-api.v1.employee-seats.update",
+      "method": "PATCH",
+      "path": "/accounts/{account}/employee-seats",
+      "path_params": [
+        "account"
+      ],
+      "command": "factuarea employee-seats update"
+    },
+    {
       "operation_id": "public-api.v1.employee-seats.preview",
       "method": "GET",
       "path": "/accounts/{account}/employee-seats/preview",
@@ -3653,6 +5387,26 @@
         "faceSubmission"
       ],
       "command": "factuarea face-submissions show"
+    },
+    {
+      "operation_id": "public-api.v1.crm-public-help-center.get",
+      "method": "GET",
+      "path": "/companies/{company}/crm/public-help-center",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea crm-public-help-center get"
+    },
+    {
+      "operation_id": "crmGetInvoiceConversionOriginal",
+      "method": "GET",
+      "path": "/companies/{company}/crm/documents/invoice-original/{sourceType}/{source}",
+      "path_params": [
+        "company",
+        "sourceType",
+        "source"
+      ],
+      "command": "factuarea crmGetInvoiceConversionOriginal"
     },
     {
       "operation_id": "public-api.v1.invoices.pdf_link",
@@ -3704,6 +5458,54 @@
       "command": "factuarea companies issuing-readiness"
     },
     {
+      "operation_id": "crmGetKnowledgeArticleVersions",
+      "method": "GET",
+      "path": "/companies/{company}/crm/knowledge/articles/{article}/versions",
+      "path_params": [
+        "company",
+        "article"
+      ],
+      "command": "factuarea crmGetKnowledgeArticleVersions"
+    },
+    {
+      "operation_id": "crmGetLeadCreateOriginal",
+      "method": "GET",
+      "path": "/companies/{company}/crm/leads/create/original",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea crmGetLeadCreateOriginal"
+    },
+    {
+      "operation_id": "crmGetLeadHistory",
+      "method": "GET",
+      "path": "/companies/{company}/crm/leads/{lead}/history",
+      "path_params": [
+        "company",
+        "lead"
+      ],
+      "command": "factuarea crmGetLeadHistory"
+    },
+    {
+      "operation_id": "crmGetLeadStats",
+      "method": "GET",
+      "path": "/companies/{company}/crm/leads/stats",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea crmGetLeadStats"
+    },
+    {
+      "operation_id": "crmGetCommercialDocumentRestoreOriginal",
+      "method": "GET",
+      "path": "/companies/{company}/crm/documents/{document}/restore/original",
+      "path_params": [
+        "company",
+        "document"
+      ],
+      "command": "factuarea crmGetCommercialDocumentRestoreOriginal"
+    },
+    {
       "operation_id": "public-api.v1.presence.live",
       "method": "GET",
       "path": "/companies/{company}/presence",
@@ -3720,6 +5522,36 @@
         "company"
       ],
       "command": "factuarea products low-stock-report"
+    },
+    {
+      "operation_id": "getCreatedCrmMailboxWriteOriginal",
+      "method": "GET",
+      "path": "/companies/{company}/crm/conversation/mailboxes/write-original",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea getCreatedCrmMailboxWriteOriginal"
+    },
+    {
+      "operation_id": "getUpdatedCrmMailboxWriteOriginal",
+      "method": "GET",
+      "path": "/companies/{company}/crm/conversation/mailboxes/{mailbox}/write-original",
+      "path_params": [
+        "company",
+        "mailbox"
+      ],
+      "command": "factuarea getUpdatedCrmMailboxWriteOriginal"
+    },
+    {
+      "operation_id": "getCrmMakeWebhookOriginal",
+      "method": "GET",
+      "path": "/companies/{company}/crm/make/webhooks/{verification_id}/deliveries/{receipt_id}/original",
+      "path_params": [
+        "company",
+        "verification_id",
+        "receipt_id"
+      ],
+      "command": "factuarea getCrmMakeWebhookOriginal"
     },
     {
       "operation_id": "public-api.v1.account.show",
@@ -3746,6 +5578,264 @@
         "company"
       ],
       "command": "factuarea time-balances monthly-sheet"
+    },
+    {
+      "operation_id": "getCrmConversation",
+      "method": "GET",
+      "path": "/companies/{company}/crm/conversation/{conversation}",
+      "path_params": [
+        "company",
+        "conversation"
+      ],
+      "command": "factuarea getCrmConversation"
+    },
+    {
+      "operation_id": "listCrmMetaConnectionOptions",
+      "method": "GET",
+      "path": "/companies/{company}/crm/connections/meta-lead-ads/options",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea listCrmMetaConnectionOptions"
+    },
+    {
+      "operation_id": "getCrmMetaMapping",
+      "method": "GET",
+      "path": "/companies/{company}/crm/connections/meta-lead-ads/{connectionUuid}/mappings/{formUuid}",
+      "path_params": [
+        "company",
+        "connectionUuid",
+        "formUuid"
+      ],
+      "command": "factuarea getCrmMetaMapping"
+    },
+    {
+      "operation_id": "publishCrmMetaMapping",
+      "method": "PATCH",
+      "path": "/companies/{company}/crm/connections/meta-lead-ads/{connectionUuid}/mappings/{formUuid}",
+      "path_params": [
+        "company",
+        "connectionUuid",
+        "formUuid"
+      ],
+      "command": "factuarea publishCrmMetaMapping"
+    },
+    {
+      "operation_id": "crmGetOpportunityCreateOriginal",
+      "method": "GET",
+      "path": "/companies/{company}/crm/opportunity/create/original",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea crmGetOpportunityCreateOriginal"
+    },
+    {
+      "operation_id": "crmGetOpportunityFinancialSummary",
+      "method": "GET",
+      "path": "/companies/{company}/crm/opportunitydocuments/{opportunity}/financial-summary",
+      "path_params": [
+        "company",
+        "opportunity"
+      ],
+      "command": "factuarea crmGetOpportunityFinancialSummary"
+    },
+    {
+      "operation_id": "crmGetOpportunityHealth",
+      "method": "GET",
+      "path": "/companies/{company}/crm/opportunities/{opportunity}/health",
+      "path_params": [
+        "company",
+        "opportunity"
+      ],
+      "command": "factuarea crmGetOpportunityHealth"
+    },
+    {
+      "operation_id": "crmGetReplaceOpportunityLinesOriginal",
+      "method": "GET",
+      "path": "/companies/{company}/crm/opportunity/{opportunity}/lines/replace/original",
+      "path_params": [
+        "company",
+        "opportunity"
+      ],
+      "command": "factuarea crmGetReplaceOpportunityLinesOriginal"
+    },
+    {
+      "operation_id": "crmGetUpdateOpportunityLineOriginal",
+      "method": "GET",
+      "path": "/companies/{company}/crm/opportunity/{opportunity}/lines/update/original",
+      "path_params": [
+        "company",
+        "opportunity"
+      ],
+      "command": "factuarea crmGetUpdateOpportunityLineOriginal"
+    },
+    {
+      "operation_id": "crmGetRemoveOpportunityLineOriginal",
+      "method": "GET",
+      "path": "/companies/{company}/crm/opportunity/{opportunity}/lines/remove/original",
+      "path_params": [
+        "company",
+        "opportunity"
+      ],
+      "command": "factuarea crmGetRemoveOpportunityLineOriginal"
+    },
+    {
+      "operation_id": "crmGetOpportunityLineTotals",
+      "method": "GET",
+      "path": "/companies/{company}/crm/opportunity/{opportunity}/lines/totals",
+      "path_params": [
+        "company",
+        "opportunity"
+      ],
+      "command": "factuarea crmGetOpportunityLineTotals"
+    },
+    {
+      "operation_id": "crmGetOpportunityQuotePreview",
+      "method": "GET",
+      "path": "/companies/{company}/crm/opportunity/{opportunity}/lines/quote-preview",
+      "path_params": [
+        "company",
+        "opportunity"
+      ],
+      "command": "factuarea crmGetOpportunityQuotePreview"
+    },
+    {
+      "operation_id": "crmGetOpportunityStageOriginal",
+      "method": "GET",
+      "path": "/companies/{company}/crm/opportunity/{opportunity}/stage/original",
+      "path_params": [
+        "company",
+        "opportunity"
+      ],
+      "command": "factuarea crmGetOpportunityStageOriginal"
+    },
+    {
+      "operation_id": "crmGetOpportunity",
+      "method": "GET",
+      "path": "/companies/{company}/crm/opportunity/{opportunity}",
+      "path_params": [
+        "company",
+        "opportunity"
+      ],
+      "command": "factuarea crmGetOpportunity"
+    },
+    {
+      "operation_id": "crmUpdateOpportunity",
+      "method": "PATCH",
+      "path": "/companies/{company}/crm/opportunity/{opportunity}",
+      "path_params": [
+        "company",
+        "opportunity"
+      ],
+      "command": "factuarea crmUpdateOpportunity"
+    },
+    {
+      "operation_id": "crmConfigurationGetOriginalPackReceipt",
+      "method": "POST",
+      "path": "/companies/{company}/crm/configuration/pack-original-receipts/read",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea crmConfigurationGetOriginalPackReceipt"
+    },
+    {
+      "operation_id": "crmGetOriginalCaptureFormSave",
+      "method": "GET",
+      "path": "/companies/{company}/crm/capture/forms/save-original",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea crmGetOriginalCaptureFormSave"
+    },
+    {
+      "operation_id": "getOriginalServiceTicketBulkItem",
+      "method": "GET",
+      "path": "/companies/{company}/crm/service-tickets/{ticket}/bulk-actions/original",
+      "path_params": [
+        "company",
+        "ticket"
+      ],
+      "command": "factuarea getOriginalServiceTicketBulkItem"
+    },
+    {
+      "operation_id": "getOriginalServiceTicketTaskLinkReceipt",
+      "method": "POST",
+      "path": "/companies/{company}/crm/service-tickets/{ticket}/task-time/link/original-receipt",
+      "path_params": [
+        "company",
+        "ticket"
+      ],
+      "command": "factuarea getOriginalServiceTicketTaskLinkReceipt"
+    },
+    {
+      "operation_id": "getOriginalStartServiceTicketTaskTimerReceipt",
+      "method": "POST",
+      "path": "/companies/{company}/crm/service-tickets/{ticket}/task-time/start/original-receipt",
+      "path_params": [
+        "company",
+        "ticket"
+      ],
+      "command": "factuarea getOriginalStartServiceTicketTaskTimerReceipt"
+    },
+    {
+      "operation_id": "getOriginalStopServiceTicketTaskTimerReceipt",
+      "method": "POST",
+      "path": "/companies/{company}/crm/service-tickets/{ticket}/task-time/stop/original-receipt",
+      "path_params": [
+        "company",
+        "ticket"
+      ],
+      "command": "factuarea getOriginalStopServiceTicketTaskTimerReceipt"
+    },
+    {
+      "operation_id": "getOriginalLogServiceTicketTaskTimeReceipt",
+      "method": "POST",
+      "path": "/companies/{company}/crm/service-tickets/{ticket}/task-time/log/original-receipt",
+      "path_params": [
+        "company",
+        "ticket"
+      ],
+      "command": "factuarea getOriginalLogServiceTicketTaskTimeReceipt"
+    },
+    {
+      "operation_id": "getOriginalUpdateServiceTicketTaskTimeReceipt",
+      "method": "POST",
+      "path": "/companies/{company}/crm/service-tickets/{ticket}/task-time/update/original-receipt",
+      "path_params": [
+        "company",
+        "ticket"
+      ],
+      "command": "factuarea getOriginalUpdateServiceTicketTaskTimeReceipt"
+    },
+    {
+      "operation_id": "getOriginalServiceTimeInvoiceReceipt",
+      "method": "POST",
+      "path": "/companies/{company}/crm/service-tickets/{ticket}/task-time/invoice/original-receipt",
+      "path_params": [
+        "company",
+        "ticket"
+      ],
+      "command": "factuarea getOriginalServiceTimeInvoiceReceipt"
+    },
+    {
+      "operation_id": "crmGetOriginalWebToTicketSubmission",
+      "method": "GET",
+      "path": "/companies/{company}/crm/capture/forms/{form}/submissions/original",
+      "path_params": [
+        "company",
+        "form"
+      ],
+      "command": "factuarea crmGetOriginalWebToTicketSubmission"
+    },
+    {
+      "operation_id": "public-api.v1.packs.price_breakdown",
+      "method": "GET",
+      "path": "/companies/{company}/packs/{pack}/price-breakdown",
+      "path_params": [
+        "company",
+        "pack"
+      ],
+      "command": "factuarea packs price-breakdown"
     },
     {
       "operation_id": "public-api.v1.payouts.show",
@@ -3818,6 +5908,26 @@
         "template"
       ],
       "command": "factuarea pdf-templates impact"
+    },
+    {
+      "operation_id": "getPipeline",
+      "method": "GET",
+      "path": "/companies/{company}/crm/pipelines/{pipeline}",
+      "path_params": [
+        "company",
+        "pipeline"
+      ],
+      "command": "factuarea getPipeline"
+    },
+    {
+      "operation_id": "updatePipeline",
+      "method": "PATCH",
+      "path": "/companies/{company}/crm/pipelines/{pipeline}",
+      "path_params": [
+        "company",
+        "pipeline"
+      ],
+      "command": "factuarea updatePipeline"
     },
     {
       "operation_id": "public-api.v1.products.activities",
@@ -3962,6 +6072,46 @@
       "command": "factuarea task-timers current"
     },
     {
+      "operation_id": "crmGetSalesGoalDrillThrough",
+      "method": "GET",
+      "path": "/companies/{company}/crm/sales-goals/{goal}/drill-through",
+      "path_params": [
+        "company",
+        "goal"
+      ],
+      "command": "factuarea crmGetSalesGoalDrillThrough"
+    },
+    {
+      "operation_id": "crmGetSalesGoalProgress",
+      "method": "GET",
+      "path": "/companies/{company}/crm/sales-goals/{goal}/progress",
+      "path_params": [
+        "company",
+        "goal"
+      ],
+      "command": "factuarea crmGetSalesGoalProgress"
+    },
+    {
+      "operation_id": "crmGetSalesTeam",
+      "method": "GET",
+      "path": "/companies/{company}/crm/sales-teams/{team}",
+      "path_params": [
+        "company",
+        "team"
+      ],
+      "command": "factuarea crmGetSalesTeam"
+    },
+    {
+      "operation_id": "crmUpdateSalesTeam",
+      "method": "PATCH",
+      "path": "/companies/{company}/crm/sales-teams/{team}",
+      "path_params": [
+        "company",
+        "team"
+      ],
+      "command": "factuarea crmUpdateSalesTeam"
+    },
+    {
       "operation_id": "public-api.v1.companies.seat_charge_preview",
       "method": "GET",
       "path": "/accounts/{account}/companies/seat-charge-preview",
@@ -3969,6 +6119,36 @@
         "account"
       ],
       "command": "factuarea companies seat-charge-preview"
+    },
+    {
+      "operation_id": "v1.crm.sequences.get",
+      "method": "GET",
+      "path": "/companies/{company}/crm/crmsequence/{sequence}",
+      "path_params": [
+        "company",
+        "sequence"
+      ],
+      "command": "factuarea v1 crm sequences get"
+    },
+    {
+      "operation_id": "v1.crm.sequences.save_existing",
+      "method": "POST",
+      "path": "/companies/{company}/crm/crmsequence/{sequence}",
+      "path_params": [
+        "company",
+        "sequence"
+      ],
+      "command": "factuarea v1 crm sequences save-existing"
+    },
+    {
+      "operation_id": "v1.crm.sequences.save_put",
+      "method": "PATCH",
+      "path": "/companies/{company}/crm/crmsequence/{sequence}",
+      "path_params": [
+        "company",
+        "sequence"
+      ],
+      "command": "factuarea v1 crm sequences save-put"
     },
     {
       "operation_id": "public-api.v1.series.activities",
@@ -3988,6 +6168,298 @@
         "company"
       ],
       "command": "factuarea series stats"
+    },
+    {
+      "operation_id": "getServiceApprovalRequestOriginal",
+      "method": "GET",
+      "path": "/companies/{company}/crm/service-tickets/{ticket}/approvals/original/request",
+      "path_params": [
+        "company",
+        "ticket"
+      ],
+      "command": "factuarea getServiceApprovalRequestOriginal"
+    },
+    {
+      "operation_id": "getServiceApprovalCancelOriginal",
+      "method": "GET",
+      "path": "/companies/{company}/crm/service-tickets/{ticket}/approvals/{approval}/cancel/original",
+      "path_params": [
+        "company",
+        "ticket",
+        "approval"
+      ],
+      "command": "factuarea getServiceApprovalCancelOriginal"
+    },
+    {
+      "operation_id": "getServiceBillableTime",
+      "method": "GET",
+      "path": "/companies/{company}/crm/service-tickets/{ticket}/billable-time",
+      "path_params": [
+        "company",
+        "ticket"
+      ],
+      "command": "factuarea getServiceBillableTime"
+    },
+    {
+      "operation_id": "crmGetServiceFormReferences",
+      "method": "GET",
+      "path": "/companies/{company}/crm/capture/service-form-references",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea crmGetServiceFormReferences"
+    },
+    {
+      "operation_id": "crmGetServiceFormSubmission",
+      "method": "GET",
+      "path": "/companies/{company}/crm/capture/submissions/{submission}",
+      "path_params": [
+        "company",
+        "submission"
+      ],
+      "command": "factuarea crmGetServiceFormSubmission"
+    },
+    {
+      "operation_id": "getCrmServiceInsightDrillThrough",
+      "method": "GET",
+      "path": "/companies/{company}/crm/service-insights/drill",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea getCrmServiceInsightDrillThrough"
+    },
+    {
+      "operation_id": "getOriginalSaveServiceMacroReceipt",
+      "method": "GET",
+      "path": "/companies/{company}/crm/service-macro-receipts/save",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea getOriginalSaveServiceMacroReceipt"
+    },
+    {
+      "operation_id": "getOriginalArchiveServiceMacroReceipt",
+      "method": "GET",
+      "path": "/companies/{company}/crm/service-macro-receipts/archive",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea getOriginalArchiveServiceMacroReceipt"
+    },
+    {
+      "operation_id": "getOriginalApplyServiceMacroReceipt",
+      "method": "GET",
+      "path": "/companies/{company}/crm/service-macro-receipts/apply",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea getOriginalApplyServiceMacroReceipt"
+    },
+    {
+      "operation_id": "getServiceMacroUsage",
+      "method": "GET",
+      "path": "/companies/{company}/crm/service-macros/{macro}/usage",
+      "path_params": [
+        "company",
+        "macro"
+      ],
+      "command": "factuarea getServiceMacroUsage"
+    },
+    {
+      "operation_id": "getCrmServiceMetrics",
+      "method": "GET",
+      "path": "/companies/{company}/crm/service-insights/service-metrics",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea getCrmServiceMetrics"
+    },
+    {
+      "operation_id": "getServiceReplyOriginal",
+      "method": "GET",
+      "path": "/companies/{company}/crm/service-tickets/{ticket}/replies/original",
+      "path_params": [
+        "company",
+        "ticket"
+      ],
+      "command": "factuarea getServiceReplyOriginal"
+    },
+    {
+      "operation_id": "getServiceSlaHistory",
+      "method": "GET",
+      "path": "/companies/{company}/crm/service-tickets/{ticket}/sla/history",
+      "path_params": [
+        "company",
+        "ticket"
+      ],
+      "command": "factuarea getServiceSlaHistory"
+    },
+    {
+      "operation_id": "getServiceStageOriginal",
+      "method": "GET",
+      "path": "/companies/{company}/crm/service-stages/{stage}/original",
+      "path_params": [
+        "company",
+        "stage"
+      ],
+      "command": "factuarea getServiceStageOriginal"
+    },
+    {
+      "operation_id": "getOriginalServiceTicketTaskUnlinkReceipt",
+      "method": "POST",
+      "path": "/companies/{company}/crm/service-tickets/{ticket}/task-time/unlink/original-receipt",
+      "path_params": [
+        "company",
+        "ticket"
+      ],
+      "command": "factuarea getOriginalServiceTicketTaskUnlinkReceipt"
+    },
+    {
+      "operation_id": "getServiceTicketBulkOptions",
+      "method": "GET",
+      "path": "/companies/{company}/crm/service-tickets/bulk-actions/tag-options",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea getServiceTicketBulkOptions"
+    },
+    {
+      "operation_id": "getServiceTicketParentLinkAdmission",
+      "method": "GET",
+      "path": "/companies/{company}/crm/service-tickets/{ticket}/hierarchy-merge/{related}/admissions/link-parent",
+      "path_params": [
+        "company",
+        "ticket",
+        "related"
+      ],
+      "command": "factuarea getServiceTicketParentLinkAdmission"
+    },
+    {
+      "operation_id": "getServiceTicketParentUnlinkAdmission",
+      "method": "GET",
+      "path": "/companies/{company}/crm/service-tickets/{ticket}/hierarchy-merge/{related}/admissions/unlink-parent",
+      "path_params": [
+        "company",
+        "ticket",
+        "related"
+      ],
+      "command": "factuarea getServiceTicketParentUnlinkAdmission"
+    },
+    {
+      "operation_id": "getServiceTicketMergeAdmission",
+      "method": "GET",
+      "path": "/companies/{company}/crm/service-tickets/{ticket}/hierarchy-merge/{related}/admissions/merge",
+      "path_params": [
+        "company",
+        "ticket",
+        "related"
+      ],
+      "command": "factuarea getServiceTicketMergeAdmission"
+    },
+    {
+      "operation_id": "getServiceTicketUnmergeAdmission",
+      "method": "GET",
+      "path": "/companies/{company}/crm/service-tickets/{ticket}/hierarchy-merge/{related}/admissions/unmerge",
+      "path_params": [
+        "company",
+        "ticket",
+        "related"
+      ],
+      "command": "factuarea getServiceTicketUnmergeAdmission"
+    },
+    {
+      "operation_id": "getServiceTicketParentLinkReceipt",
+      "method": "POST",
+      "path": "/companies/{company}/crm/service-tickets/{ticket}/hierarchy-merge/{related}/receipts/link-parent",
+      "path_params": [
+        "company",
+        "ticket",
+        "related"
+      ],
+      "command": "factuarea getServiceTicketParentLinkReceipt"
+    },
+    {
+      "operation_id": "getServiceTicketParentUnlinkReceipt",
+      "method": "POST",
+      "path": "/companies/{company}/crm/service-tickets/{ticket}/hierarchy-merge/{related}/receipts/unlink-parent",
+      "path_params": [
+        "company",
+        "ticket",
+        "related"
+      ],
+      "command": "factuarea getServiceTicketParentUnlinkReceipt"
+    },
+    {
+      "operation_id": "getServiceTicketMergeReceipt",
+      "method": "POST",
+      "path": "/companies/{company}/crm/service-tickets/{ticket}/hierarchy-merge/{related}/receipts/merge",
+      "path_params": [
+        "company",
+        "ticket",
+        "related"
+      ],
+      "command": "factuarea getServiceTicketMergeReceipt"
+    },
+    {
+      "operation_id": "getServiceTicketUnmergeReceipt",
+      "method": "POST",
+      "path": "/companies/{company}/crm/service-tickets/{ticket}/hierarchy-merge/{related}/receipts/unmerge",
+      "path_params": [
+        "company",
+        "ticket",
+        "related"
+      ],
+      "command": "factuarea getServiceTicketUnmergeReceipt"
+    },
+    {
+      "operation_id": "getServiceTicketTimeline",
+      "method": "GET",
+      "path": "/companies/{company}/crm/service-tickets/{ticket}/timeline",
+      "path_params": [
+        "company",
+        "ticket"
+      ],
+      "command": "factuarea getServiceTicketTimeline"
+    },
+    {
+      "operation_id": "getServiceTicketTree",
+      "method": "GET",
+      "path": "/companies/{company}/crm/service-tickets/{ticket}/tree",
+      "path_params": [
+        "company",
+        "ticket"
+      ],
+      "command": "factuarea getServiceTicketTree"
+    },
+    {
+      "operation_id": "getServiceTicket",
+      "method": "GET",
+      "path": "/companies/{company}/crm/service-tickets/{ticket}",
+      "path_params": [
+        "company",
+        "ticket"
+      ],
+      "command": "factuarea getServiceTicket"
+    },
+    {
+      "operation_id": "updateServiceTicket",
+      "method": "PATCH",
+      "path": "/companies/{company}/crm/service-tickets/{ticket}",
+      "path_params": [
+        "company",
+        "ticket"
+      ],
+      "command": "factuarea updateServiceTicket"
+    },
+    {
+      "operation_id": "getServiceTimesheet",
+      "method": "GET",
+      "path": "/companies/{company}/crm/service-tickets/{ticket}/timesheet",
+      "path_params": [
+        "company",
+        "ticket"
+      ],
+      "command": "factuarea getServiceTimesheet"
     },
     {
       "operation_id": "public-api.v1.stripe_autoinvoicing.config.show",
@@ -4213,6 +6685,17 @@
       "command": "factuarea verifactu stats"
     },
     {
+      "operation_id": "getCrmWhatsAppMessageOriginal",
+      "method": "GET",
+      "path": "/companies/{company}/crm/conversation/{conversation}/messages/{message}/whatsapp-cloud/original",
+      "path_params": [
+        "company",
+        "conversation",
+        "message"
+      ],
+      "command": "factuarea getCrmWhatsAppMessageOriginal"
+    },
+    {
       "operation_id": "public-api.v1.work_schedules.stats",
       "method": "GET",
       "path": "/companies/{company}/work-schedules/stats",
@@ -4241,6 +6724,17 @@
       "command": "factuarea projects tasks import"
     },
     {
+      "operation_id": "inspectCrmMetaMapping",
+      "method": "POST",
+      "path": "/companies/{company}/crm/connections/meta-lead-ads/{connectionUuid}/mappings/{formUuid}/inspect",
+      "path_params": [
+        "company",
+        "connectionUuid",
+        "formUuid"
+      ],
+      "command": "factuarea inspectCrmMetaMapping"
+    },
+    {
       "operation_id": "public-api.v1.account.invitations.list",
       "method": "GET",
       "path": "/accounts/{account}/invitations",
@@ -4257,6 +6751,16 @@
         "account"
       ],
       "command": "factuarea account invitations create"
+    },
+    {
+      "operation_id": "invoiceServiceTicketTime",
+      "method": "POST",
+      "path": "/companies/{company}/crm/service-tickets/{ticket}/time-invoice",
+      "path_params": [
+        "company",
+        "ticket"
+      ],
+      "command": "factuarea invoiceServiceTicketTime"
     },
     {
       "operation_id": "public-api.v1.projects.time_invoices.create",
@@ -4287,6 +6791,77 @@
         "transport_document"
       ],
       "command": "factuarea transport-documents issue"
+    },
+    {
+      "operation_id": "crmLinkCommercialDocument",
+      "method": "POST",
+      "path": "/companies/{company}/crm/documents/{document}/links",
+      "path_params": [
+        "company",
+        "document"
+      ],
+      "command": "factuarea crmLinkCommercialDocument"
+    },
+    {
+      "operation_id": "crmListOpportunityDocuments",
+      "method": "GET",
+      "path": "/companies/{company}/crm/opportunitydocuments/{opportunity}/documents",
+      "path_params": [
+        "company",
+        "opportunity"
+      ],
+      "command": "factuarea crmListOpportunityDocuments"
+    },
+    {
+      "operation_id": "crmLinkOpportunityDocument",
+      "method": "POST",
+      "path": "/companies/{company}/crm/opportunitydocuments/{opportunity}/documents",
+      "path_params": [
+        "company",
+        "opportunity"
+      ],
+      "command": "factuarea crmLinkOpportunityDocument"
+    },
+    {
+      "operation_id": "crmListOpportunityProposals",
+      "method": "GET",
+      "path": "/companies/{company}/crm/opportunityproposal/{opportunity}/proposals",
+      "path_params": [
+        "company",
+        "opportunity"
+      ],
+      "command": "factuarea crmListOpportunityProposals"
+    },
+    {
+      "operation_id": "crmLinkOpportunityProposal",
+      "method": "POST",
+      "path": "/companies/{company}/crm/opportunityproposal/{opportunity}/proposals",
+      "path_params": [
+        "company",
+        "opportunity"
+      ],
+      "command": "factuarea crmLinkOpportunityProposal"
+    },
+    {
+      "operation_id": "linkServiceTicketParent",
+      "method": "POST",
+      "path": "/companies/{company}/crm/service-tickets/{ticket}/parents/{related}/link",
+      "path_params": [
+        "company",
+        "ticket",
+        "related"
+      ],
+      "command": "factuarea linkServiceTicketParent"
+    },
+    {
+      "operation_id": "linkServiceTicketTask",
+      "method": "POST",
+      "path": "/companies/{company}/crm/service-tickets/{ticket}/tasks/link",
+      "path_params": [
+        "company",
+        "ticket"
+      ],
+      "command": "factuarea linkServiceTicketTask"
     },
     {
       "operation_id": "public-api.v1.tasks.entity_links.list",
@@ -4422,6 +6997,78 @@
       "command": "factuarea automations runs list"
     },
     {
+      "operation_id": "listBookingServices",
+      "method": "GET",
+      "path": "/companies/{company}/crm/booking/services",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea listBookingServices"
+    },
+    {
+      "operation_id": "createBookingService",
+      "method": "POST",
+      "path": "/companies/{company}/crm/booking/services",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea createBookingService"
+    },
+    {
+      "operation_id": "listBookings",
+      "method": "GET",
+      "path": "/companies/{company}/crm/booking/bookings",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea listBookings"
+    },
+    {
+      "operation_id": "crmListCaptureForms",
+      "method": "GET",
+      "path": "/companies/{company}/crm/capture/forms",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea crmListCaptureForms"
+    },
+    {
+      "operation_id": "crmSaveCaptureForm",
+      "method": "POST",
+      "path": "/companies/{company}/crm/capture/forms",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea crmSaveCaptureForm"
+    },
+    {
+      "operation_id": "crmListCaptureSubmissions",
+      "method": "GET",
+      "path": "/companies/{company}/crm/capture/submissions",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea crmListCaptureSubmissions"
+    },
+    {
+      "operation_id": "crmListCommercialDocuments",
+      "method": "GET",
+      "path": "/companies/{company}/crm/documents",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea crmListCommercialDocuments"
+    },
+    {
+      "operation_id": "crmUploadCommercialDocument",
+      "method": "POST",
+      "path": "/companies/{company}/crm/documents",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea crmUploadCommercialDocument"
+    },
+    {
       "operation_id": "public-api.v1.companies.list",
       "method": "GET",
       "path": "/accounts/{account}/companies",
@@ -4465,6 +7112,97 @@
         "company"
       ],
       "command": "factuarea stripe-autoinvoicing accounts list"
+    },
+    {
+      "operation_id": "crmListCrmAccessPolicies",
+      "method": "GET",
+      "path": "/companies/{company}/crm/access-policies",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea crmListCrmAccessPolicies"
+    },
+    {
+      "operation_id": "crmConfigurationListCrmConfiguration",
+      "method": "GET",
+      "path": "/companies/{company}/crm/configuration",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea crmConfigurationListCrmConfiguration"
+    },
+    {
+      "operation_id": "public-api.v1.crm-crmsync.list",
+      "method": "GET",
+      "path": "/companies/{company}/crm/crmsync",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea crm-crmsync list"
+    },
+    {
+      "operation_id": "crmListCrmDataRequest",
+      "method": "GET",
+      "path": "/companies/{company}/crm/crmdatagovernance/requests",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea crmListCrmDataRequest"
+    },
+    {
+      "operation_id": "crmConfigurationListPacks",
+      "method": "GET",
+      "path": "/companies/{company}/crm/configuration/packs",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea crmConfigurationListPacks"
+    },
+    {
+      "operation_id": "crmSavedViewsList",
+      "method": "GET",
+      "path": "/companies/{company}/crm/crmsavedview",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea crmSavedViewsList"
+    },
+    {
+      "operation_id": "crmSavedViewsSave",
+      "method": "POST",
+      "path": "/companies/{company}/crm/crmsavedview",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea crmSavedViewsSave"
+    },
+    {
+      "operation_id": "v1.crm.sequences.list",
+      "method": "GET",
+      "path": "/companies/{company}/crm/crmsequence",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea v1 crm sequences list"
+    },
+    {
+      "operation_id": "v1.crm.sequences.save_new",
+      "method": "POST",
+      "path": "/companies/{company}/crm/crmsequence",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea v1 crm sequences save-new"
+    },
+    {
+      "operation_id": "public-api.v1.crm-crmsync.profiles",
+      "method": "GET",
+      "path": "/companies/{company}/crm/crmsync/{connection}/profiles",
+      "path_params": [
+        "company",
+        "connection"
+      ],
+      "command": "factuarea crm-crmsync profiles"
     },
     {
       "operation_id": "public-api.v1.presence.daily",
@@ -4702,6 +7440,15 @@
       "command": "factuarea invoices statuses"
     },
     {
+      "operation_id": "listKnowledgeCategories",
+      "method": "GET",
+      "path": "/companies/{company}/crm/knowledge/categories",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea listKnowledgeCategories"
+    },
+    {
       "operation_id": "public-api.v1.managed_accounts.list",
       "method": "GET",
       "path": "/accounts",
@@ -4714,6 +7461,15 @@
       "path": "/accounts",
       "path_params": [],
       "command": "factuarea managed-accounts create"
+    },
+    {
+      "operation_id": "listCrmConversations",
+      "method": "GET",
+      "path": "/companies/{company}/crm/conversation",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea listCrmConversations"
     },
     {
       "operation_id": "public-api.v1.stripe_autoinvoicing.accounts.non_invoiced_charges.list",
@@ -4733,6 +7489,16 @@
         "company"
       ],
       "command": "factuarea notifications list"
+    },
+    {
+      "operation_id": "crmListOpportunityDocumentCandidates",
+      "method": "GET",
+      "path": "/companies/{company}/crm/opportunities/{opportunity}/documents/candidates",
+      "path_params": [
+        "company",
+        "opportunity"
+      ],
+      "command": "factuarea crmListOpportunityDocumentCandidates"
     },
     {
       "operation_id": "public-api.v1.purchase_invoices.overdue",
@@ -4957,6 +7723,70 @@
       "command": "factuarea gestoria-seat-offer-redemptions prepare"
     },
     {
+      "operation_id": "listServiceCalendars",
+      "method": "GET",
+      "path": "/companies/{company}/crm/service-calendars",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea listServiceCalendars"
+    },
+    {
+      "operation_id": "updateServiceCalendar",
+      "method": "PATCH",
+      "path": "/companies/{company}/crm/service-calendars",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea updateServiceCalendar"
+    },
+    {
+      "operation_id": "listServiceMacros",
+      "method": "GET",
+      "path": "/companies/{company}/crm/service-macros",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea listServiceMacros"
+    },
+    {
+      "operation_id": "saveServiceMacro",
+      "method": "POST",
+      "path": "/companies/{company}/crm/service-macros",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea saveServiceMacro"
+    },
+    {
+      "operation_id": "listServiceStages",
+      "method": "GET",
+      "path": "/companies/{company}/crm/service-stages",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea listServiceStages"
+    },
+    {
+      "operation_id": "listServiceTicketTasks",
+      "method": "GET",
+      "path": "/companies/{company}/crm/service-tickets/{ticket}/tasks",
+      "path_params": [
+        "company",
+        "ticket"
+      ],
+      "command": "factuarea listServiceTicketTasks"
+    },
+    {
+      "operation_id": "ListStalledOpportunities",
+      "method": "GET",
+      "path": "/companies/{company}/crm/crminsights/stalled",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea ListStalledOpportunities"
+    },
+    {
       "operation_id": "public-api.v1.stripe_autoinvoicing.correctives.list",
       "method": "GET",
       "path": "/companies/{company}/stripe-autoinvoicing/correctives",
@@ -5088,6 +7918,17 @@
       "command": "factuarea webhook-endpoints deliveries list"
     },
     {
+      "operation_id": "listCrmWhatsAppMessageTemplates",
+      "method": "GET",
+      "path": "/companies/{company}/crm/conversation/{conversation}/messages/{message}/whatsapp-cloud/templates",
+      "path_params": [
+        "company",
+        "conversation",
+        "message"
+      ],
+      "command": "factuarea listCrmWhatsAppMessageTemplates"
+    },
+    {
       "operation_id": "public-api.v1.notifications.mark_all_read",
       "method": "POST",
       "path": "/companies/{company}/notifications/mark-all-read",
@@ -5157,6 +7998,26 @@
       "command": "factuarea series set-default"
     },
     {
+      "operation_id": "crmContactPeopleMerge",
+      "method": "POST",
+      "path": "/companies/{company}/crm/contact-people/merge",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea crmContactPeopleMerge"
+    },
+    {
+      "operation_id": "mergeServiceTickets",
+      "method": "POST",
+      "path": "/companies/{company}/crm/service-tickets/{ticket}/merge/{related}",
+      "path_params": [
+        "company",
+        "ticket",
+        "related"
+      ],
+      "command": "factuarea mergeServiceTickets"
+    },
+    {
       "operation_id": "public-api.v1.series.show",
       "method": "GET",
       "path": "/companies/{company}/series/{series}",
@@ -5187,6 +8048,26 @@
       "command": "factuarea transport-documents modify"
     },
     {
+      "operation_id": "crmMoveOpportunityStage",
+      "method": "POST",
+      "path": "/companies/{company}/crm/opportunity/{opportunity}/stage",
+      "path_params": [
+        "company",
+        "opportunity"
+      ],
+      "command": "factuarea crmMoveOpportunityStage"
+    },
+    {
+      "operation_id": "moveServiceTicketToStage",
+      "method": "POST",
+      "path": "/companies/{company}/crm/service-tickets/{ticket}/move-to-stage",
+      "path_params": [
+        "company",
+        "ticket"
+      ],
+      "command": "factuarea moveServiceTicketToStage"
+    },
+    {
       "operation_id": "public-api.v1.tasks.reposition",
       "method": "POST",
       "path": "/companies/{company}/tasks/{task}/reposition",
@@ -5207,6 +8088,55 @@
       "command": "factuarea tasks move"
     },
     {
+      "operation_id": "startServiceTicketTaskTimer",
+      "method": "POST",
+      "path": "/companies/{company}/crm/service-tickets/{ticket}/task-time/start",
+      "path_params": [
+        "company",
+        "ticket"
+      ],
+      "command": "factuarea startServiceTicketTaskTimer"
+    },
+    {
+      "operation_id": "stopServiceTicketTaskTimer",
+      "method": "POST",
+      "path": "/companies/{company}/crm/service-tickets/{ticket}/task-time/stop",
+      "path_params": [
+        "company",
+        "ticket"
+      ],
+      "command": "factuarea stopServiceTicketTaskTimer"
+    },
+    {
+      "operation_id": "logServiceTicketTaskTime",
+      "method": "POST",
+      "path": "/companies/{company}/crm/service-tickets/{ticket}/task-time/log",
+      "path_params": [
+        "company",
+        "ticket"
+      ],
+      "command": "factuarea logServiceTicketTaskTime"
+    },
+    {
+      "operation_id": "updateServiceTicketTaskTime",
+      "method": "POST",
+      "path": "/companies/{company}/crm/service-tickets/{ticket}/task-time/update",
+      "path_params": [
+        "company",
+        "ticket"
+      ],
+      "command": "factuarea updateServiceTicketTaskTime"
+    },
+    {
+      "operation_id": "crmGetOAuthCredentialContext",
+      "method": "GET",
+      "path": "/companies/{company}/crm/credential-context",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea crmGetOAuthCredentialContext"
+    },
+    {
       "operation_id": "public-api.v1.automations.rules.pause",
       "method": "POST",
       "path": "/companies/{company}/automations/rules/{rule}/pause",
@@ -5217,6 +8147,26 @@
       "command": "factuarea automations rules pause"
     },
     {
+      "operation_id": "v1.crm.sequences.pause",
+      "method": "PATCH",
+      "path": "/companies/{company}/crm/crmsequence/enrolments/{enrolment}/pause",
+      "path_params": [
+        "company",
+        "enrolment"
+      ],
+      "command": "factuarea v1 crm sequences pause"
+    },
+    {
+      "operation_id": "public-api.v1.crm-crmsync.run_control.pause",
+      "method": "POST",
+      "path": "/companies/{company}/crm/crmsync/runs/{run}/pause",
+      "path_params": [
+        "company",
+        "run"
+      ],
+      "command": "factuarea crm-crmsync run-control pause"
+    },
+    {
       "operation_id": "public-api.v1.recurring_invoices.pause",
       "method": "POST",
       "path": "/companies/{company}/recurring-invoices/{recurring_invoice}/pause",
@@ -5225,6 +8175,16 @@
         "recurring_invoice"
       ],
       "command": "factuarea recurring-invoices pause"
+    },
+    {
+      "operation_id": "pauseServiceSla",
+      "method": "POST",
+      "path": "/companies/{company}/crm/service-tickets/{ticket}/sla/pause",
+      "path_params": [
+        "company",
+        "ticket"
+      ],
+      "command": "factuarea pauseServiceSla"
     },
     {
       "operation_id": "public-api.v1.time_entries.pause",
@@ -5246,6 +8206,24 @@
       "command": "factuarea webhook-endpoints ping"
     },
     {
+      "operation_id": "prepareCrmMakeWebhookVerification",
+      "method": "POST",
+      "path": "/companies/{company}/crm/make/webhooks/preparations",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea prepareCrmMakeWebhookVerification"
+    },
+    {
+      "operation_id": "prepareCrmMetaOAuth",
+      "method": "POST",
+      "path": "/companies/{company}/crm/connections/meta-lead-ads/oauth/prepare",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea prepareCrmMetaOAuth"
+    },
+    {
       "operation_id": "public-api.v1.pdf_artifacts.prepare",
       "method": "POST",
       "path": "/companies/{company}/pdf-artifacts",
@@ -5253,6 +8231,44 @@
         "company"
       ],
       "command": "factuarea pdf-artifacts prepare"
+    },
+    {
+      "operation_id": "crmPrepareCaptureFormSave",
+      "method": "GET",
+      "path": "/companies/{company}/crm/capture/forms/save-attempt",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea crmPrepareCaptureFormSave"
+    },
+    {
+      "operation_id": "prepareCrmWhatsAppMessage",
+      "method": "GET",
+      "path": "/companies/{company}/crm/conversation/{conversation}/messages/{message}/whatsapp-cloud/preparation",
+      "path_params": [
+        "company",
+        "conversation",
+        "message"
+      ],
+      "command": "factuarea prepareCrmWhatsAppMessage"
+    },
+    {
+      "operation_id": "public-api.v1.additional-nif-seats.preview",
+      "method": "GET",
+      "path": "/accounts/{account}/additional-nif-seats/preview",
+      "path_params": [
+        "account"
+      ],
+      "command": "factuarea additional-nif-seats preview"
+    },
+    {
+      "operation_id": "public-api.v1.crm-bottle-migrations.source-preview",
+      "method": "GET",
+      "path": "/companies/{company}/crm/bottle-migrations/source-preview",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea crm-bottle-migrations source-preview"
     },
     {
       "operation_id": "public-api.v1.contacts.preview_import",
@@ -5274,6 +8290,101 @@
       "command": "factuarea products configurations impact-preview"
     },
     {
+      "operation_id": "crmContactPeopleNormalize",
+      "method": "POST",
+      "path": "/companies/{company}/crm/contact-people/normalization-preview",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea crmContactPeopleNormalize"
+    },
+    {
+      "operation_id": "crmContactPeopleMergePreview",
+      "method": "POST",
+      "path": "/companies/{company}/crm/contact-people/merge-preview",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea crmContactPeopleMergePreview"
+    },
+    {
+      "operation_id": "crmPreviewCrmAssignmentPolicy",
+      "method": "POST",
+      "path": "/companies/{company}/crm/assignment-policies/{policy}/preview",
+      "path_params": [
+        "company",
+        "policy"
+      ],
+      "command": "factuarea crmPreviewCrmAssignmentPolicy"
+    },
+    {
+      "operation_id": "crmPreviewCrmDataRequest",
+      "method": "POST",
+      "path": "/companies/{company}/crm/crmdatagovernance/requests/preview",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea crmPreviewCrmDataRequest"
+    },
+    {
+      "operation_id": "crmConfigurationPreviewCrmFieldValues",
+      "method": "POST",
+      "path": "/companies/{company}/crm/configuration/values/preview",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea crmConfigurationPreviewCrmFieldValues"
+    },
+    {
+      "operation_id": "public-api.v1.crm-spreadsheet-imports.recovery-preview",
+      "method": "POST",
+      "path": "/companies/{company}/crm/imports/{run}/recovery-preview",
+      "path_params": [
+        "company",
+        "run"
+      ],
+      "command": "factuarea crm-spreadsheet-imports recovery-preview"
+    },
+    {
+      "operation_id": "public-api.v1.crm-crmsync.preview",
+      "method": "POST",
+      "path": "/companies/{company}/crm/crmsync/{connection}/preview",
+      "path_params": [
+        "company",
+        "connection"
+      ],
+      "command": "factuarea crm-crmsync preview"
+    },
+    {
+      "operation_id": "crmConfigurationPreviewPack",
+      "method": "POST",
+      "path": "/companies/{company}/crm/configuration/packs/{pack}/preview",
+      "path_params": [
+        "company",
+        "pack"
+      ],
+      "command": "factuarea crmConfigurationPreviewPack"
+    },
+    {
+      "operation_id": "v1.crm.sequences.preview",
+      "method": "GET",
+      "path": "/companies/{company}/crm/crmsequence/{sequence}/preview",
+      "path_params": [
+        "company",
+        "sequence"
+      ],
+      "command": "factuarea v1 crm sequences preview"
+    },
+    {
+      "operation_id": "public-api.v1.crm-spreadsheet-imports.preview",
+      "method": "POST",
+      "path": "/companies/{company}/crm/imports/preview",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea crm-spreadsheet-imports preview"
+    },
+    {
       "operation_id": "public-api.v1.invoices.pdf_preview",
       "method": "GET",
       "path": "/companies/{company}/invoices/{invoice}/pdf/preview",
@@ -5292,6 +8403,35 @@
         "invoice"
       ],
       "command": "factuarea invoices reminder-preview"
+    },
+    {
+      "operation_id": "crmPreviewLeadConversion",
+      "method": "POST",
+      "path": "/companies/{company}/crm/leads/{lead}/conversion-preview",
+      "path_params": [
+        "company",
+        "lead"
+      ],
+      "command": "factuarea crmPreviewLeadConversion"
+    },
+    {
+      "operation_id": "crmPreviewLeadErasure",
+      "method": "POST",
+      "path": "/companies/{company}/crm/leads/{lead}/erasure-preview",
+      "path_params": [
+        "company",
+        "lead"
+      ],
+      "command": "factuarea crmPreviewLeadErasure"
+    },
+    {
+      "operation_id": "crmPreviewLeadScoreRecalculation",
+      "method": "POST",
+      "path": "/companies/{company}/crm/lead-score-runs/preview",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea crmPreviewLeadScoreRecalculation"
     },
     {
       "operation_id": "public-api.v1.managed_accounts.imports.preview",
@@ -5347,6 +8487,37 @@
       "command": "factuarea recurring-invoices preview"
     },
     {
+      "operation_id": "previewServiceTicketMerge",
+      "method": "GET",
+      "path": "/companies/{company}/crm/service-tickets/{ticket}/merge/{related}/preview",
+      "path_params": [
+        "company",
+        "ticket",
+        "related"
+      ],
+      "command": "factuarea previewServiceTicketMerge"
+    },
+    {
+      "operation_id": "previewServiceTimeInvoice",
+      "method": "POST",
+      "path": "/companies/{company}/crm/service-tickets/{ticket}/time-invoice-preview",
+      "path_params": [
+        "company",
+        "ticket"
+      ],
+      "command": "factuarea previewServiceTimeInvoice"
+    },
+    {
+      "operation_id": "previewStageRemap",
+      "method": "POST",
+      "path": "/companies/{company}/crm/pipelines/{pipeline}/archive-preview",
+      "path_params": [
+        "company",
+        "pipeline"
+      ],
+      "command": "factuarea previewStageRemap"
+    },
+    {
       "operation_id": "public-api.v1.projects.time_invoices.preview",
       "method": "POST",
       "path": "/companies/{company}/projects/{project}/time-invoices/preview",
@@ -5366,6 +8537,16 @@
       "command": "factuarea tax-reports preview"
     },
     {
+      "operation_id": "crmPublishCaptureForm",
+      "method": "POST",
+      "path": "/companies/{company}/crm/capture/forms/{form}/publish",
+      "path_params": [
+        "company",
+        "form"
+      ],
+      "command": "factuarea crmPublishCaptureForm"
+    },
+    {
       "operation_id": "public-api.v1.pdf_commercial_identities.publish_revision",
       "method": "POST",
       "path": "/companies/{company}/pdf-commercial-identities/{identity}/revisions",
@@ -5374,6 +8555,36 @@
         "identity"
       ],
       "command": "factuarea pdf-commercial-identities publish-revision"
+    },
+    {
+      "operation_id": "crmConfigurationPublishCrmScoringPolicy",
+      "method": "POST",
+      "path": "/companies/{company}/crm/scoring-policies/{policy}/publish",
+      "path_params": [
+        "company",
+        "policy"
+      ],
+      "command": "factuarea crmConfigurationPublishCrmScoringPolicy"
+    },
+    {
+      "operation_id": "publishCrmStagePlaybook",
+      "method": "POST",
+      "path": "/companies/{company}/crm/stages/{stage}/playbook/publish",
+      "path_params": [
+        "company",
+        "stage"
+      ],
+      "command": "factuarea publishCrmStagePlaybook"
+    },
+    {
+      "operation_id": "publishCrmMetaConsent",
+      "method": "POST",
+      "path": "/companies/{company}/crm/connections/meta-lead-ads/{connectionUuid}/consent",
+      "path_params": [
+        "company",
+        "connectionUuid"
+      ],
+      "command": "factuarea publishCrmMetaConsent"
     },
     {
       "operation_id": "public-api.v1.pdf_templates.publish_revision",
@@ -5397,6 +8608,16 @@
       "command": "factuarea price-lists items purge-retired"
     },
     {
+      "operation_id": "crmQualifyLead",
+      "method": "POST",
+      "path": "/companies/{company}/crm/leads/{lead}/qualify",
+      "path_params": [
+        "company",
+        "lead"
+      ],
+      "command": "factuarea crmQualifyLead"
+    },
+    {
       "operation_id": "public-api.v1.invoices.quarterly.download_zip",
       "method": "POST",
       "path": "/companies/{company}/invoices/quarterly/download-zip",
@@ -5413,6 +8634,16 @@
         "company"
       ],
       "command": "factuarea invoices quarterly send-email"
+    },
+    {
+      "operation_id": "crmRatifyCrmPrivacyPolicy",
+      "method": "POST",
+      "path": "/companies/{company}/crm/crmdatagovernance/requests/{request}/privacy-policy",
+      "path_params": [
+        "company",
+        "request"
+      ],
+      "command": "factuarea crmRatifyCrmPrivacyPolicy"
     },
     {
       "operation_id": "public-api.v1.employees.reactivate",
@@ -5436,6 +8667,47 @@
       "command": "factuarea price-lists items reassign-retired"
     },
     {
+      "operation_id": "crmReauthorizeCaptureForm",
+      "method": "POST",
+      "path": "/companies/{company}/crm/capture/forms/{form}/reauthorize",
+      "path_params": [
+        "company",
+        "form"
+      ],
+      "command": "factuarea crmReauthorizeCaptureForm"
+    },
+    {
+      "operation_id": "crmReauthorizeMetaCapture",
+      "method": "POST",
+      "path": "/companies/{company}/crm/connections/{connection}/capture-forms/{form}/meta-reauthorizations",
+      "path_params": [
+        "company",
+        "connection",
+        "form"
+      ],
+      "command": "factuarea crmReauthorizeMetaCapture"
+    },
+    {
+      "operation_id": "crmRecalculateLeadScore",
+      "method": "POST",
+      "path": "/companies/{company}/crm/leads/{lead}/score/recalculate",
+      "path_params": [
+        "company",
+        "lead"
+      ],
+      "command": "factuarea crmRecalculateLeadScore"
+    },
+    {
+      "operation_id": "crmRecordLeadConsent",
+      "method": "POST",
+      "path": "/companies/{company}/crm/leads/{lead}/consents",
+      "path_params": [
+        "company",
+        "lead"
+      ],
+      "command": "factuarea crmRecordLeadConsent"
+    },
+    {
       "operation_id": "public-api.v1.time_entries.manual",
       "method": "POST",
       "path": "/companies/{company}/time-entries/manual",
@@ -5443,6 +8715,136 @@
         "company"
       ],
       "command": "factuarea time-entries manual"
+    },
+    {
+      "operation_id": "recoverBookingServiceReceipt",
+      "method": "POST",
+      "path": "/companies/{company}/crm/booking/services/receipts/{service}",
+      "path_params": [
+        "company",
+        "service"
+      ],
+      "command": "factuarea recoverBookingServiceReceipt"
+    },
+    {
+      "operation_id": "crmSavedViewsRecoverExport",
+      "method": "GET",
+      "path": "/companies/{company}/crm/crmsavedview/{view}/exports/receipt",
+      "path_params": [
+        "company",
+        "view"
+      ],
+      "command": "factuarea crmSavedViewsRecoverExport"
+    },
+    {
+      "operation_id": "public-api.v1.crm-public-help-center.receipt-publish",
+      "method": "GET",
+      "path": "/companies/{company}/crm/public-help-center/receipts/publish",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea crm-public-help-center receipt-publish"
+    },
+    {
+      "operation_id": "public-api.v1.crm-public-help-center.receipt-unpublish",
+      "method": "GET",
+      "path": "/companies/{company}/crm/public-help-center/receipts/unpublish",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea crm-public-help-center receipt-unpublish"
+    },
+    {
+      "operation_id": "crmRecoverKnowledgeArticleCreateReceipt",
+      "method": "GET",
+      "path": "/companies/{company}/crm/knowledge/articles/receipts/article-create",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea crmRecoverKnowledgeArticleCreateReceipt"
+    },
+    {
+      "operation_id": "crmRecoverKnowledgeArticleSaveReceipt",
+      "method": "GET",
+      "path": "/companies/{company}/crm/knowledge/articles/receipts/article-save",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea crmRecoverKnowledgeArticleSaveReceipt"
+    },
+    {
+      "operation_id": "crmRecoverKnowledgeArticleSubmitReceipt",
+      "method": "GET",
+      "path": "/companies/{company}/crm/knowledge/articles/receipts/article-submit",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea crmRecoverKnowledgeArticleSubmitReceipt"
+    },
+    {
+      "operation_id": "crmRecoverKnowledgeArticleApproveReceipt",
+      "method": "GET",
+      "path": "/companies/{company}/crm/knowledge/articles/receipts/article-approve",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea crmRecoverKnowledgeArticleApproveReceipt"
+    },
+    {
+      "operation_id": "crmRecoverKnowledgeArticlePublishReceipt",
+      "method": "GET",
+      "path": "/companies/{company}/crm/knowledge/articles/receipts/article-publish",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea crmRecoverKnowledgeArticlePublishReceipt"
+    },
+    {
+      "operation_id": "crmRecoverKnowledgeArticleUnpublishReceipt",
+      "method": "GET",
+      "path": "/companies/{company}/crm/knowledge/articles/receipts/article-unpublish",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea crmRecoverKnowledgeArticleUnpublishReceipt"
+    },
+    {
+      "operation_id": "crmRecoverKnowledgeArticleArchiveReceipt",
+      "method": "GET",
+      "path": "/companies/{company}/crm/knowledge/articles/receipts/article-archive",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea crmRecoverKnowledgeArticleArchiveReceipt"
+    },
+    {
+      "operation_id": "crmRecoverKnowledgeArticleLinkReceipt",
+      "method": "GET",
+      "path": "/companies/{company}/crm/knowledge/articles/receipts/article-link",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea crmRecoverKnowledgeArticleLinkReceipt"
+    },
+    {
+      "operation_id": "recoverKnowledgeCategoryReceipt",
+      "method": "GET",
+      "path": "/companies/{company}/crm/knowledge/categories/receipts/category-save",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea recoverKnowledgeCategoryReceipt"
+    },
+    {
+      "operation_id": "crmRecoverMetaCapture",
+      "method": "POST",
+      "path": "/companies/{company}/crm/connections/{connection}/capture-forms/{form}/meta-recovery",
+      "path_params": [
+        "company",
+        "connection",
+        "form"
+      ],
+      "command": "factuarea crmRecoverMetaCapture"
     },
     {
       "operation_id": "public-api.v1.employee-batches.refresh_quote",
@@ -5534,6 +8936,38 @@
       "command": "factuarea account connect-return-domains delete"
     },
     {
+      "operation_id": "crmUpdateOpportunityLine",
+      "method": "PATCH",
+      "path": "/companies/{company}/crm/opportunity/{opportunity}/lines/{line}",
+      "path_params": [
+        "company",
+        "opportunity",
+        "line"
+      ],
+      "command": "factuarea crmUpdateOpportunityLine"
+    },
+    {
+      "operation_id": "crmRemoveOpportunityLine",
+      "method": "DELETE",
+      "path": "/companies/{company}/crm/opportunity/{opportunity}/lines/{line}",
+      "path_params": [
+        "company",
+        "opportunity",
+        "line"
+      ],
+      "command": "factuarea crmRemoveOpportunityLine"
+    },
+    {
+      "operation_id": "removeServiceWatcher",
+      "method": "POST",
+      "path": "/companies/{company}/crm/service-tickets/{ticket}/watchers/remove",
+      "path_params": [
+        "company",
+        "ticket"
+      ],
+      "command": "factuarea removeServiceWatcher"
+    },
+    {
       "operation_id": "public-api.v1.tasks.external_links.delete",
       "method": "DELETE",
       "path": "/companies/{company}/tasks/{task}/external-links/{link}",
@@ -5543,6 +8977,16 @@
         "link"
       ],
       "command": "factuarea tasks external-links delete"
+    },
+    {
+      "operation_id": "crmRenameCommercialDocument",
+      "method": "POST",
+      "path": "/companies/{company}/crm/documents/{document}/title",
+      "path_params": [
+        "company",
+        "document"
+      ],
+      "command": "factuarea crmRenameCommercialDocument"
     },
     {
       "operation_id": "public-api.v1.pdf_artifacts.render",
@@ -5555,6 +8999,26 @@
       "command": "factuarea pdf-artifacts render"
     },
     {
+      "operation_id": "renderServiceMacro",
+      "method": "POST",
+      "path": "/companies/{company}/crm/service-macros/{macro}/render",
+      "path_params": [
+        "company",
+        "macro"
+      ],
+      "command": "factuarea renderServiceMacro"
+    },
+    {
+      "operation_id": "crmReopenLead",
+      "method": "POST",
+      "path": "/companies/{company}/crm/leads/{lead}/reopen",
+      "path_params": [
+        "company",
+        "lead"
+      ],
+      "command": "factuarea crmReopenLead"
+    },
+    {
       "operation_id": "public-api.v1.monthly_time_record_closes.reopen",
       "method": "POST",
       "path": "/companies/{company}/monthly-time-record-closes/{monthly_time_record_close}/reopen",
@@ -5563,6 +9027,26 @@
         "monthly_time_record_close"
       ],
       "command": "factuarea monthly-time-record-closes reopen"
+    },
+    {
+      "operation_id": "crmReopenOpportunity",
+      "method": "POST",
+      "path": "/companies/{company}/crm/opportunity/{opportunity}/reopen",
+      "path_params": [
+        "company",
+        "opportunity"
+      ],
+      "command": "factuarea crmReopenOpportunity"
+    },
+    {
+      "operation_id": "reopenServiceTicket",
+      "method": "POST",
+      "path": "/companies/{company}/crm/service-tickets/{ticket}/reopen",
+      "path_params": [
+        "company",
+        "ticket"
+      ],
+      "command": "factuarea reopenServiceTicket"
     },
     {
       "operation_id": "public-api.v1.transport_documents.reopen",
@@ -5585,6 +9069,16 @@
       "command": "factuarea stripe-autoinvoicing accounts charge-rules reorder"
     },
     {
+      "operation_id": "reorderPipelineStages",
+      "method": "PATCH",
+      "path": "/companies/{company}/crm/pipelines/{pipeline}/stages/order",
+      "path_params": [
+        "company",
+        "pipeline"
+      ],
+      "command": "factuarea reorderPipelineStages"
+    },
+    {
       "operation_id": "public-api.v1.projects.columns.reorder",
       "method": "PUT",
       "path": "/companies/{company}/projects/{project}/columns/reorder",
@@ -5593,6 +9087,26 @@
         "project"
       ],
       "command": "factuarea projects columns reorder"
+    },
+    {
+      "operation_id": "crmReplaceCommercialDocumentVersion",
+      "method": "POST",
+      "path": "/companies/{company}/crm/documents/{document}/versions",
+      "path_params": [
+        "company",
+        "document"
+      ],
+      "command": "factuarea crmReplaceCommercialDocumentVersion"
+    },
+    {
+      "operation_id": "crmContactPeopleRelationships",
+      "method": "PATCH",
+      "path": "/companies/{company}/crm/contact-people/{person}/relationships",
+      "path_params": [
+        "company",
+        "person"
+      ],
+      "command": "factuarea crmContactPeopleRelationships"
     },
     {
       "operation_id": "public-api.v1.products.base_unit_replacement.create",
@@ -5626,6 +9140,16 @@
       "command": "factuarea automations runs steps replay"
     },
     {
+      "operation_id": "crmReplayCaptureSubmission",
+      "method": "POST",
+      "path": "/companies/{company}/crm/capture/submissions/{submission}/replay",
+      "path_params": [
+        "company",
+        "submission"
+      ],
+      "command": "factuarea crmReplayCaptureSubmission"
+    },
+    {
       "operation_id": "public-api.v1.integrations.events.replay",
       "method": "POST",
       "path": "/companies/{company}/integrations/events/{event}/replay",
@@ -5645,6 +9169,25 @@
         "delivery"
       ],
       "command": "factuarea webhook-endpoints deliveries replay"
+    },
+    {
+      "operation_id": "public-api.v1.crm-entity-exports.request",
+      "method": "POST",
+      "path": "/companies/{company}/crm/entity-exports",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea crm-entity-exports request"
+    },
+    {
+      "operation_id": "requestServiceApproval",
+      "method": "POST",
+      "path": "/companies/{company}/crm/service-tickets/{ticket}/approvals",
+      "path_params": [
+        "company",
+        "ticket"
+      ],
+      "command": "factuarea requestServiceApproval"
     },
     {
       "operation_id": "public-api.v1.invoices.reschedule",
@@ -5705,6 +9248,16 @@
       "command": "factuarea products resolve-selection"
     },
     {
+      "operation_id": "public-api.v1.crm-crmsync.conflicts.resolve",
+      "method": "POST",
+      "path": "/companies/{company}/crm/crmsync/conflicts/{conflict}",
+      "path_params": [
+        "company",
+        "conflict"
+      ],
+      "command": "factuarea crm-crmsync conflicts resolve"
+    },
+    {
       "operation_id": "public-api.v1.price-lists.resolve_many",
       "method": "POST",
       "path": "/companies/{company}/price-lists/resolve-many",
@@ -5724,6 +9277,16 @@
       "command": "factuarea purchase-scans duplicate-resolution"
     },
     {
+      "operation_id": "resolveServiceTicket",
+      "method": "POST",
+      "path": "/companies/{company}/crm/service-tickets/{ticket}/resolve",
+      "path_params": [
+        "company",
+        "ticket"
+      ],
+      "command": "factuarea resolveServiceTicket"
+    },
+    {
       "operation_id": "public-api.v1.contacts.restore",
       "method": "POST",
       "path": "/companies/{company}/contacts/{contact}/restore",
@@ -5734,6 +9297,16 @@
       "command": "factuarea contacts restore"
     },
     {
+      "operation_id": "crmRestoreCommercialDocument",
+      "method": "POST",
+      "path": "/companies/{company}/crm/documents/{document}/restore",
+      "path_params": [
+        "company",
+        "document"
+      ],
+      "command": "factuarea crmRestoreCommercialDocument"
+    },
+    {
       "operation_id": "public-api.v1.pdf_commercial_identities.restore",
       "method": "POST",
       "path": "/companies/{company}/pdf-commercial-identities/{identity}/restore",
@@ -5742,6 +9315,16 @@
         "identity"
       ],
       "command": "factuarea pdf-commercial-identities restore"
+    },
+    {
+      "operation_id": "public-api.v1.packs.restore",
+      "method": "POST",
+      "path": "/companies/{company}/packs/{pack}/restore",
+      "path_params": [
+        "company",
+        "pack"
+      ],
+      "command": "factuarea packs restore"
     },
     {
       "operation_id": "public-api.v1.purchase_scans.restore",
@@ -5764,6 +9347,26 @@
       "command": "factuarea pdf-templates restore"
     },
     {
+      "operation_id": "v1.crm.sequences.resume",
+      "method": "PATCH",
+      "path": "/companies/{company}/crm/crmsequence/enrolments/{enrolment}/resume",
+      "path_params": [
+        "company",
+        "enrolment"
+      ],
+      "command": "factuarea v1 crm sequences resume"
+    },
+    {
+      "operation_id": "public-api.v1.crm-crmsync.run_control.resume",
+      "method": "POST",
+      "path": "/companies/{company}/crm/crmsync/runs/{run}/resume",
+      "path_params": [
+        "company",
+        "run"
+      ],
+      "command": "factuarea crm-crmsync run-control resume"
+    },
+    {
       "operation_id": "public-api.v1.recurring_invoices.resume",
       "method": "POST",
       "path": "/companies/{company}/recurring-invoices/{recurring_invoice}/resume",
@@ -5772,6 +9375,16 @@
         "recurring_invoice"
       ],
       "command": "factuarea recurring-invoices resume"
+    },
+    {
+      "operation_id": "resumeServiceSla",
+      "method": "POST",
+      "path": "/companies/{company}/crm/service-tickets/{ticket}/sla/resume",
+      "path_params": [
+        "company",
+        "ticket"
+      ],
+      "command": "factuarea resumeServiceSla"
     },
     {
       "operation_id": "public-api.v1.time_entries.resume",
@@ -5842,6 +9455,16 @@
         "payment"
       ],
       "command": "factuarea invoices payments-revert"
+    },
+    {
+      "operation_id": "ReviseCrmForecastAdjustment",
+      "method": "POST",
+      "path": "/companies/{company}/crm/forecast/adjustments/{adjustment}/revisions",
+      "path_params": [
+        "company",
+        "adjustment"
+      ],
+      "command": "factuarea ReviseCrmForecastAdjustment"
     },
     {
       "operation_id": "public-api.v1.delivery_notes.revise_presentation",
@@ -5927,6 +9550,16 @@
       "command": "factuarea account api-keys revoke"
     },
     {
+      "operation_id": "crmRevokeCommercialDocumentShare",
+      "method": "POST",
+      "path": "/companies/{company}/crm/documents/{document}/shares/revoke",
+      "path_params": [
+        "company",
+        "document"
+      ],
+      "command": "factuarea crmRevokeCommercialDocumentShare"
+    },
+    {
       "operation_id": "public-api.v1.verifactu.certificates.revoke",
       "method": "DELETE",
       "path": "/companies/{company}/verifactu/certificates/{certificate}",
@@ -5967,6 +9600,16 @@
       "command": "factuarea account api-keys rotate-secret"
     },
     {
+      "operation_id": "crmRotateCaptureAccess",
+      "method": "POST",
+      "path": "/companies/{company}/crm/capture/forms/{form}/rotate",
+      "path_params": [
+        "company",
+        "form"
+      ],
+      "command": "factuarea crmRotateCaptureAccess"
+    },
+    {
       "operation_id": "public-api.v1.webhook_endpoints.rotate_secret",
       "method": "POST",
       "path": "/companies/{company}/webhook-endpoints/{webhook_endpoint}/rotate-secret",
@@ -5977,6 +9620,104 @@
       "command": "factuarea webhook-endpoints rotate-secret"
     },
     {
+      "operation_id": "RunCrmReportDefinition",
+      "method": "GET",
+      "path": "/companies/{company}/crm/report-definitions/{definition}/result",
+      "path_params": [
+        "company",
+        "definition"
+      ],
+      "command": "factuarea RunCrmReportDefinition"
+    },
+    {
+      "operation_id": "saveConversationDraftV1Controllerdraftscreate",
+      "method": "POST",
+      "path": "/companies/{company}/crm/conversation/{conversation}/drafts",
+      "path_params": [
+        "company",
+        "conversation"
+      ],
+      "command": "factuarea saveConversationDraftV1Controllerdraftscreate"
+    },
+    {
+      "operation_id": "saveConversationDraftV1Controllerdraftsupdate",
+      "method": "PATCH",
+      "path": "/companies/{company}/crm/conversation/{conversation}/drafts/{message}",
+      "path_params": [
+        "company",
+        "conversation",
+        "message"
+      ],
+      "command": "factuarea saveConversationDraftV1Controllerdraftsupdate"
+    },
+    {
+      "operation_id": "SaveCrmReportDefinition",
+      "method": "PATCH",
+      "path": "/companies/{company}/crm/report-definitions/{definition}",
+      "path_params": [
+        "company",
+        "definition"
+      ],
+      "command": "factuarea SaveCrmReportDefinition"
+    },
+    {
+      "operation_id": "crmConfigurationSaveCrmScoringPolicy",
+      "method": "PATCH",
+      "path": "/companies/{company}/crm/scoring-policies/{policy}",
+      "path_params": [
+        "company",
+        "policy"
+      ],
+      "command": "factuarea crmConfigurationSaveCrmScoringPolicy"
+    },
+    {
+      "operation_id": "crmConfigurationSaveFieldDefinition",
+      "method": "POST",
+      "path": "/companies/{company}/crm/configuration/field-definitions/save",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea crmConfigurationSaveFieldDefinition"
+    },
+    {
+      "operation_id": "crmConfigurationSaveFieldOption",
+      "method": "POST",
+      "path": "/companies/{company}/crm/configuration/field-options/save",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea crmConfigurationSaveFieldOption"
+    },
+    {
+      "operation_id": "saveKnowledgeCategory",
+      "method": "POST",
+      "path": "/companies/{company}/crm/knowledge/categories/save",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea saveKnowledgeCategory"
+    },
+    {
+      "operation_id": "saveLossReason",
+      "method": "POST",
+      "path": "/companies/{company}/crm/pipelines/{pipeline}/loss-reasons/save",
+      "path_params": [
+        "company",
+        "pipeline"
+      ],
+      "command": "factuarea saveLossReason"
+    },
+    {
+      "operation_id": "savePipelineStage",
+      "method": "POST",
+      "path": "/companies/{company}/crm/pipelines/{pipeline}/stages/save",
+      "path_params": [
+        "company",
+        "pipeline"
+      ],
+      "command": "factuarea savePipelineStage"
+    },
+    {
       "operation_id": "public-api.v1.purchase_scans.review",
       "method": "PATCH",
       "path": "/companies/{company}/purchase-scans/{purchase_scan}/review",
@@ -5985,6 +9726,45 @@
         "purchase_scan"
       ],
       "command": "factuarea purchase-scans review"
+    },
+    {
+      "operation_id": "updateServiceMacro",
+      "method": "PATCH",
+      "path": "/companies/{company}/crm/service-macros/{macro}",
+      "path_params": [
+        "company",
+        "macro"
+      ],
+      "command": "factuarea updateServiceMacro"
+    },
+    {
+      "operation_id": "saveStageHealthConfiguration",
+      "method": "PATCH",
+      "path": "/companies/{company}/crm/pipelines/{pipeline}/stages/{stage}/health-configuration",
+      "path_params": [
+        "company",
+        "pipeline",
+        "stage"
+      ],
+      "command": "factuarea saveStageHealthConfiguration"
+    },
+    {
+      "operation_id": "crmConfigurationSaveTaxonomyTerm",
+      "method": "POST",
+      "path": "/companies/{company}/crm/configuration/taxonomy-terms/save",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea crmConfigurationSaveTaxonomyTerm"
+    },
+    {
+      "operation_id": "crmConfigurationSaveTaxonomy",
+      "method": "POST",
+      "path": "/companies/{company}/crm/configuration/taxonomies/save",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea crmConfigurationSaveTaxonomy"
     },
     {
       "operation_id": "public-api.v1.invoices.schedule",
@@ -6024,6 +9804,33 @@
         "company"
       ],
       "command": "factuarea contacts search"
+    },
+    {
+      "operation_id": "crmSearchKnowledgeArticles",
+      "method": "GET",
+      "path": "/companies/{company}/crm/knowledge/articles",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea crmSearchKnowledgeArticles"
+    },
+    {
+      "operation_id": "crmCreateKnowledgeArticle",
+      "method": "POST",
+      "path": "/companies/{company}/crm/knowledge/articles",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea crmCreateKnowledgeArticle"
+    },
+    {
+      "operation_id": "crmSearchLeads",
+      "method": "GET",
+      "path": "/companies/{company}/crm/leads/search",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea crmSearchLeads"
     },
     {
       "operation_id": "public-api.v1.products.search",
@@ -6070,6 +9877,17 @@
         "webhook"
       ],
       "command": "factuarea account webhooks test"
+    },
+    {
+      "operation_id": "sendConversationMessageV1Controllerhumansend",
+      "method": "POST",
+      "path": "/companies/{company}/crm/conversation/{conversation}/messages/{message}/send",
+      "path_params": [
+        "company",
+        "conversation",
+        "message"
+      ],
+      "command": "factuarea sendConversationMessageV1Controllerhumansend"
     },
     {
       "operation_id": "public-api.v1.delivery_notes.send",
@@ -6122,6 +9940,16 @@
       "command": "factuarea quotes send"
     },
     {
+      "operation_id": "sendServiceReply",
+      "method": "POST",
+      "path": "/companies/{company}/crm/service-tickets/{ticket}/replies",
+      "path_params": [
+        "company",
+        "ticket"
+      ],
+      "command": "factuarea sendServiceReply"
+    },
+    {
       "operation_id": "public-api.v1.webhook_endpoints.test_event",
       "method": "POST",
       "path": "/companies/{company}/webhook-endpoints/{webhook_endpoint}/test-event",
@@ -6142,6 +9970,77 @@
       "command": "factuarea transport-documents send"
     },
     {
+      "operation_id": "sendCrmWhatsAppMessage",
+      "method": "POST",
+      "path": "/companies/{company}/crm/conversation/{conversation}/messages/{message}/whatsapp-cloud/send",
+      "path_params": [
+        "company",
+        "conversation",
+        "message"
+      ],
+      "command": "factuarea sendCrmWhatsAppMessage"
+    },
+    {
+      "operation_id": "setConversationLinksV1Controllerlinksupdate",
+      "method": "PATCH",
+      "path": "/companies/{company}/crm/conversation/{conversation}/links",
+      "path_params": [
+        "company",
+        "conversation"
+      ],
+      "command": "factuarea setConversationLinksV1Controllerlinksupdate"
+    },
+    {
+      "operation_id": "crmSetCrmAccessPolicy",
+      "method": "PATCH",
+      "path": "/companies/{company}/crm/access-policies/{user}",
+      "path_params": [
+        "company",
+        "user"
+      ],
+      "command": "factuarea crmSetCrmAccessPolicy"
+    },
+    {
+      "operation_id": "SetCrmForecastAdjustment",
+      "method": "PATCH",
+      "path": "/companies/{company}/crm/forecast/adjustments/{adjustment}",
+      "path_params": [
+        "company",
+        "adjustment"
+      ],
+      "command": "factuarea SetCrmForecastAdjustment"
+    },
+    {
+      "operation_id": "SetCrmForecastPeriodPolicy",
+      "method": "PATCH",
+      "path": "/companies/{company}/crm/forecast/period-policies/{policy}",
+      "path_params": [
+        "company",
+        "policy"
+      ],
+      "command": "factuarea SetCrmForecastPeriodPolicy"
+    },
+    {
+      "operation_id": "SetCrmSalesTarget",
+      "method": "PATCH",
+      "path": "/companies/{company}/crm/crminsights/targets/{target}",
+      "path_params": [
+        "company",
+        "target"
+      ],
+      "command": "factuarea SetCrmSalesTarget"
+    },
+    {
+      "operation_id": "crmSetOpportunityParticipants",
+      "method": "PATCH",
+      "path": "/companies/{company}/crm/opportunity/{opportunity}/participants",
+      "path_params": [
+        "company",
+        "opportunity"
+      ],
+      "command": "factuarea crmSetOpportunityParticipants"
+    },
+    {
       "operation_id": "public-api.v1.products.supplier-offers.preferred",
       "method": "POST",
       "path": "/companies/{company}/products/{product}/supplier-offers/{offer}/preferred",
@@ -6151,6 +10050,17 @@
         "offer"
       ],
       "command": "factuarea products supplier-offers preferred"
+    },
+    {
+      "operation_id": "crmSetSalesTeamMember",
+      "method": "PATCH",
+      "path": "/companies/{company}/crm/sales-teams/{team}/members/{user}",
+      "path_params": [
+        "company",
+        "team",
+        "user"
+      ],
+      "command": "factuarea crmSetSalesTeamMember"
     },
     {
       "operation_id": "public-api.v1.tasks.custom_fields.set",
@@ -6183,6 +10093,16 @@
         "docType"
       ],
       "command": "factuarea taxes set-default-for-document"
+    },
+    {
+      "operation_id": "crmShareCommercialDocument",
+      "method": "POST",
+      "path": "/companies/{company}/crm/documents/{document}/shares",
+      "path_params": [
+        "company",
+        "document"
+      ],
+      "command": "factuarea crmShareCommercialDocument"
     },
     {
       "operation_id": "public-api.v1.absence-balances.show",
@@ -6387,6 +10307,26 @@
       "command": "factuarea integrations events show"
     },
     {
+      "operation_id": "crmGetKnowledgeArticle",
+      "method": "GET",
+      "path": "/companies/{company}/crm/knowledge/articles/{article}",
+      "path_params": [
+        "company",
+        "article"
+      ],
+      "command": "factuarea crmGetKnowledgeArticle"
+    },
+    {
+      "operation_id": "crmSaveKnowledgeArticle",
+      "method": "PATCH",
+      "path": "/companies/{company}/crm/knowledge/articles/{article}",
+      "path_params": [
+        "company",
+        "article"
+      ],
+      "command": "factuarea crmSaveKnowledgeArticle"
+    },
+    {
       "operation_id": "public-api.v1.managed_accounts.show",
       "method": "GET",
       "path": "/accounts/{account}",
@@ -6507,6 +10447,16 @@
       "command": "factuarea delivery-notes sign"
     },
     {
+      "operation_id": "crmConfigurationSimulateCrmScoringPolicy",
+      "method": "POST",
+      "path": "/companies/{company}/crm/scoring-policies/{policy}/simulate",
+      "path_params": [
+        "company",
+        "policy"
+      ],
+      "command": "factuarea crmConfigurationSimulateCrmScoringPolicy"
+    },
+    {
       "operation_id": "public-api.v1.recurring_invoices.skip",
       "method": "POST",
       "path": "/companies/{company}/recurring-invoices/{recurring_invoice}/skip",
@@ -6526,6 +10476,16 @@
       "command": "factuarea stripe-autoinvoicing authorizations create"
     },
     {
+      "operation_id": "public-api.v1.crm-crmsync.runs.start",
+      "method": "POST",
+      "path": "/companies/{company}/crm/crmsync/{connection}/runs",
+      "path_params": [
+        "company",
+        "connection"
+      ],
+      "command": "factuarea crm-crmsync runs start"
+    },
+    {
       "operation_id": "public-api.v1.tasks.timer.start",
       "method": "POST",
       "path": "/companies/{company}/tasks/{task}/timer/start",
@@ -6543,6 +10503,16 @@
         "company"
       ],
       "command": "factuarea task-timers stop"
+    },
+    {
+      "operation_id": "crmSubmitAuthenticatedCapture",
+      "method": "POST",
+      "path": "/companies/{company}/crm/capture/forms/{form}/submissions",
+      "path_params": [
+        "company",
+        "form"
+      ],
+      "command": "factuarea crmSubmitAuthenticatedCapture"
     },
     {
       "operation_id": "public-api.v1.verifactu.records.subsanar",
@@ -6571,6 +10541,16 @@
         "company"
       ],
       "command": "factuarea invoices substitute-simplified"
+    },
+    {
+      "operation_id": "suggestServiceArticles",
+      "method": "GET",
+      "path": "/companies/{company}/crm/knowledge/tickets/{ticket}/suggestions",
+      "path_params": [
+        "company",
+        "ticket"
+      ],
+      "command": "factuarea suggestServiceArticles"
     },
     {
       "operation_id": "public-api.v1.transport_documents.supersede",
@@ -6630,6 +10610,16 @@
         "account"
       ],
       "command": "factuarea account owner transfer"
+    },
+    {
+      "operation_id": "crmTransitionCrmActivity",
+      "method": "POST",
+      "path": "/companies/{company}/crm/crmactivity/{activity}/status",
+      "path_params": [
+        "company",
+        "activity"
+      ],
+      "command": "factuarea crmTransitionCrmActivity"
     },
     {
       "operation_id": "public-api.v1.absence-policies.unarchive",
@@ -6723,6 +10713,70 @@
       "command": "factuarea tasks unassign"
     },
     {
+      "operation_id": "crmConfigurationUndoPackInstallation",
+      "method": "POST",
+      "path": "/companies/{company}/crm/configuration/pack-installations/{installation}/undo",
+      "path_params": [
+        "company",
+        "installation"
+      ],
+      "command": "factuarea crmConfigurationUndoPackInstallation"
+    },
+    {
+      "operation_id": "crmUnlinkCrmTask",
+      "method": "DELETE",
+      "path": "/companies/{company}/crm/task-links/{task}/links/{link}",
+      "path_params": [
+        "company",
+        "task",
+        "link"
+      ],
+      "command": "factuarea crmUnlinkCrmTask"
+    },
+    {
+      "operation_id": "crmUnlinkOpportunityDocument",
+      "method": "DELETE",
+      "path": "/companies/{company}/crm/opportunitydocuments/{opportunity}/documents/{link}",
+      "path_params": [
+        "company",
+        "opportunity",
+        "link"
+      ],
+      "command": "factuarea crmUnlinkOpportunityDocument"
+    },
+    {
+      "operation_id": "crmUnlinkOpportunityProposal",
+      "method": "DELETE",
+      "path": "/companies/{company}/crm/opportunityproposal/{opportunity}/proposals/{proposal}",
+      "path_params": [
+        "company",
+        "opportunity",
+        "proposal"
+      ],
+      "command": "factuarea crmUnlinkOpportunityProposal"
+    },
+    {
+      "operation_id": "unlinkServiceTicketParent",
+      "method": "POST",
+      "path": "/companies/{company}/crm/service-tickets/{ticket}/parents/{related}/unlink",
+      "path_params": [
+        "company",
+        "ticket",
+        "related"
+      ],
+      "command": "factuarea unlinkServiceTicketParent"
+    },
+    {
+      "operation_id": "unlinkServiceTicketTask",
+      "method": "POST",
+      "path": "/companies/{company}/crm/service-tickets/{ticket}/tasks/unlink",
+      "path_params": [
+        "company",
+        "ticket"
+      ],
+      "command": "factuarea unlinkServiceTicketTask"
+    },
+    {
       "operation_id": "public-api.v1.tasks.entity_links.delete",
       "method": "DELETE",
       "path": "/companies/{company}/tasks/{task}/entity-links/{link}",
@@ -6732,6 +10786,17 @@
         "link"
       ],
       "command": "factuarea tasks entity-links delete"
+    },
+    {
+      "operation_id": "unmergeServiceTickets",
+      "method": "POST",
+      "path": "/companies/{company}/crm/service-tickets/{ticket}/merge/{related}/undo",
+      "path_params": [
+        "company",
+        "ticket",
+        "related"
+      ],
+      "command": "factuarea unmergeServiceTickets"
     },
     {
       "operation_id": "public-api.v1.invoices.unschedule",
@@ -6793,6 +10858,26 @@
       "command": "factuarea contacts update-customer-profile"
     },
     {
+      "operation_id": "crmUpdateLinkedCrmTask",
+      "method": "PATCH",
+      "path": "/companies/{company}/crm/task-links/{task}",
+      "path_params": [
+        "company",
+        "task"
+      ],
+      "command": "factuarea crmUpdateLinkedCrmTask"
+    },
+    {
+      "operation_id": "updateMailboxConfigurationV1",
+      "method": "PATCH",
+      "path": "/companies/{company}/crm/conversation/mailboxes/{mailbox}",
+      "path_params": [
+        "company",
+        "mailbox"
+      ],
+      "command": "factuarea updateMailboxConfigurationV1"
+    },
+    {
       "operation_id": "public-api.v1.products.update_stock",
       "method": "PATCH",
       "path": "/companies/{company}/products/{product}/stock",
@@ -6801,6 +10886,26 @@
         "product"
       ],
       "command": "factuarea products update-stock"
+    },
+    {
+      "operation_id": "crmUpdateSalesGoal",
+      "method": "PATCH",
+      "path": "/companies/{company}/crm/sales-goals/{goal}",
+      "path_params": [
+        "company",
+        "goal"
+      ],
+      "command": "factuarea crmUpdateSalesGoal"
+    },
+    {
+      "operation_id": "updateServiceStage",
+      "method": "PATCH",
+      "path": "/companies/{company}/crm/service-stages/{stage}",
+      "path_params": [
+        "company",
+        "stage"
+      ],
+      "command": "factuarea updateServiceStage"
     },
     {
       "operation_id": "public-api.v1.contacts.update_supplier_profile",
@@ -6820,6 +10925,36 @@
         "company"
       ],
       "command": "factuarea verifactu settings update"
+    },
+    {
+      "operation_id": "uploadBinaryConversationAttachmentV1Controller",
+      "method": "POST",
+      "path": "/companies/{company}/crm/conversation/{conversation}/attachments",
+      "path_params": [
+        "company",
+        "conversation"
+      ],
+      "command": "factuarea uploadBinaryConversationAttachmentV1Controller"
+    },
+    {
+      "operation_id": "crmUploadCrmActivityAttachment",
+      "method": "POST",
+      "path": "/companies/{company}/crm/crmactivity/{activity}/attachments",
+      "path_params": [
+        "company",
+        "activity"
+      ],
+      "command": "factuarea crmUploadCrmActivityAttachment"
+    },
+    {
+      "operation_id": "public-api.v1.packs.images.upload",
+      "method": "POST",
+      "path": "/companies/{company}/packs/{pack}/images",
+      "path_params": [
+        "company",
+        "pack"
+      ],
+      "command": "factuarea packs images upload"
     },
     {
       "operation_id": "public-api.v1.products.gallery.upload",
@@ -6895,6 +11030,85 @@
         "invoice"
       ],
       "command": "factuarea invoices void"
+    },
+    {
+      "operation_id": "public-api.v1.crm-public-help-center.publish",
+      "method": "POST",
+      "path": "/companies/{company}/crm/public-help-center/publish",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea crm-public-help-center publish"
+    },
+    {
+      "operation_id": "public-api.v1.crm-public-help-center.unpublish",
+      "method": "POST",
+      "path": "/companies/{company}/crm/public-help-center/{center}/unpublish",
+      "path_params": [
+        "company",
+        "center"
+      ],
+      "command": "factuarea crm-public-help-center unpublish"
+    },
+    {
+      "operation_id": "crmSubmitKnowledgeArticle",
+      "method": "POST",
+      "path": "/companies/{company}/crm/knowledge/articles/{article}/submit",
+      "path_params": [
+        "company",
+        "article"
+      ],
+      "command": "factuarea crmSubmitKnowledgeArticle"
+    },
+    {
+      "operation_id": "crmApproveKnowledgeArticle",
+      "method": "POST",
+      "path": "/companies/{company}/crm/knowledge/articles/{article}/approve",
+      "path_params": [
+        "company",
+        "article"
+      ],
+      "command": "factuarea crmApproveKnowledgeArticle"
+    },
+    {
+      "operation_id": "crmPublishKnowledgeArticle",
+      "method": "POST",
+      "path": "/companies/{company}/crm/knowledge/articles/{article}/publish",
+      "path_params": [
+        "company",
+        "article"
+      ],
+      "command": "factuarea crmPublishKnowledgeArticle"
+    },
+    {
+      "operation_id": "crmUnpublishKnowledgeArticle",
+      "method": "POST",
+      "path": "/companies/{company}/crm/knowledge/articles/{article}/unpublish",
+      "path_params": [
+        "company",
+        "article"
+      ],
+      "command": "factuarea crmUnpublishKnowledgeArticle"
+    },
+    {
+      "operation_id": "crmArchiveKnowledgeArticle",
+      "method": "POST",
+      "path": "/companies/{company}/crm/knowledge/articles/{article}/archive",
+      "path_params": [
+        "company",
+        "article"
+      ],
+      "command": "factuarea crmArchiveKnowledgeArticle"
+    },
+    {
+      "operation_id": "crmLinkKnowledgeArticle",
+      "method": "POST",
+      "path": "/companies/{company}/crm/knowledge/articles/{article}/link",
+      "path_params": [
+        "company",
+        "article"
+      ],
+      "command": "factuarea crmLinkKnowledgeArticle"
     }
   ]
 }

@@ -651,3 +651,50 @@ func TestBodyFieldTypesAreNeverEmptyExceptUntypedEnums(t *testing.T) {
 		}
 	}
 }
+
+// TestNullOnlyBodyFieldIsNotOfferedAsAFlag: un campo declarado `{"type":"null"}`
+// (el contrato lo reserva: solo admite null) se trata como uno prohibido, igual
+// que el esquema `false`. Ofrecerlo como flag escalar sin tipo conducía a un 422.
+func TestNullOnlyBodyFieldIsNotOfferedAsAFlag(t *testing.T) {
+	const raw = `{
+  "openapi": "3.1.0",
+  "info": {"title": "contrato de prueba", "version": "1.0.0"},
+  "paths": {
+    "/companies/{company}/things": {
+      "post": {
+        "operationId": "public-api.v1.things.create",
+        "summary": "operación de prueba",
+        "parameters": [{"name": "company", "in": "path", "required": true, "schema": {"type": "string"}}],
+        "requestBody": {"content": {"application/json": {"schema": {
+          "type": "object",
+          "properties": {
+            "name": {"type": "string"},
+            "expected_version": {"type": "null"},
+            "nested": {"type": "object", "properties": {"escalation": {"type": "null"}, "kept": {"type": "integer"}}}
+          }
+        }}}},
+        "responses": {"200": {"description": "ok", "content": {"application/json": {"schema": {"type": "object"}}}}}
+      }
+    }
+  }
+}`
+	ops, _, err := LoadFrom([]byte(raw))
+	if err != nil || len(ops) != 1 || ops[0].Body == nil {
+		t.Fatalf("LoadFrom: ops=%d err=%v", len(ops), err)
+	}
+	fields := indexFields(ops[0].Body.Fields)
+	if fields["name"] == nil {
+		t.Fatal("el campo `name` debe seguir presente")
+	}
+	if fields["expected_version"] != nil {
+		t.Errorf("`expected_version` (solo null) no debe ofrecerse: %+v", *fields["expected_version"])
+	}
+	nested := fields["nested"]
+	if nested == nil {
+		t.Fatal("falta el objeto `nested`")
+	}
+	children := indexFields(nested.Children)
+	if children["escalation"] != nil || children["kept"] == nil {
+		t.Errorf("hijos de nested = %v: `escalation` fuera y `kept` dentro", children)
+	}
+}

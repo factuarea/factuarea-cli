@@ -44,6 +44,11 @@ func LoadFrom(raw []byte) (ops []Operation, nonConforming []string, err error) {
 			}
 			groups, action, ok := Resolve(op.OperationId)
 			if !ok {
+				// Un operationId no canónico (los de CRM, congelados) nombra su
+				// comando por `x-route-name`; sin él, sigue siendo no conforme.
+				groups, action, ok = ResolveRouteName(stringExt(op.Extensions, "x-route-name"))
+			}
+			if !ok {
 				nonConforming = append(nonConforming, op.OperationId)
 				continue
 			}
@@ -415,7 +420,7 @@ func bodyFields(sc *base.Schema, depth int) []BodyField {
 			continue
 		}
 		s := fieldSchema(ps)
-		if s == nil {
+		if s == nil || isNullOnly(s) {
 			continue
 		}
 		f := BodyField{Name: prop.Key(), Required: required[prop.Key()]}
@@ -431,6 +436,14 @@ func bodyFields(sc *base.Schema, depth int) []BodyField {
 func isForbiddenProperty(ps *base.SchemaProxy) bool {
 	node := ps.GetValueNode()
 	return node != nil && node.Kind == yaml.ScalarNode && node.ShortTag() == "!!bool" && node.Value == "false"
+}
+
+// isNullOnly detecta un campo cuyo único tipo es `null` (`{"type":"null"}`): el
+// contrato lo reserva igual que un esquema `false`, y no tiene tipo con el que
+// ofrecer un flag.
+func isNullOnly(s *base.Schema) bool {
+	return len(s.Type) == 1 && s.Type[0] == "null" &&
+		len(s.AnyOf) == 0 && len(s.OneOf) == 0 && len(s.AllOf) == 0 && len(s.Enum) == 0
 }
 
 // fieldSchema devuelve el esquema que clasifica un campo del cuerpo. Un campo

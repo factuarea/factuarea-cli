@@ -472,7 +472,7 @@ func TestTasksCreateDeclaresTheEntityLink(t *testing.T) {
 	if linkType == nil {
 		t.Fatal("factuarea tasks create: el cuerpo ya no declara `entity_link.type`")
 	}
-	wantTypes := []string{"invoice", "quote", "proforma", "delivery_note", "purchase_invoice", "recurring_invoice", "contact", "product", "employee"}
+	wantTypes := []string{"invoice", "quote", "proforma", "delivery_note", "purchase_invoice", "recurring_invoice", "contact", "product", "employee", "lead", "opportunity", "service_ticket"}
 	if enum := stringSliceOf(linkType["enum"]); strings.Join(enum, ",") != strings.Join(wantTypes, ",") {
 		t.Errorf("entity_link.type.enum = %v, quiero %v", enum, wantTypes)
 	}

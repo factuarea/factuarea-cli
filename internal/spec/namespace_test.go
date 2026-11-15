@@ -301,3 +301,93 @@ func TestKebabConversionComesFromTheOperationIDNotThePath(t *testing.T) {
 		}
 	}
 }
+
+// TestResolveRouteName fija la 9.12: el nombre de ruta (`x-route-name`) que
+// sustituye al operationId no canónico se resuelve igual que uno canónico, y
+// los nombres reales sin el prefijo `public-api.` (las secuencias de
+// seguimiento, `v1.crm.sequences.*`) se aceptan tal cual, sin inventárselo.
+func TestResolveRouteName(t *testing.T) {
+	cases := []struct {
+		name   string
+		groups []string
+		action string
+		ok     bool
+	}{
+		{"public-api.v1.crm-leads.index", []string{"crm-leads"}, "index", true},
+		{"public-api.v1.customer-service.add-note", []string{"customer-service"}, "add-note", true},
+		{"public-api.v1.crm-opportunity-line-items.add", []string{"crm-opportunity-line-items"}, "add", true},
+		{"v1.crm.sequences.cancel", []string{"crm", "sequences"}, "cancel", true},
+		{"v1.sequences", nil, "", false},
+		{"crm.sequences.cancel", nil, "", false},
+		{"", nil, "", false},
+	}
+	for _, c := range cases {
+		g, a, ok := ResolveRouteName(c.name)
+		if ok != c.ok || a != c.action || !reflect.DeepEqual(g, c.groups) {
+			t.Errorf("ResolveRouteName(%q) = (%v,%q,%v), want (%v,%q,%v)", c.name, g, a, ok, c.groups, c.action, c.ok)
+		}
+	}
+}
+
+func specWithRouteName(opID, routeName string) string {
+	ext := ""
+	if routeName != "" {
+		ext = `"x-route-name": "` + routeName + `",`
+	}
+	return `{
+  "openapi": "3.1.0",
+  "info": {"title": "contrato de prueba", "version": "1.0.0"},
+  "paths": {
+    "/companies/{company}/crm/leads": {
+      "get": {
+        "operationId": "` + opID + `",
+        ` + ext + `
+        "summary": "operación de prueba",
+        "parameters": [{"name": "company", "in": "path", "required": true, "schema": {"type": "string"}}],
+        "responses": {"200": {"description": "ok", "content": {"application/json": {"schema": {"type": "object"}}}}}
+      }
+    }
+  }
+}`
+}
+
+// TestLoadFromNamesNonCanonicalOperationIDsByRouteName: un operationId sin el
+// prefijo canónico pero con `x-route-name` se genera (sin renombrar el
+// operationId) y el comando sale del nombre de ruta.
+func TestLoadFromNamesNonCanonicalOperationIDsByRouteName(t *testing.T) {
+	ops, non, err := LoadFrom([]byte(specWithRouteName("crmListLeads", "public-api.v1.crm-leads.index")))
+	if err != nil {
+		t.Fatalf("LoadFrom: %v", err)
+	}
+	if len(non) != 0 || len(ops) != 1 {
+		t.Fatalf("ops=%d nonConforming=%v, want 1 y ninguno", len(ops), non)
+	}
+	if ops[0].OperationID != "crmListLeads" {
+		t.Errorf("OperationID = %q: el operationId no se renombra", ops[0].OperationID)
+	}
+	if !reflect.DeepEqual(ops[0].Groups, []string{"crm-leads"}) || ops[0].Action != "index" {
+		t.Errorf("comando = %v %q, want [crm-leads] index", ops[0].Groups, ops[0].Action)
+	}
+
+	ops, non, err = LoadFrom([]byte(specWithRouteName("v1.crm.sequences.cancel", "v1.crm.sequences.cancel")))
+	if err != nil || len(non) != 0 || len(ops) != 1 {
+		t.Fatalf("secuencias: ops=%d non=%v err=%v", len(ops), non, err)
+	}
+	if !reflect.DeepEqual(ops[0].Groups, []string{"crm", "sequences"}) || ops[0].Action != "cancel" {
+		t.Errorf("secuencias = %v %q, want [crm sequences] cancel", ops[0].Groups, ops[0].Action)
+	}
+}
+
+// TestLoadFromStillRejectsOperationsWithoutAnyCanonicalName: sin `x-route-name`
+// (o con uno que no resuelve) el fallo duro se mantiene.
+func TestLoadFromStillRejectsOperationsWithoutAnyCanonicalName(t *testing.T) {
+	for _, rn := range []string{"", "crm.leads.index", "public-api.v1.solo"} {
+		ops, non, err := LoadFrom([]byte(specWithRouteName("crmListLeads", rn)))
+		if err != nil {
+			t.Fatalf("LoadFrom(%q): %v", rn, err)
+		}
+		if len(ops) != 0 || len(non) != 1 || non[0] != "crmListLeads" {
+			t.Errorf("x-route-name=%q: ops=%d non=%v, want 0 y [crmListLeads]", rn, len(ops), non)
+		}
+	}
+}

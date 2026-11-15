@@ -9,6 +9,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
+	"reflect"
 	"sort"
 	"strconv"
 	"strings"
@@ -35,6 +36,38 @@ type frozenOperation struct {
 	Path        string   `json:"path"`
 	PathParams  []string `json:"path_params"`
 	Command     string   `json:"command"`
+
+	// RouteNamed: operationId no canónico (CRM). El manifiesto publica su
+	// `command` derivado del operationId (`factuarea crmListLeads`), pero la CLI
+	// nombra el comando por `x-route-name` (9.12): Command pasa a ser el del
+	// árbol generado y Groups su grupo, medidos del propio generador.
+	RouteNamed bool     `json:"-"`
+	Groups     []string `json:"-"`
+}
+
+// rebaseRouteNamed sustituye, en las operaciones de operationId no canónico, el
+// comando derivado del operationId por el que genera la CLI (grupos y acción
+// del descriptor generado con el mismo operationId). Devuelve cuántas.
+func rebaseRouteNamed(ops []frozenOperation) int {
+	generated := map[string]genOp{}
+	for _, g := range generatedOps() {
+		generated[g.OperationID] = g
+	}
+	n := 0
+	for i := range ops {
+		if _, _, canonical := spec.Resolve(ops[i].OperationID); canonical {
+			continue
+		}
+		g, ok := generated[ops[i].OperationID]
+		if !ok {
+			continue // lo denuncia el gate de cobertura: sin descriptor no hay comando
+		}
+		ops[i].RouteNamed = true
+		ops[i].Groups = g.Groups
+		ops[i].Command = strings.Join(append(append([]string{"factuarea"}, g.Groups...), g.Action), " ")
+		n++
+	}
+	return n
 }
 
 type frozenOperationManifest struct {
@@ -69,6 +102,7 @@ func loadFrozenOperationManifest(t *testing.T) frozenOperationManifest {
 		t.Fatalf("%s no declara $meta.source_digest: sin él la guarda por digest no puede armarse",
 			frozenOperationManifestPath)
 	}
+	rebaseRouteNamed(m.Operations)
 	return m
 }
 
@@ -131,7 +165,11 @@ func writeCanonicalJSON(b *bytes.Buffer, v any) error {
 			b.WriteString("false")
 		}
 	case json.Number:
-		b.WriteString(t.String())
+		n, err := jsNumberString(t.String())
+		if err != nil {
+			return err
+		}
+		b.WriteString(n)
 	case string:
 		writeJSString(b, t)
 	case []any:
@@ -169,6 +207,45 @@ func writeCanonicalJSON(b *bytes.Buffer, v any) error {
 		return fmt.Errorf("tipo JSON inesperado %T", v)
 	}
 	return nil
+}
+
+// jsNumberString serializa un número como `JSON.stringify` tras
+// `JSON.parse`: pasa por float64 y aplica `Number::toString` de ECMAScript.
+func jsNumberString(text string) (string, error) {
+	f, err := strconv.ParseFloat(text, 64)
+	if err != nil {
+		return "", fmt.Errorf("número JSON %q: %w", text, err)
+	}
+	if f == 0 {
+		return "0", nil // también -0
+	}
+	sign := ""
+	if f < 0 {
+		sign, f = "-", -f
+	}
+	// 'e' con precisión -1: los dígitos más cortos que reconstruyen el doble.
+	sci := strconv.FormatFloat(f, 'e', -1, 64) // d[.ddd]e±XX
+	mant, expText, _ := strings.Cut(sci, "e")
+	exp, _ := strconv.Atoi(expText)
+	digits := strings.Replace(mant, ".", "", 1)
+	k, n := len(digits), exp+1
+	switch {
+	case k <= n && n <= 21:
+		return sign + digits + strings.Repeat("0", n-k), nil
+	case 0 < n && n <= 21:
+		return sign + digits[:n] + "." + digits[n:], nil
+	case -6 < n && n <= 0:
+		return sign + "0." + strings.Repeat("0", -n) + digits, nil
+	}
+	e := n - 1
+	esign := "+"
+	if e < 0 {
+		esign, e = "-", -e
+	}
+	if k == 1 {
+		return sign + digits + "e" + esign + strconv.Itoa(e), nil
+	}
+	return sign + digits[:1] + "." + digits[1:] + "e" + esign + strconv.Itoa(e), nil
 }
 
 // jsPropertyOrder devuelve las claves en el ORDEN EN QUE JAVASCRIPT LAS EMITE.
@@ -331,6 +408,7 @@ func TestFrozenOperationManifestIsCoherentWithItsHeader(t *testing.T) {
 	}
 
 	seenID, seenCmd := map[string]bool{}, map[string]string{}
+	routeNamed := 0
 	for _, op := range m.Operations {
 		if seenID[op.OperationID] {
 			t.Errorf("operation_id repetido: %s", op.OperationID)
@@ -342,10 +420,14 @@ func TestFrozenOperationManifestIsCoherentWithItsHeader(t *testing.T) {
 		}
 		seenCmd[op.Command] = op.OperationID
 
+		if op.RouteNamed {
+			routeNamed++
+			continue // su comando es el del descriptor generado (por x-route-name)
+		}
 		groups, action, ok := spec.Resolve(op.OperationID)
 		if !ok {
-			t.Errorf("%s no resuelve el espacio de nombres %q: no puede producir comando",
-				op.OperationID, spec.OperationIDPrefix)
+			t.Errorf("%s no resuelve el espacio de nombres %q ni tiene comando generado por x-route-name: "+
+				"no puede producir comando", op.OperationID, spec.OperationIDPrefix)
 			continue
 		}
 		want := strings.Join(append(append([]string{"factuarea"}, groups...), action), " ")
@@ -373,8 +455,9 @@ func TestFrozenOperationManifestIsCoherentWithItsHeader(t *testing.T) {
 	if axis == 0 {
 		t.Fatal("ninguna operación del manifiesto cuelga del eje de empresa: las aserciones del eje serían vacuas")
 	}
-	t.Logf("manifiesto: %d operaciones · %d paths · %d comandos distintos · %d del eje de empresa · procede de %s",
-		len(m.Operations), len(paths), len(seenCmd), axis, m.Meta.SourceDigest)
+	t.Logf("manifiesto: %d operaciones · %d paths · %d comandos distintos · %d del eje de empresa · "+
+		"%d con comando por x-route-name · procede de %s",
+		len(m.Operations), len(paths), len(seenCmd), axis, routeNamed, m.Meta.SourceDigest)
 }
 
 // ---------------------------------------------------------------------------
@@ -511,6 +594,9 @@ func TestCommandTreeCoversEveryFrozenOperation(t *testing.T) {
 		}
 
 		groups, _, _ := spec.Resolve(op.OperationID)
+		if op.RouteNamed {
+			groups = op.Groups
+		}
 		irreversible, _ := entry["irreversible"].(bool)
 		lastIsAccount := op.PathParams[len(op.PathParams)-1] == accountPathParam
 
@@ -680,4 +766,150 @@ func findCommand(t *testing.T, path ...string) *cobra.Command {
 		t.Fatalf("no encuentro el comando %v (resto %v): %v", path, rest, err)
 	}
 	return c
+}
+
+// TestCanonicalNumbersFollowJavaScript: el emisor del digest es JavaScript, que
+// parsea todo número como doble y lo reserializa. Un entero fuera del rango
+// exacto (`maximum: 9223372036854775805` de los esquemas CRM) sale distinto del
+// texto original, y copiar el texto cambiaba el digest del documento.
+func TestCanonicalNumbersFollowJavaScript(t *testing.T) {
+	cases := map[string]string{
+		"9223372036854775805":      "9223372036854776000",
+		"9223372036854775806":      "9223372036854776000",
+		"1.0":                      "1",
+		"100":                      "100",
+		"-0":                       "0",
+		"1.5":                      "1.5",
+		"0.000001":                 "0.000001",
+		"0.0000001":                "1e-7",
+		"1e21":                     "1e+21",
+		"1e20":                     "100000000000000000000",
+		"123456789012345678901234": "1.2345678901234569e+23",
+		"-2.5e-3":                  "-0.0025",
+	}
+	for in, want := range cases {
+		got, err := jsNumberString(in)
+		if err != nil || got != want {
+			t.Errorf("jsNumberString(%s) = %q, %v; want %q", in, got, err, want)
+		}
+		var b bytes.Buffer
+		if err := writeCanonicalJSON(&b, json.Number(in)); err != nil || b.String() != want {
+			t.Errorf("writeCanonicalJSON(%s) = %q, %v; want %q", in, b.String(), err, want)
+		}
+	}
+}
+
+// ---------------------------------------------------------------------------
+// El CRM sale GENERADO del documento único (fase 9, task 9.4)
+// ---------------------------------------------------------------------------
+
+// crmSegment es el segmento CRM del path de empresa. Se compone aparte para que
+// el literal del path CRM viva solo en el documento y en lo generado.
+const crmSegment = "/crm"
+
+// crmAxisPrefix es el path de empresa de toda operación CRM del contrato.
+const crmAxisPrefix = companyAxisPrefix + crmSegment + "/"
+
+// crmOperationsEnv es el brazo OPT-IN: el listado de las 408 operaciones CRM
+// (`evidence/export/crm-operations.json`) vive en el repo de la app.
+const crmOperationsEnv = "FACTUAREA_CRM_OPERATIONS"
+
+// crmExpectedOperations es el número de operaciones CRM del documento congelado.
+const crmExpectedOperations = 408
+
+// TestCommandTreeGeneratesEveryCrmOperationUnderTheCompanyAxis: cada operación
+// CRM del manifiesto tiene su descriptor generado con el MISMO operationId (no
+// renombrado), el mismo método y el path de empresa `/companies/{company}/crm/…`,
+// y su comando existe en el árbol (nombrado por `x-route-name`, 9.12). El árbol
+// no decrece: ninguna operación CRM del manifiesto queda sin comando, y no hay
+// comando CRM que el manifiesto no declare.
+func TestCommandTreeGeneratesEveryCrmOperationUnderTheCompanyAxis(t *testing.T) {
+	m := loadFrozenOperationManifest(t)
+	generated := map[string]genOp{}
+	for _, g := range generatedOps() {
+		generated[g.OperationID] = g
+	}
+	byCommand := map[string]bool{}
+	for _, entry := range commandTreeManifest(t) {
+		name, _ := entry["command"].(string)
+		byCommand[name] = true
+	}
+
+	crm := map[string]bool{}
+	for _, op := range m.Operations {
+		if !strings.HasPrefix(op.Path, crmAxisPrefix) {
+			continue
+		}
+		crm[op.OperationID] = true
+		g, ok := generated[op.OperationID]
+		if !ok {
+			t.Errorf("%s (%s %s): no tiene descriptor generado con ese operationId", op.OperationID, op.Method, op.Path)
+			continue
+		}
+		if g.Method != op.Method || g.Path != op.Path {
+			t.Errorf("%s: generado %s %s, el manifiesto declara %s %s", op.OperationID, g.Method, g.Path, op.Method, op.Path)
+		}
+		if _, ok := op.companyAxisParam(); !ok {
+			t.Errorf("%s (%s): no cuelga del eje de empresa", op.OperationID, op.Path)
+		}
+		if !byCommand[op.Command] {
+			t.Errorf("%s: el árbol no tiene el comando %q", op.OperationID, op.Command)
+		}
+	}
+	if len(crm) != crmExpectedOperations {
+		t.Fatalf("el manifiesto declara %d operaciones CRM, quiero %d", len(crm), crmExpectedOperations)
+	}
+
+	// Ningún descriptor CRM de más, ni cuelga fuera del eje de empresa.
+	for _, g := range generatedOps() {
+		inCrm := strings.Contains(g.Path, crmSegment+"/") || strings.HasSuffix(g.Path, crmSegment)
+		if inCrm && !crm[g.OperationID] {
+			t.Errorf("%s (%s) es CRM y no está en el manifiesto", g.OperationID, g.Path)
+		}
+		if inCrm && !strings.HasPrefix(g.Path, crmAxisPrefix) {
+			t.Errorf("%s: el path CRM %s no cuelga de %s", g.OperationID, g.Path, crmAxisPrefix)
+		}
+	}
+
+	// Brazo opt-in: el listado de la fase de exportación, con su nombre de ruta.
+	path := os.Getenv(crmOperationsEnv)
+	if path == "" {
+		t.Logf("sin %s: no se cruza con crm-operations.json (%d operaciones CRM del manifiesto comprobadas)",
+			crmOperationsEnv, len(crm))
+		return
+	}
+	raw, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatalf("%s=%s: %v", crmOperationsEnv, path, err)
+	}
+	var listing struct {
+		Count      int `json:"count"`
+		Operations []struct {
+			OperationID string `json:"operation_id"`
+			Method      string `json:"method"`
+			Path        string `json:"path"`
+			RouteName   string `json:"route_name"`
+		} `json:"operations"`
+	}
+	if err := json.Unmarshal(raw, &listing); err != nil {
+		t.Fatalf("%s no es JSON: %v", path, err)
+	}
+	if listing.Count != crmExpectedOperations || len(listing.Operations) != crmExpectedOperations {
+		t.Fatalf("%s declara %d/%d operaciones, quiero %d", path, listing.Count, len(listing.Operations), crmExpectedOperations)
+	}
+	for _, op := range listing.Operations {
+		g, ok := generated[op.OperationID]
+		if !ok {
+			t.Errorf("%s (crm-operations.json): sin descriptor generado", op.OperationID)
+			continue
+		}
+		if g.Method != op.Method || g.Path != op.Path || !strings.HasPrefix(g.Path, crmAxisPrefix) {
+			t.Errorf("%s: generado %s %s, el listado declara %s %s", op.OperationID, g.Method, g.Path, op.Method, op.Path)
+		}
+		groups, action, ok := spec.ResolveRouteName(op.RouteName)
+		if op.RouteName != "" && (!ok || !reflect.DeepEqual(groups, g.Groups) || action != g.Action) {
+			t.Errorf("%s: el comando generado (%v %s) no sale de su nombre de ruta %q", op.OperationID, g.Groups, g.Action, op.RouteName)
+		}
+	}
+	t.Logf("crm-operations.json: %d operaciones CRM, todas generadas bajo %s", len(listing.Operations), crmAxisPrefix)
 }

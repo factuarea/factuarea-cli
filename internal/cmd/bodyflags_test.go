@@ -553,3 +553,16 @@ func TestSeriesUpdateSendsAPartialPatch(t *testing.T) {
 		t.Errorf("un flag omitido no debe viajar en el cuerpo: %v", got)
 	}
 }
+
+// TestBodyFieldNamedLikeABuiltinFlagGetsBodyPrefix: un campo de cuerpo del
+// contrato llamado igual que un flag propio del comando (`idempotency_key` en
+// la captura autenticada de CRM) no puede redefinirlo: cobra entraba en pánico
+// al construir el árbol entero.
+func TestBodyFieldNamedLikeABuiltinFlagGetsBodyPrefix(t *testing.T) {
+	if got := fieldFlagName([]string{"idempotency_key"}); got != "body-idempotency-key" {
+		t.Fatalf("fieldFlagName(idempotency_key) = %q, want body-idempotency-key", got)
+	}
+	if got := fieldFlagName([]string{"payload", "idempotency_key"}); got != "payload.idempotency-key" {
+		t.Fatalf("un campo anidado no choca con el flag: got %q", got)
+	}
+}

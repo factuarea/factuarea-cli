@@ -30,4 +30,33 @@ func Resolve(operationID string) (groups []string, action string, ok bool) {
 	return groups, action, true
 }
 
+// routeNamePrefixes son los prefijos con que un nombre de ruta real (el valor de
+// `x-route-name`) puede empezar. `v1.` cubre las rutas que el router nombra sin
+// el prefijo `public-api.` (las secuencias de seguimiento del CRM,
+// `v1.crm.sequences.*`): el nombre real está congelado y no se completa.
+var routeNamePrefixes = []string{OperationIDPrefix, "v1."}
+
+// ResolveRouteName resuelve grupos y acción desde el nombre de ruta de una
+// operación cuyo `operationId` no es canónico (no empieza por
+// OperationIDPrefix). El operationId no se toca: solo decide el nombre del
+// comando.
+func ResolveRouteName(name string) (groups []string, action string, ok bool) {
+	for _, prefix := range routeNamePrefixes {
+		rest, found := strings.CutPrefix(name, prefix)
+		if !found {
+			continue
+		}
+		segs := strings.Split(rest, ".")
+		if len(segs) < 2 {
+			return nil, "", false
+		}
+		action = ToKebab(segs[len(segs)-1])
+		for _, s := range segs[:len(segs)-1] {
+			groups = append(groups, ToKebab(s))
+		}
+		return groups, action, true
+	}
+	return nil, "", false
+}
+
 func ToKebab(s string) string { return strings.ReplaceAll(s, "_", "-") }
