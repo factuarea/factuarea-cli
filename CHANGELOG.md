@@ -11,6 +11,146 @@ anteriores (hasta `v0.4.0`) no tienen entrada aquí.
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-11-28
+
+`internal/spec/openapi.json` embebe el contrato v1 de **751 operaciones** en
+**596 paths** (sha256 `a0739184…0cbd`) y `internal/cmd/resources_gen.go` se ha
+regenerado entero desde él: **15 comandos nuevos** y ninguno retirado,
+renombrado ni movido de ruta. El árbol queda en 666 operaciones del eje de
+empresa, 68 del eje de cuenta, 6 de cuentas gestionadas, 6 rutas raíz de
+provisión e importación y 5 catálogos e identidad de raíz. Cinco comandos
+existentes ganan flags y varias respuestas traen campos nuevos.
+
+### Añadido
+
+- **Bienes de inversión.** Seis comandos nuevos bajo `fixed-assets`: `list`,
+  `show`, `create`, `update`, `dispose` y `delete`. `list` pagina por cursor
+  (`--paginate`) y filtra por `--status` (`draft`, `amortizing`, `amortized` o
+  `disposed`; `--status[in]` admite una lista separada por comas), `--asset_type`,
+  `--purchase_invoice_id` (los bienes cuyo origen es ese gasto) y `--search`. `create`
+  pide `--name`, `--asset-type` (los 13 tipos del libro de bienes de inversión),
+  `--in-service-from`, `--depreciation-rate` y `--business-use-percent`. Hace
+  falta además `--amortizable-value`, salvo que el bien nazca de la línea de un
+  gasto con `--origin.purchase-invoice-id` y `--origin.line-index`: entonces el
+  servidor deduce el valor de esa línea y descarta el que envíes.
+  `--already-amortized-amount` y `--already-amortized-until` (el año) van
+  juntas y recogen lo amortizado antes de Factuarea. Los importes y porcentajes
+  (`--depreciation-rate`, `--business-use-percent`, `--amortizable-value`,
+  `--already-amortized-amount` y `--sale-amount`) son decimales que el contrato
+  admite como número o como texto: la CLI los envía como texto (`--depreciation-rate
+  25` viaja como `"25"`), y con `-d` o `--data-file` también valen como número
+  JSON. `update` es una edición parcial con esos mismos campos, salvo el
+  origen. `dispose` pide `--disposed-on` y `--reason` (`disposal` o `sale`; con `sale`, también `--sale-amount`).
+  `dispose` y `delete` son **irreversibles**: sin terminal interactiva piden
+  `--confirm <id del bien>`. Un bien con cuotas ya incluidas en un Modelo 130
+  presentado no se borra (`422 fixed_asset_has_declared_quotas`): se da de baja.
+  Scopes: `purchase_invoices:read` en `list` y `show`, `:write` en `create`,
+  `update` y `dispose`, y `:delete` en `delete`.
+
+  ```bash
+  factuarea fixed-assets create acme_co --name "Portátil" --asset-type it_equipment \
+    --in-service-from 2026-09-01 --depreciation-rate 25 --business-use-percent 100 \
+    --amortizable-value 1200
+  factuarea fixed-assets dispose acme_co <bien> --disposed-on 2026-12-31 \
+    --reason sale --sale-amount 600 --confirm <bien>
+  ```
+
+- **Categorías de gasto: alta, renombrado, archivo y filtros.** Cuatro comandos
+  nuevos bajo `purchase-invoices expense-categories`: `create` (`--name`),
+  `update` (`--name`), `archive` y `restore`, estos dos con la categoría como
+  argumento. El nombre es único por empresa sin distinguir mayúsculas y cuenta
+  también las archivadas (`422 expense_category_name_taken`). Archivar no
+  borra: los gastos conservan su categoría y siguen contando en informes y
+  exportaciones, pero una categoría archivada ya no se acepta en altas ni
+  ediciones de gasto (`422 expense_category_archived`); repetir `archive`
+  responde 200 sin cambios. `purchase-invoices expense-categories` (el
+  listado) acepta ahora `--status`: `active` por defecto, `archived` o `all`.
+  `purchase-invoices list` acepta `--expense_category_id`: el UUID de la
+  categoría o `none` para los gastos sin categoría; una categoría ajena o
+  inexistente da una página vacía, no un error. Scope `purchase_invoices:write`
+  en los cuatro nuevos.
+- **Marca de «presentado» del Modelo 130.** Tres comandos nuevos bajo
+  `tax-reports`: `mark-filed` (`--year`, `--quarter`, `--filed-on`),
+  `reopen-filed` (`--year`, `--quarter`) y `filings` (`--year` y `--quarter`,
+  opcionales). Factuarea no presenta el modelo por ti: la marca es tu
+  declaración y lleva la fecha en que lo presentaste, que debe ser posterior al
+  último día del trimestre y no futura (`422 tax_report_filing_date_invalid`).
+  Marcar un trimestre fija las cuotas de amortización de los bienes hasta
+  entonces; reabrirlo las devuelve a recalculables, y solo se puede reabrir el
+  último trimestre presentado del año (`422 tax_report_reopen_blocked`). Otros
+  códigos: `tax_report_already_filed`, `tax_report_not_fileable` y, en 404,
+  `tax_report_filing_not_found`. Scopes: `tax_reports:write` en `mark-filed` y
+  `reopen-filed`, y `tax_reports:read` en `filings`.
+- **Libros registro del IVA.** Dos comandos nuevos bajo `vat-registers`:
+  `summary <book>` (`--year`, `--quarter`, `--accumulated`) y `export <book>`
+  (`--year`, `--quarter`, `--file-format`, que vale `xlsx` o `csv`, y `-o` para
+  guardar el fichero). `book` es `issued`, `received` o `investment_goods`; otro
+  valor responde `422 vat_register_book_invalid`. El fichero va siempre
+  acumulado desde el 1 de enero hasta el final del trimestre (o del año, sin
+  `--quarter`); el resumen de un trimestre cubre solo ese trimestre salvo con
+  `--accumulated true`. Con `xlsx` el libro trae las hojas `EXPEDIDAS`,
+  `RECIBIDAS` y `BIENES-INVERSIÓN` (esta, omitida si está vacía) y `book` solo
+  se valida; con `csv` exporta únicamente el libro pedido. Una factura emitida
+  sin identificación del destinatario responde `422 vat_register_entry_incomplete`.
+  Scope `tax_reports:read` en ambos.
+- **Ajustes de las cuentas de Stripe y reglas de cobro de suscripciones.**
+  `stripe-autoinvoicing accounts update` acepta `--simplified-series-id` (serie
+  que numera las simplificadas; `--null-simplified-series-id` la devuelve a la
+  de la empresa), `--document-language` (`es`, `en` o `ca`;
+  `--null-document-language` la borra), `--cross-border-supply` (`services` o
+  `goods`) y `--apply-customer-withholding`. `stripe-autoinvoicing accounts
+  charge-rules create` y `update` aceptan `--applies-to-subscriptions` (y
+  `--null-applies-to-subscriptions`): con `true`, la regla también se evalúa
+  sobre las facturas que Stripe crea para suscripciones; sin ella vale `false`.
+  `update` reemplaza la regla entera, así que omitir la flag la devuelve a
+  `false`.
+
+### Cambiado
+
+- **El gasto publica su clasificación y sus bienes.** Las respuestas que
+  devuelven un gasto (`purchase-invoices show`, `list`, `create`, `update`,
+  `attach-file`, `mark-paid`, `find-by-external-id`, `pending` y `overdue`) y el
+  `data.object` de los eventos y de las entregas de webhook (`events list` y
+  `show`, `webhook-endpoints deliveries list` y `show`) añaden
+  `operation_class_source` (`explicit`, `supplier_country` o `default`; `null`
+  en los gastos anteriores) y, en cada línea, `fixed_asset` (`null` o el resumen
+  del bien). Son campos de salida: la CLI los imprime tal cual.
+- **`--operation-class` deja de ser siempre `corriente` por omisión.** Al crear
+  un gasto sin ella, la clase se propone por el país y la identidad del
+  proveedor: `intracomunitaria` para un proveedor de la UE con NIF-IVA y
+  `corriente` para uno español peninsular; sin proveedor, con un proveedor de
+  la UE sin NIF-IVA o en Canarias, Ceuta o Melilla, sale `corriente` con origen
+  `default`. En `purchase-invoices update`, omitirla conserva la guardada, y
+  `--null-operation-class` guarda `corriente` con origen `default`.
+- **`lines[].fixed_asset` en el alta y la edición del gasto.** `purchase-invoices
+  create` y `update` aceptan en cada línea el bloque `fixed_asset`
+  (`asset_type`, `in_service_from`, `depreciation_rate` y `business_use_percent`,
+  con `id` para conservar un bien existente al editar). Como `lines` es una
+  lista de objetos, va con el cuerpo completo (`-d` o `--data-file`). Reenviar
+  `lines` sin el bloque de un bien con `id` lo borra, y un gasto sin `lines`
+  conserva sus bienes. Los 422 de dominio de este bloque traen `line_index`, la
+  posición de la línea desde 0, y `param` nombra el campo igual que antes.
+- **Un gasto con cuotas declaradas no se toca.** Borrar, anular, volver a
+  borrador o quitar la línea de un gasto cuyo bien tiene cuotas incluidas en un
+  Modelo 130 presentado responde `422 purchase_invoice_has_declared_fixed_asset_quotas`;
+  en el borrado en lote figura entre los fallidos.
+- **Cambian las cifras del 130 y del 303.** En el 130, la casilla `[02]` suma
+  las cuotas de amortización de los bienes afectos sin deducir dos veces su
+  base: `tax-reports generate-130` y sus ficheros salen con `[02]` ya sumada y
+  sin campos nuevos; el desglose por amortizaciones solo está en la vista
+  previa de la aplicación web. En el 303, las líneas de bien de inversión de las
+  compras nacionales van a las casillas [30] y [31], y `tax-reports preview`
+  publica `totals.baseInversion` y `totals.cuotaInversion`.
+- **Excel de facturas de venta.** `invoices export-excel` añade al final de cada
+  fila el país, el tipo de identificación, el identificador y la calificación
+  del IVA de la contraparte, y los importes del `xlsx` pasan a ser celdas
+  numéricas (en `csv` siguen siendo texto con formato español).
+- **Campos de salida que llegan con este contrato.** La factura publica
+  `document_language` (`es`, `en`, `ca` o `null`) y `recipient` (el destinatario
+  de una factura completa emitida sin NIF, o `null`), y los eventos de
+  integración admiten valores nuevos de `discard_reason`. No hay flags nuevas
+  por ello.
+
 ## [0.12.0] - 2026-11-23
 
 `internal/spec/openapi.json` embebe el contrato v1 de **736 operaciones** en
