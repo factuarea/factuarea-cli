@@ -20,8 +20,8 @@ Todas las operaciones CRM cuelgan del eje de empresa (`/companies/{company}/crm/
 | --- | --- |
 | Commit base de la rama `feat/epic-crm-axis-sync` | `65d4232` (merge de `chore/release-v0.10.0` en `main`) |
 | Commit de la entrega | el único commit de la rama sobre `65d4232`, asunto `feat(crm): CRM generado del export único (fase 9 de crm-developer-surfaces-sync)` (`git log --oneline 65d4232..feat/epic-crm-axis-sync`) |
-| Digest canónico del documento | `fda57836698a6175dfa37d24aa0f8535e63b2ba0a1c9394f883a5ccf54c18af5` (`openapi-final.sha256`; lo mide `TestCanonicalDigestReproducesTheFrozenProcedure` con `FACTUAREA_FROZEN_SPEC=<backend/api.json>`) |
-| sha256 crudo de `internal/spec/openapi.json` | `cbe12a391ae0ffb03cc5f6008f7729e8f3057562b37e5ed9b94fb74e55bafb1b` (lo que muestra `factuarea version` como `spec`, abreviado) |
+| Digest canónico del documento | `9ab60e624e63fe8b9cfb9dab888681df062f03d9662a59f3ea4d13a4bd53a83e` (`openapi-final.sha256`; lo mide `TestCanonicalDigestReproducesTheFrozenProcedure` con `FACTUAREA_FROZEN_SPEC=<backend/api.json>`) |
+| sha256 crudo de `internal/spec/openapi.json` | `971c6adadd37f9c6e2e91a4310b8bef01a3071ae157b20da0fbc290dbd7c3a2e` (lo que muestra `factuarea version` como `spec`, abreviado) |
 | Operaciones | 1144 en total, 408 de CRM (`FACTUAREA_CRM_OPERATIONS=<crm-operations.json> go test ./internal/cmd -run TestCommandTreeGeneratesEveryCrm`) |
 | Versión | `0.10.0-crm-axis` (binario construido con `-X ...buildinfo.Version`; la última versión publicada es `0.10.0`) |
 
@@ -33,7 +33,7 @@ go build -ldflags "-s -w \
   -X github.com/factuarea/factuarea-cli/internal/buildinfo.Commit=$(git rev-parse --short HEAD)" \
   -o factuarea ./cmd/factuarea
 install -m 0755 factuarea ~/.local/bin/factuarea
-factuarea version        # {"commit":"<hash>","spec":"cbe12a391ae0","version":"0.10.0-crm-axis"}
+factuarea version        # {"commit":"<hash>","spec":"971c6adadd37","version":"0.10.0-crm-axis"}
 factuarea commands | jq 'length'   # 1144
 ```
 
@@ -54,6 +54,6 @@ factuarea crm-activities create --type call --title "Llamar a Ana" \
   --target.type opportunity --target.id <opportunity> --timezone Europe/Madrid
 ```
 
-Los errores de módulo y de plan del contrato (`feature_not_available_in_plan`, `module_not_available_in_sandbox`, 404 `resource_not_found` con `unreleased`/`unratified`) se muestran con su código, en texto y con `--json`.
+Los errores de módulo y de plan del contrato (`feature_not_available_in_plan`, `module_not_available_in_sandbox`, `module_not_in_plan`, 404 `resource_not_found` con `unreleased`/`unratified`) se muestran con su código, en texto y con `--json`.
 
 Esto cierra la task 2.5 de `crm-cli-delivery`.
