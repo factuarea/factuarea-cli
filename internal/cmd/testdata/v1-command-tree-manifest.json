@@ -1,10 +1,10 @@
 {
   "$meta": {
-    "source_digest": "daf71e0a3d18766f300f6f04d15f8ebdddbd98d23e8ba93c5eb01cdd988dcc78",
-    "measured_commit": "55c142df4e",
+    "source_digest": "7b59dae382b7e724663fb55777cbef631ec0ed721b452911fbb3c66b455b1f16",
+    "measured_commit": "9018732d9c",
     "generated_by": "desde la raiz del repo (factuarea), con el documento congelado en backend/api.json:  python3 -c 'import json;O=\"backend/docs/api/v1-command-tree-manifest.json\";m=json.load(open(O))[\"$meta\"];d=json.load(open(\"backend/api.json\"));M=[\"get\",\"post\",\"put\",\"patch\",\"delete\"];ops=[{\"operation_id\":o[\"operationId\"],\"method\":x.upper(),\"path\":p,\"path_params\":[q[\"name\"] for q in o.get(\"parameters\",[]) if q.get(\"in\")==\"path\"],\"command\":\" \".join([\"factuarea\"]+[s.replace(\"_\",\"-\") for s in o[\"operationId\"].removeprefix(\"public-api.v1.\").split(\".\")])} for p,it in d[\"paths\"].items() for x in M if it.get(x) for o in [it[x]]];m[\"operations\"]=len(ops);m[\"paths\"]=len(d[\"paths\"]);json.dump({\"$meta\":m,\"operations\":ops},open(O,\"w\"),indent=2,ensure_ascii=False);open(O,\"a\").write(\"\\n\")'  -- el programa RECONSTRUYE operations[] desde backend/api.json y CONSERVA literalmente $meta.source_digest, $meta.measured_commit y $meta.generated_by del fichero existente, asi que regenerarlo es idempotente. source_digest es el sha256 CANONICO del documento (parsear -> ordenar claves recursivamente -> descartar x-codeSamples -> serializar sin espacios -> sha256; `canonicalize` de ../factuarea-node/scripts/spec-sync.mjs), NUNCA el sha256 crudo del fichero, que para el mismo contrato cambia con el sangrado. NO EDITAR A MANO: el gate ../factuarea-cli/internal/cmd/axis_tree_test.go compara este manifiesto contra el arbol de comandos de la CLI y re-deriva cada `command` desde su `operation_id`.",
-    "operations": 736,
-    "paths": 585
+    "operations": 751,
+    "paths": 596
   },
   "operations": [
     {
@@ -237,6 +237,16 @@
         "identity"
       ],
       "command": "factuarea pdf-commercial-identities archive"
+    },
+    {
+      "operation_id": "public-api.v1.purchase_invoices.expense_categories.archive",
+      "method": "POST",
+      "path": "/companies/{company}/purchase-invoices/expense-categories/{expense_category}/archive",
+      "path_params": [
+        "company",
+        "expense_category"
+      ],
+      "command": "factuarea purchase-invoices expense-categories archive"
     },
     {
       "operation_id": "public-api.v1.packs.archive",
@@ -1396,6 +1406,42 @@
       "command": "factuarea employees create"
     },
     {
+      "operation_id": "public-api.v1.purchase_invoices.expense_categories",
+      "method": "GET",
+      "path": "/companies/{company}/purchase-invoices/expense-categories",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea purchase-invoices expense-categories"
+    },
+    {
+      "operation_id": "public-api.v1.purchase_invoices.expense_categories.create",
+      "method": "POST",
+      "path": "/companies/{company}/purchase-invoices/expense-categories",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea purchase-invoices expense-categories create"
+    },
+    {
+      "operation_id": "public-api.v1.fixed_assets.list",
+      "method": "GET",
+      "path": "/companies/{company}/fixed-assets",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea fixed-assets list"
+    },
+    {
+      "operation_id": "public-api.v1.fixed_assets.create",
+      "method": "POST",
+      "path": "/companies/{company}/fixed-assets",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea fixed-assets create"
+    },
+    {
       "operation_id": "public-api.v1.invoices.list",
       "method": "GET",
       "path": "/companies/{company}/invoices",
@@ -2097,6 +2143,36 @@
         "delivery_note"
       ],
       "command": "factuarea delivery-notes delete"
+    },
+    {
+      "operation_id": "public-api.v1.fixed_assets.show",
+      "method": "GET",
+      "path": "/companies/{company}/fixed-assets/{fixed_asset}",
+      "path_params": [
+        "company",
+        "fixed_asset"
+      ],
+      "command": "factuarea fixed-assets show"
+    },
+    {
+      "operation_id": "public-api.v1.fixed_assets.update",
+      "method": "PATCH",
+      "path": "/companies/{company}/fixed-assets/{fixed_asset}",
+      "path_params": [
+        "company",
+        "fixed_asset"
+      ],
+      "command": "factuarea fixed-assets update"
+    },
+    {
+      "operation_id": "public-api.v1.fixed_assets.delete",
+      "method": "DELETE",
+      "path": "/companies/{company}/fixed-assets/{fixed_asset}",
+      "path_params": [
+        "company",
+        "fixed_asset"
+      ],
+      "command": "factuarea fixed-assets delete"
     },
     {
       "operation_id": "public-api.v1.invoices.show",
@@ -2891,6 +2967,16 @@
       "command": "factuarea stores disconnect"
     },
     {
+      "operation_id": "public-api.v1.fixed_assets.dispose",
+      "method": "POST",
+      "path": "/companies/{company}/fixed-assets/{fixed_asset}/dispose",
+      "path_params": [
+        "company",
+        "fixed_asset"
+      ],
+      "command": "factuarea fixed-assets dispose"
+    },
+    {
       "operation_id": "public-api.v1.contacts.imports.errors",
       "method": "GET",
       "path": "/companies/{company}/contacts/imports/{id}/errors.csv",
@@ -3175,6 +3261,16 @@
         "project"
       ],
       "command": "factuarea projects tasks export"
+    },
+    {
+      "operation_id": "public-api.v1.vat_registers.export",
+      "method": "POST",
+      "path": "/companies/{company}/vat-registers/{book}/export",
+      "path_params": [
+        "company",
+        "book"
+      ],
+      "command": "factuarea vat-registers export"
     },
     {
       "operation_id": "public-api.v1.contacts.find_by_external_id",
@@ -4360,6 +4456,16 @@
       "command": "factuarea transport-documents statuses"
     },
     {
+      "operation_id": "public-api.v1.vat_registers.summary",
+      "method": "GET",
+      "path": "/companies/{company}/vat-registers/{book}/summary",
+      "path_params": [
+        "company",
+        "book"
+      ],
+      "command": "factuarea vat-registers summary"
+    },
+    {
       "operation_id": "public-api.v1.verifactu.records.activities",
       "method": "GET",
       "path": "/companies/{company}/verifactu/records/{record}/activities",
@@ -4768,15 +4874,6 @@
         "company"
       ],
       "command": "factuarea events list"
-    },
-    {
-      "operation_id": "public-api.v1.purchase_invoices.expense_categories",
-      "method": "GET",
-      "path": "/companies/{company}/purchase-invoices/expense-categories",
-      "path_params": [
-        "company"
-      ],
-      "command": "factuarea purchase-invoices expense-categories"
     },
     {
       "operation_id": "public-api.v1.holidays.list",
@@ -5208,6 +5305,15 @@
       "command": "factuarea tasks linked"
     },
     {
+      "operation_id": "public-api.v1.tax_reports.filings",
+      "method": "GET",
+      "path": "/companies/{company}/tax-reports/filings",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea tax-reports filings"
+    },
+    {
       "operation_id": "public-api.v1.tax_reports.history",
       "method": "GET",
       "path": "/companies/{company}/tax-reports/history",
@@ -5339,6 +5445,15 @@
         "series"
       ],
       "command": "factuarea series set-default"
+    },
+    {
+      "operation_id": "public-api.v1.tax_reports.mark_filed",
+      "method": "POST",
+      "path": "/companies/{company}/tax-reports/130/filing",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea tax-reports mark-filed"
     },
     {
       "operation_id": "public-api.v1.series.show",
@@ -5758,6 +5873,15 @@
       "command": "factuarea monthly-time-record-closes reopen"
     },
     {
+      "operation_id": "public-api.v1.tax_reports.reopen_filed",
+      "method": "POST",
+      "path": "/companies/{company}/tax-reports/130/filing/reopen",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea tax-reports reopen-filed"
+    },
+    {
       "operation_id": "public-api.v1.transport_documents.reopen",
       "method": "POST",
       "path": "/companies/{company}/transport-documents/{transport_document}/reopen",
@@ -5935,6 +6059,16 @@
         "identity"
       ],
       "command": "factuarea pdf-commercial-identities restore"
+    },
+    {
+      "operation_id": "public-api.v1.purchase_invoices.expense_categories.restore",
+      "method": "POST",
+      "path": "/companies/{company}/purchase-invoices/expense-categories/{expense_category}/restore",
+      "path_params": [
+        "company",
+        "expense_category"
+      ],
+      "command": "factuarea purchase-invoices expense-categories restore"
     },
     {
       "operation_id": "public-api.v1.packs.restore",
@@ -6994,6 +7128,16 @@
         "contact"
       ],
       "command": "factuarea contacts update-customer-profile"
+    },
+    {
+      "operation_id": "public-api.v1.purchase_invoices.expense_categories.update",
+      "method": "PATCH",
+      "path": "/companies/{company}/purchase-invoices/expense-categories/{expense_category}",
+      "path_params": [
+        "company",
+        "expense_category"
+      ],
+      "command": "factuarea purchase-invoices expense-categories update"
     },
     {
       "operation_id": "public-api.v1.products.update_stock",

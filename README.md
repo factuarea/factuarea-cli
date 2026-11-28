@@ -125,6 +125,8 @@ factuarea purchase-scans stats --json
 factuarea purchase-scan-emails list --paginate --json
 
 # Categorías de gasto para clasificar la conversión (purchase-invoices, no purchase-scans).
+# Por defecto salen las activas; `--status archived` o `--status all` incluyen las archivadas.
+# Para crearlas, renombrarlas, archivarlas y restaurarlas, ver «Gastos» más abajo.
 factuarea purchase-invoices expense-categories --json
 
 # Guarda solo los cambios; sustituye expected_version por la versión observada.
@@ -154,6 +156,55 @@ La conversión devuelve `purchase_invoice_id`, mantiene el original adjunto y nu
 ```bash
 factuarea commands --json | jq '.[] | select(.operation_id | startswith("public-api.v1.purchase_scan"))'
 ```
+
+### Gastos: categorías, bienes de inversión, 130 presentado y libros registro
+
+Cuatro piezas del gasto que antes solo estaban en la aplicación. Los scopes de cada comando salen de `factuarea commands --json`: `purchase_invoices:read|write|delete` para las categorías y los bienes, y `tax_reports:read|write` para la marca del 130 y los libros.
+
+```bash
+# Categorías de gasto: crear, renombrar, archivar y restaurar. Archivar no borra nada: los
+# gastos conservan su categoría y siguen contando en informes y exportaciones, pero ya no
+# se puede asignar a un gasto nuevo ni editado (422 `expense_category_archived`).
+factuarea purchase-invoices expense-categories create --company acme_co --name "Suministros"
+factuarea purchase-invoices expense-categories update --company acme_co <categoría> --name "Suministros de oficina"
+factuarea purchase-invoices expense-categories archive --company acme_co <categoría>
+factuarea purchase-invoices expense-categories restore --company acme_co <categoría>
+factuarea purchase-invoices expense-categories --company acme_co --status archived --json
+
+# Los gastos de una categoría, o los que no tienen ninguna (`none`). Una categoría ajena o
+# inexistente devuelve una página vacía, nunca un error.
+factuarea purchase-invoices list --company acme_co --expense_category_id <categoría> --paginate --json
+
+# Bienes de inversión: alta suelta, con su plan de amortización lineal…
+factuarea fixed-assets create --company acme_co --json \
+  --name "Portátil" --asset-type it_equipment --in-service-from 2026-09-01 \
+  --depreciation-rate 25 --business-use-percent 100 --amortizable-value 1200
+factuarea fixed-assets list --company acme_co --status amortizing --paginate --json
+factuarea fixed-assets show --company acme_co <bien> --json
+
+# …o desde la línea de un gasto: el servidor crea el bien y deduce su valor de la línea.
+# `lines` es una lista de objetos, así que va con el cuerpo completo (-d / --data-file):
+#   "lines": [{ …, "fixed_asset": {"asset_type": "it_equipment", "in_service_from": "2026-09-01",
+#                                  "depreciation_rate": "25.00", "business_use_percent": "100.00"} }]
+factuarea purchase-invoices create --company acme_co --json --data-file gasto.json
+
+# Dar de baja un bien y borrarlo son irreversibles: sin terminal interactiva piden
+# `--confirm <id del bien>`. Un bien con cuotas ya incluidas en un 130 presentado no se borra.
+factuarea fixed-assets dispose --company acme_co <bien> --disposed-on 2026-12-31 --reason sale --sale-amount 600 --confirm <bien>
+factuarea fixed-assets delete --company acme_co <bien> --confirm <bien>
+
+# Modelo 130: marcar un trimestre como presentado, consultarlo y reabrirlo. Factuarea no
+# presenta nada por ti: la marca es tu declaración y lleva la fecha en que presentaste.
+factuarea tax-reports mark-filed --company acme_co --year 2026 --quarter 3 --filed-on 2026-10-20
+factuarea tax-reports filings --company acme_co --year 2026 --json
+factuarea tax-reports reopen-filed --company acme_co --year 2026 --quarter 3
+
+# Libros registro del IVA: resumen y fichero. `book` es issued, received o investment_goods.
+factuarea vat-registers summary --company acme_co received --year 2026 --quarter 3 --accumulated true --json
+factuarea vat-registers export --company acme_co received --year 2026 --quarter 3 --file-format xlsx -o libros-2026-T3.xlsx
+```
+
+Una nota por pieza. Una categoría archivada se restaura con `restore`, y repetir `archive` sobre una ya archivada responde 200 sin cambiar nada. Un gasto con `lines[].fixed_asset` crea el bien al guardarse, y los 422 de dominio de ese bloque traen `line_index` (posición de la línea desde 0). Marcar un trimestre del 130 fija las cuotas de amortización de los bienes hasta ese trimestre, y solo se puede reabrir el último presentado del año. El 130 que devuelve la API (`tax-reports generate-130` y el MCP) lleva la casilla `[02]` ya sumada y sin desglose de amortizaciones: ese desglose solo está en la vista previa de la aplicación web. Con `xlsx`, el fichero de los libros trae las hojas `EXPEDIDAS`, `RECIBIDAS` y `BIENES-INVERSIÓN` (esta, omitida si está vacía) y `book` solo se valida; con `csv`, exporta únicamente el libro pedido.
 
 ### Control horario (workforce)
 
@@ -292,7 +343,7 @@ pasa a viajar en la URL, donde se ve, se registra y se puede auditar; una clave
 que alcanza dos empresas ya no puede acabar escribiendo en la que no era sin que
 quede rastro de a cuál se apuntó.
 
-De las **736** operaciones del contrato, **651** cuelgan del eje de empresa y
+De las **751** operaciones del contrato, **666** cuelgan del eje de empresa y
 **68** del eje de cuenta (`/v1/accounts/{account}/…`: la cuenta propia, con su
 equipo, sus NIF, sus plazas, sus webhooks y sus request logs). Otras **17** no son de ninguno
 de los dos: **6** son las operaciones de cuentas gestionadas, donde `{account}`
@@ -301,7 +352,7 @@ provisión e importación (`/v1/accounts`, `/v1/accounts/provisioning-preview` y
 `/v1/accounts/imports…`), sin cuenta en la ruta; y las **5** restantes son los
 catálogos y la identidad de raíz: `/v1/me`, `/v1/event-catalog`,
 `/v1/tax-catalog`, `/v1/payment-methods` y `/v1/payroll-export-formats`
-(6 + 6 + 5 = 17, y 651 + 68 + 17 = 736).
+(6 + 6 + 5 = 17, y 666 + 68 + 17 = 751).
 
 Lo que se pasa en ese segmento es el **`id` de la empresa** —el que publica
 `factuarea account show` en `data.scope[].id`—, nunca su NIF ni su nombre. El
@@ -791,4 +842,4 @@ API pública, SDKs y MCP: [docs.factuarea.com](https://docs.factuarea.com).
 
 MIT.
 
-To discover expense categories for scanner review, run `factuarea purchase-invoices expense-categories`. Use the returned `id` in the `expense_category` field.
+To discover expense categories for scanner review, run `factuarea purchase-invoices expense-categories` (active ones by default; `--status archived` or `--status all` include the archived). Use the returned `id` in the `expense_category` field. To manage them, use `factuarea purchase-invoices expense-categories create`, `update`, `archive` and `restore`; an archived category cannot be assigned to an expense.
