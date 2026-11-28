@@ -67071,7 +67071,7 @@
                                         }
                                     },
                                     "archived": {
-                                        "summary": "GET /v1/companies/{company}/purchase-invoices/expense-categories?status=archived \u00b7 200",
+                                        "summary": "GET /v1/companies/{company}/purchase-invoices/expense-categories \u00b7 200 (status=archived)",
                                         "value": {
                                             "data": [
                                                 {
@@ -67360,7 +67360,7 @@
         "/companies/{company}/fixed-assets": {
             "post": {
                 "operationId": "public-api.v1.fixed_assets.create",
-                "description": "Register a fixed asset and compute its straight-line amortization plan.\n- `name`, `asset_type` (one of the 13 codes of the catalogue), `in_service_from` (`Y-m-d`), `depreciation_rate` and `business_use_percent` are required; the rate cannot exceed the maximum of the type (422 `fixed_asset_rate_exceeds_type_maximum`).\n- `amortizable_value` is required unless `origin` is sent. With `origin` (`purchase_invoice_id` and a zero-based `line_index`) the value is DERIVED by the server from that expense line (base after discount plus the VAT that is not deductible) and any `amortizable_value` sent is ignored. A line can have only one asset (422 `fixed_asset_origin_line_taken`).\n- `already_amortized_amount` and `already_amortized_until` (the year, `YYYY`) are sent together or not at all, to carry what was amortized before Factuarea.\n- Responds 201 with the new asset and a `Location` header pointing to it. The asset is created `amortizing`, or `draft` when its origin expense is still a draft.",
+                "description": "Register a fixed asset and compute its straight-line amortization plan.\n- Required: `name`, `asset_type`, `in_service_from`, `depreciation_rate`, `business_use_percent`, and `amortizable_value` unless `origin` is sent.\n- With `origin` (`purchase_invoice_id` and `line_index`) the value is DERIVED from that expense line and any `amortizable_value` sent is ignored; a line has only one asset (422 `fixed_asset_origin_line_taken`).\n- `already_amortized_amount` and `already_amortized_until` are sent together.\n- Responds 201 with the asset and a `Location` header.",
                 "summary": "Create a fixed asset",
                 "tags": [
                     "Fixed Assets"
@@ -67908,7 +67908,7 @@
                     {
                         "name": "status",
                         "in": "query",
-                        "description": "Effective status of the fixed asset today: `draft`, `amortizing`, `amortized` or `disposed`. An asset whose plan has ended is `amortized` even before it is stored as such. Exact match on `status`.",
+                        "description": "Effective status today: `draft`, `amortizing`, `amortized` or `disposed`. An asset whose plan has ended reads as `amortized`. Exact match on `status`.",
                         "schema": {
                             "type": "string",
                             "enum": [
@@ -67922,7 +67922,7 @@
                     {
                         "name": "status[in]",
                         "in": "query",
-                        "description": "Effective status of the fixed asset today: `draft`, `amortizing`, `amortized` or `disposed`. An asset whose plan has ended is `amortized` even before it is stored as such. Comma-separated list. Any of the values matches.",
+                        "description": "Effective status today: `draft`, `amortizing`, `amortized` or `disposed`. An asset whose plan has ended reads as `amortized`. Comma-separated list. Any of the values matches.",
                         "schema": {
                             "type": "string",
                             "description": "Comma-separated list of values (CSV)."
@@ -67963,7 +67963,7 @@
                     {
                         "name": "search",
                         "in": "query",
-                        "description": "Free-text search (max 100 characters), case-insensitive, over the name of the asset, the number of its origin expense and the name of that expense's supplier. Combined with the other filters (AND) and compatible with the cursor.",
+                        "description": "Free-text search (max 100 characters), case-insensitive, over the asset name and the number and supplier of its origin expense. Combined with the other filters (AND).",
                         "schema": {
                             "type": "string",
                             "maxLength": 100
@@ -81993,7 +81993,7 @@
         "/companies/{company}/purchase-invoices": {
             "post": {
                 "operationId": "public-api.v1.purchase_invoices.create",
-                "description": "Record an invoice received from a supplier.\n- With `supplier_offer_id`, cost, purchase unit and base conversion are frozen; `unit_price` is optional.\n- `pending` registers inbound stock once; `draft` leaves stock untouched until marked as paid.\n- When `operation_class` is omitted (or `null`), Factuarea proposes it from the supplier's country and tax identification and falls back to `corriente` when there is not enough data. The response says where the value came from in `operation_class_source` (`explicit`, `supplier_country` or `default`).\n- A line that is an investment good carries a `fixed_asset` block (`asset_type`, `in_service_from`, `depreciation_rate`, `business_use_percent` and an optional `name`): the server creates the fixed asset, derives its amortizable value from the line (base after discount plus the VAT that is not deductible) and ignores any value sent. A line without the block creates no asset; its amount counts in full as an expense.",
+                "description": "Record an invoice received from a supplier.\n- With `supplier_offer_id`, cost, purchase unit and base conversion are frozen; `unit_price` is optional.\n- `pending` registers inbound stock once; `draft` leaves stock untouched until marked as paid.\n- When `operation_class` is omitted, it is proposed from the supplier's country and tax identification (`operation_class_source` says where it came from).\n- A line that is an investment good carries a `fixed_asset` block: the server creates the asset and derives its value from the line.",
                 "summary": "Create an expense",
                 "tags": [
                     "Purchase Invoices"
@@ -82637,7 +82637,7 @@
                     {
                         "name": "expense_category_id",
                         "in": "query",
-                        "description": "Expense category ID (UUID v7) \u2014 archived categories included \u2014 or the literal `none` for the expenses without a category. An unknown category, or one of another company, returns an empty page, never an error. Exact match on `expense_category_id`.",
+                        "description": "Expense category ID (UUID v7), archived ones included, or `none` for expenses without a category. An unknown or foreign category returns an empty page. Exact match on `expense_category_id`.",
                         "schema": {
                             "type": "string"
                         }
@@ -82974,7 +82974,7 @@
                                         }
                                     },
                                     "empty_for_unknown_expense_category": {
-                                        "summary": "GET /v1/companies/{company}/purchase-invoices?expense_category_id=01931b3e-7c4a-7f2e-9a8b-3c5d6e7fa899 \u00b7 200 (unknown or foreign category: empty page)",
+                                        "summary": "GET /v1/companies/{company}/purchase-invoices \u00b7 200 (expense_category_id of an unknown or foreign category: empty page)",
                                         "value": {
                                             "data": [],
                                             "has_more": false,
@@ -105079,7 +105079,7 @@
             },
             "patch": {
                 "operationId": "public-api.v1.fixed_assets.update",
-                "description": "Partially update a fixed asset; only the fields sent change. A change of rate, business use, value or in-service date recalculates only the quotas that are not yet declared in a filed modelo 130.\n- `name`, `asset_type`, `in_service_from`, `depreciation_rate`, `business_use_percent` and `amortizable_value` cannot be `null`; only `already_amortized_amount` and `already_amortized_until` accept `null` (both `null` removes the previously amortized amount).\n- With quotas already declared, `in_service_from` (422 `fixed_asset_in_service_date_locked`) and the previously amortized amount (422 `fixed_asset_previously_amortized_invalid`) cannot change.\n- A disposed asset cannot be edited (422 `fixed_asset_disposed`). The origin of an asset cannot be changed.",
+                "description": "Partially update a fixed asset; only the fields sent change, and only the quotas not yet declared in a filed modelo 130 are recalculated.\n- Only `already_amortized_amount` and `already_amortized_until` accept `null`.\n- With declared quotas, `in_service_from` (422 `fixed_asset_in_service_date_locked`) and the previously amortized amount cannot change.\n- A disposed asset cannot be edited (422 `fixed_asset_disposed`); the origin cannot be changed.",
                 "summary": "Update a fixed asset",
                 "tags": [
                     "Fixed Assets"
@@ -122099,7 +122099,7 @@
             },
             "patch": {
                 "operationId": "public-api.v1.purchase_invoices.update",
-                "description": "Update an expense.\n- Sending `lines` replaces the lines, and so the fixed assets: resend the `fixed_asset` block of an asset WITH its `id` to keep and update that asset, even if the line moved; a line that is sent without the block, or without its `id`, creates a new asset or removes the old one. Omitting `lines` keeps every asset untouched.\n- An asset with quotas already included in a filed modelo 130 cannot be removed (422 `purchase_invoice_has_declared_fixed_asset_quotas`).\n- A `fixed_asset.id` that is not an asset of this expense is rejected with 422 `fixed_asset_block_not_of_this_invoice`.",
+                "description": "Update an expense.\n- Sending `lines` replaces the lines, and so the fixed assets: resend the `fixed_asset` block of an asset WITH its `id` to keep it; a line without the block or its `id` creates a new asset or removes the old one. Omitting `lines` keeps every asset.\n- An asset with quotas declared in a filed modelo 130 cannot be removed (422 `purchase_invoice_has_declared_fixed_asset_quotas`).\n- A `fixed_asset.id` of another expense is rejected with 422 `fixed_asset_block_not_of_this_invoice`.",
                 "summary": "Update an expense",
                 "tags": [
                     "Purchase Invoices"
@@ -122609,7 +122609,7 @@
                         }
                     },
                     "409": {
-                        "description": "The request conflicts with data that already exists or with a request running at the same time. `resource_already_exists` with `subcode` `external_id_already_exists`: another purchase invoice of the company already uses that `external_id`; `details.existing_resource_id` is its identifier.",
+                        "description": "The request conflicts with data that already exists or with a request running at the same time. `resource_already_exists` with `subcode` `external_id_already_exists`: another purchase invoice of the company already uses that `external_id`; `details.existing_resource_id` is its identifier. `resource_conflict`: another request was reserving identifiers for the same kind of record at that moment and this one could not complete its reservation. Nothing was written; send the request again after a few seconds.",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -122618,6 +122618,9 @@
                                 "examples": {
                                     "purchase_invoice_external_id_already_exists": {
                                         "$ref": "#/components/examples/conflict_error_purchase_invoice_external_id_already_exists"
+                                    },
+                                    "identity_reservation": {
+                                        "$ref": "#/components/examples/conflict_error_identity_reservation_fixed_assets"
                                     }
                                 }
                             }
@@ -155096,7 +155099,7 @@
                                 },
                                 "x-example-headers": {
                                     "Content-Type": "text/csv",
-                                    "Content-Disposition": "attachment; filename=\"2026B12345678CEjemplo SL.csv\""
+                                    "Content-Disposition": "attachment; filename=\"2026B12345678REjemplo SL.csv\""
                                 },
                                 "x-example-binary": true
                             }
@@ -251332,7 +251335,7 @@
         "/companies/{company}/tax-reports/130/filing": {
             "post": {
                 "operationId": "public-api.v1.tax_reports.mark_filed",
-                "description": "Record that the Modelo 130 of a quarter has been filed with the AEAT. Factuarea does not file on your behalf: the mark is your declaration, with the date you filed it.\n- `year`, `quarter` and `filed_on` (`Y-m-d`) are required. Only the Modelo 130 can be marked, and there is at most one mark per company and quarter.\n- `filed_on` must be after the last day of the quarter and not later than today (422 `tax_report_filing_date_invalid`). A quarter that is already filed is rejected with 422 `tax_report_already_filed` and its date does not change.\n- Marking a quarter fixes the amortization quotas of the investment assets (bienes de inversi\u00f3n) up to that quarter: they stay in the Modelo 130 you filed, and a later Modelo 130 only adds what came after. A company under the module regime (Modelo 131) gets the same 422 as when generating the Modelo 130.\n- It is not irreversible: reopening the quarter undoes it. Responds 201 with the mark and a `Location` header pointing to the list of marks for that period.",
+                "description": "Record that the Modelo 130 of a quarter has been filed with the AEAT: the mark is your own declaration.\n- `year`, `quarter` and `filed_on` (`Y-m-d`) are required, with at most one mark per company and quarter. `filed_on` must be after the quarter ends and not later than today (422 `tax_report_filing_date_invalid`); a quarter already marked is 422 `tax_report_already_filed`.\n- It fixes the amortization quotas of the investment assets up to that quarter. Reopening the quarter undoes it.\n- Responds 201 with the mark and a `Location` header to the list of marks of that period.",
                 "summary": "Mark a Modelo 130 quarter as filed",
                 "tags": [
                     "Tax Reports"
@@ -251496,6 +251499,32 @@
                     },
                     "422": {
                         "$ref": "#/components/responses/UnprocessableEntityTaxReportIdempotentWrite"
+                    },
+                    "409": {
+                        "description": "The request conflicts with data that already exists or with a request running at the same time. `resource_conflict`: another request was reserving identifiers for the same kind of record at that moment and this one could not complete its reservation. Nothing was written; send the request again after a few seconds.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                },
+                                "examples": {
+                                    "identity_reservation": {
+                                        "$ref": "#/components/examples/conflict_error_identity_reservation_tax_report_filings"
+                                    }
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Request-Id": {
+                                "description": "Identifier of this request (`req_` + ULID, or the value you sent, up to 40 characters). Quote it when contacting support.",
+                                "schema": {
+                                    "type": "string",
+                                    "examples": [
+                                        "req_01JQZP8K4M9N2T5V7X0Y3B6D8F"
+                                    ]
+                                }
+                            }
+                        }
                     },
                     "400": {
                         "$ref": "#/components/responses/BadRequestRequestHeadersOnly"
@@ -349385,18 +349414,25 @@
                         "description": "Date the asset starts to be used (`YYYY-MM-DD`): the first day of its amortization plan."
                     },
                     "depreciation_rate": {
-                        "type": "number",
+                        "type": [
+                            "number",
+                            "string"
+                        ],
                         "description": "Straight-line yearly depreciation rate in percent, above 0 and up to 100, with at most two decimals and a dot, as a number or a string (`\"25.00\"`). It cannot exceed the maximum of the type (422 `fixed_asset_rate_exceeds_type_maximum`).",
                         "pattern": "^\\d{1,3}(\\.\\d{1,2})?$"
                     },
                     "business_use_percent": {
-                        "type": "number",
+                        "type": [
+                            "number",
+                            "string"
+                        ],
                         "description": "Share of the asset assigned to the activity in percent, above 0 and up to 100, with at most two decimals and a dot (`\"100.00\"`). Only that share is amortized: the yearly quota is amortizable value \u00d7 rate \u00d7 business use.",
                         "pattern": "^\\d{1,3}(\\.\\d{1,2})?$"
                     },
                     "amortizable_value": {
                         "type": [
                             "number",
+                            "string",
                             "null"
                         ],
                         "description": "Amortizable value in euros, above zero and with at most two decimals (`\"1557.20\"`). REQUIRED when `origin` is not sent. With `origin` it is DERIVED by the server from the expense line (base after discount plus the VAT that is not deductible) and any value sent is ignored.",
@@ -349406,6 +349442,7 @@
                     "already_amortized_amount": {
                         "type": [
                             "number",
+                            "string",
                             "null"
                         ],
                         "description": "Amount already amortized before the asset entered Factuarea, in euros with at most two decimals; it cannot exceed the amortizable value. Sent together with `already_amortized_until`, or not at all.",
@@ -352976,16 +353013,22 @@
                                             "description": "Date the asset starts to be used (`YYYY-MM-DD`): the first day of its amortization plan."
                                         },
                                         "depreciation_rate": {
-                                            "type": "number",
-                                            "description": "Straight-line yearly depreciation rate in percent, above 0 and up to 100, with at most two decimals and a dot (`\"25.00\"`). It cannot exceed the maximum of the type, for example 26 % for `it_equipment` (422 `fixed_asset_rate_exceeds_type_maximum`).",
+                                            "type": [
+                                                "number",
+                                                "string"
+                                            ],
                                             "pattern": "^\\d{1,3}(\\.\\d{1,2})?$",
-                                            "maximum": 100
+                                            "maximum": 100,
+                                            "description": "Straight-line yearly depreciation rate in percent, above 0 and up to 100, with at most two decimals and a dot (`\"25.00\"`). It cannot exceed the maximum of the type, for example 26 % for `it_equipment` (422 `fixed_asset_rate_exceeds_type_maximum`)."
                                         },
                                         "business_use_percent": {
-                                            "type": "number",
-                                            "description": "Share of the asset assigned to the activity in percent, above 0 and up to 100, with at most two decimals and a dot (`\"100.00\"`). Only that share is amortized.",
+                                            "type": [
+                                                "number",
+                                                "string"
+                                            ],
                                             "pattern": "^\\d{1,3}(\\.\\d{1,2})?$",
-                                            "maximum": 100
+                                            "maximum": 100,
+                                            "description": "Share of the asset assigned to the activity in percent, above 0 and up to 100, with at most two decimals and a dot (`\"100.00\"`). Only that share is amortized."
                                         }
                                     },
                                     "required": [
@@ -357988,6 +358031,7 @@
                     "sale_amount": {
                         "type": [
                             "number",
+                            "string",
                             "null"
                         ],
                         "description": "Sale price in euros, with at most two decimals. REQUIRED when `reason` is `sale` and must be omitted when it is `disposal` (422 `fixed_asset_disposal_invalid`).",
@@ -414161,17 +414205,26 @@
                         "description": "New date the asset starts to be used (`YYYY-MM-DD`). With quotas already declared in a filed modelo 130 it cannot change (422 `fixed_asset_in_service_date_locked`). Cannot be `null`."
                     },
                     "depreciation_rate": {
-                        "type": "number",
+                        "type": [
+                            "number",
+                            "string"
+                        ],
                         "description": "New straight-line yearly depreciation rate in percent, above 0 and up to 100, with at most two decimals. It cannot exceed the maximum of the type. Only the quotas not yet declared are recalculated. Cannot be `null`.",
                         "pattern": "^\\d{1,3}(\\.\\d{1,2})?$"
                     },
                     "business_use_percent": {
-                        "type": "number",
+                        "type": [
+                            "number",
+                            "string"
+                        ],
                         "description": "New share of the asset assigned to the activity in percent, above 0 and up to 100, with at most two decimals. Only the quotas not yet declared are recalculated. Cannot be `null`.",
                         "pattern": "^\\d{1,3}(\\.\\d{1,2})?$"
                     },
                     "amortizable_value": {
-                        "type": "number",
+                        "type": [
+                            "number",
+                            "string"
+                        ],
                         "description": "New amortizable value in euros, above zero and with at most two decimals. Only the quotas not yet declared are recalculated. Cannot be `null`.",
                         "pattern": "^\\d{1,12}(\\.\\d{1,2})?$",
                         "maximum": 999999999999.99
@@ -414179,6 +414232,7 @@
                     "already_amortized_amount": {
                         "type": [
                             "number",
+                            "string",
                             "null"
                         ],
                         "description": "Amount already amortized before Factuarea, in euros with at most two decimals. Sent with `already_amortized_until`; both `null` remove it. With quotas already declared it cannot change (422 `fixed_asset_previously_amortized_invalid`).",
@@ -417275,16 +417329,22 @@
                                             "description": "Date the asset starts to be used (`YYYY-MM-DD`): the first day of its amortization plan."
                                         },
                                         "depreciation_rate": {
-                                            "type": "number",
-                                            "description": "Straight-line yearly depreciation rate in percent, above 0 and up to 100, with at most two decimals and a dot (`\"25.00\"`). It cannot exceed the maximum of the type (422 `fixed_asset_rate_exceeds_type_maximum`).",
+                                            "type": [
+                                                "number",
+                                                "string"
+                                            ],
                                             "pattern": "^\\d{1,3}(\\.\\d{1,2})?$",
-                                            "maximum": 100
+                                            "maximum": 100,
+                                            "description": "Straight-line yearly depreciation rate in percent, above 0 and up to 100, with at most two decimals and a dot (`\"25.00\"`). It cannot exceed the maximum of the type (422 `fixed_asset_rate_exceeds_type_maximum`)."
                                         },
                                         "business_use_percent": {
-                                            "type": "number",
-                                            "description": "Share of the asset assigned to the activity in percent, above 0 and up to 100, with at most two decimals and a dot (`\"100.00\"`). Only that share is amortized.",
+                                            "type": [
+                                                "number",
+                                                "string"
+                                            ],
                                             "pattern": "^\\d{1,3}(\\.\\d{1,2})?$",
-                                            "maximum": 100
+                                            "maximum": 100,
+                                            "description": "Share of the asset assigned to the activity in percent, above 0 and up to 100, with at most two decimals and a dot (`\"100.00\"`). Only that share is amortized."
                                         }
                                     },
                                     "required": [
@@ -438280,6 +438340,18 @@
                         "type": "conflict_error",
                         "code": "resource_conflict",
                         "message": "Hay otra operaci\u00f3n reservando identificadores sobre 'tasks' en este momento y no ha podido completarse la reserva. Vuelve a intentarlo dentro de unos segundos; la operaci\u00f3n es reintentable y no ha dejado nada a medias.",
+                        "doc_url": "https://docs.factuarea.com/guides/errors#resource_conflict",
+                        "request_id": "req_01J8Y3M2Q4CF0000000000IDR1"
+                    }
+                }
+            },
+            "conflict_error_identity_reservation_tax_report_filings": {
+                "summary": "Concurrent identifier reservation (retryable)",
+                "value": {
+                    "error": {
+                        "type": "conflict_error",
+                        "code": "resource_conflict",
+                        "message": "Hay otra operaci\u00f3n reservando identificadores sobre 'tax_report_filings' en este momento y no ha podido completarse la reserva. Vuelve a intentarlo dentro de unos segundos; la operaci\u00f3n es reintentable y no ha dejado nada a medias.",
                         "doc_url": "https://docs.factuarea.com/guides/errors#resource_conflict",
                         "request_id": "req_01J8Y3M2Q4CF0000000000IDR1"
                     }

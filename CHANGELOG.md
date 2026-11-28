@@ -14,7 +14,7 @@ anteriores (hasta `v0.4.0`) no tienen entrada aquí.
 ## [0.13.0] - 2026-11-28
 
 `internal/spec/openapi.json` embebe el contrato v1 de **751 operaciones** en
-**596 paths** (sha256 `b6bae1c5…3be9`) y `internal/cmd/resources_gen.go` se ha
+**596 paths** (sha256 `a0739184…0cbd`) y `internal/cmd/resources_gen.go` se ha
 regenerado entero desde él: **15 comandos nuevos** y ninguno retirado,
 renombrado ni movido de ruta. El árbol queda en 666 operaciones del eje de
 empresa, 68 del eje de cuenta, 6 de cuentas gestionadas, 6 rutas raíz de
@@ -34,9 +34,13 @@ existentes ganan flags y varias respuestas traen campos nuevos.
   gasto con `--origin.purchase-invoice-id` y `--origin.line-index`: entonces el
   servidor deduce el valor de esa línea y descarta el que envíes.
   `--already-amortized-amount` y `--already-amortized-until` (el año) van
-  juntas y recogen lo amortizado antes de Factuarea. `update` es una edición
-  parcial con esos mismos campos, salvo el origen. `dispose` pide `--disposed-on`
-  y `--reason` (`disposal` o `sale`; con `sale`, también `--sale-amount`).
+  juntas y recogen lo amortizado antes de Factuarea. Los importes y porcentajes
+  (`--depreciation-rate`, `--business-use-percent`, `--amortizable-value`,
+  `--already-amortized-amount` y `--sale-amount`) son decimales que el contrato
+  admite como número o como texto: la CLI los envía como texto (`--depreciation-rate
+  25` viaja como `"25"`), y con `-d` o `--data-file` también valen como número
+  JSON. `update` es una edición parcial con esos mismos campos, salvo el
+  origen. `dispose` pide `--disposed-on` y `--reason` (`disposal` o `sale`; con `sale`, también `--sale-amount`).
   `dispose` y `delete` son **irreversibles**: sin terminal interactiva piden
   `--confirm <id del bien>`. Un bien con cuotas ya incluidas en un Modelo 130
   presentado no se borra (`422 fixed_asset_has_declared_quotas`): se da de baja.
