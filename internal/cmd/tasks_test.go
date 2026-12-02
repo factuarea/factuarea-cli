@@ -472,12 +472,35 @@ func TestTasksCreateDeclaresTheEntityLink(t *testing.T) {
 	if linkType == nil {
 		t.Fatal("factuarea tasks create: el cuerpo ya no declara `entity_link.type`")
 	}
-	wantTypes := []string{"invoice", "quote", "proforma", "delivery_note", "purchase_invoice", "recurring_invoice", "contact", "product", "employee"}
+	wantTypes := []string{"invoice", "quote", "proforma", "delivery_note", "purchase_invoice", "recurring_invoice", "contact", "product", "employee",
+		"sales_order", "purchase_order", "return_order", "goods_receipt", "stock_transfer"}
 	if enum := stringSliceOf(linkType["enum"]); strings.Join(enum, ",") != strings.Join(wantTypes, ",") {
 		t.Errorf("entity_link.type.enum = %v, quiero %v", enum, wantTypes)
 	}
 	if manifestBodyField(e, "entity-link.id") == nil {
 		t.Error("factuarea tasks create: el cuerpo ya no declara `entity_link.id`")
+	}
+
+	// El vínculo de una tarea con un documento del ERP también se crea después,
+	// con `tasks entity-links create`: su `entity_type` publica los mismos 14
+	// valores y acepta `return_order` como tipo de vínculo.
+	links, ok := got["factuarea tasks entity-links create"]
+	if !ok {
+		t.Fatal("factuarea tasks entity-links create: no está en el manifiesto")
+	}
+	entityType := manifestBodyField(links, "entity-type")
+	if entityType == nil {
+		t.Fatal("factuarea tasks entity-links create: el cuerpo ya no declara `entity_type`")
+	}
+	if required, _ := entityType["required"].(bool); !required {
+		t.Error("factuarea tasks entity-links create: `entity_type` debe ser requerido")
+	}
+	linkEnum := stringSliceOf(entityType["enum"])
+	if strings.Join(linkEnum, ",") != strings.Join(wantTypes, ",") {
+		t.Errorf("entity_type.enum de tasks entity-links create = %v, quiero %v", linkEnum, wantTypes)
+	}
+	if !slices.Contains(linkEnum, "return_order") {
+		t.Error("tasks entity-links create debe aceptar `return_order` como tipo de vínculo")
 	}
 }
 

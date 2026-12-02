@@ -516,11 +516,13 @@ func TestAutomationsPortfolioScopeContractIsFrozen(t *testing.T) {
 }
 
 // automationRunResponseKeys es el conjunto EXACTO de claves de primer nivel del
-// recurso de ejecución, medido sobre el spec regenerado. Son 23: las 21 que el BC
-// publicaba y las DOS que la corrección de contrato del 2026-08-14 añadió
+// recurso de ejecución, medido sobre el spec regenerado. Son 24: las 21 que el BC
+// publicaba, las DOS que la corrección de contrato del 2026-08-14 añadió
 // —`discard_reason` y `discard_reason_label`—, sin las cuales una ejecución
 // `failed`/`dead_lettered`/`blocked` llegaba al integrador con `status` y sin
-// NINGÚN motivo (un corte por guardrail ni siquiera deja un paso que lo explique).
+// NINGÚN motivo (un corte por guardrail ni siquiera deja un paso que lo explique),
+// y `document`, el documento que disparó la ejecución, leído del `event_payload`
+// congelado (objeto o `null` si el disparador no es un evento de documento).
 //
 // Se congela el conjunto exacto, no la mera presencia de las dos nuevas: el modo
 // de fallo que importa es el spec embebido RETROCEDIENDO —una regeneración desde
@@ -531,7 +533,7 @@ func TestAutomationsPortfolioScopeContractIsFrozen(t *testing.T) {
 // descubrir esta ampliación a mano.
 var automationRunResponseKeys = []string{
 	"attempts", "automation_rule_id", "chain_depth", "correlation_id", "created_at",
-	"discard_reason", "discard_reason_label", "event_aggregate_id", "event_name",
+	"discard_reason", "discard_reason_label", "document", "event_aggregate_id", "event_name",
 	"event_occurred_on", "event_payload", "finished_at", "id", "last_error", "object",
 	"rule_snapshot", "rule_version", "started_at", "status", "steps", "subject_company",
 	"trigger_type", "updated_at",
@@ -616,6 +618,23 @@ func TestAutomationRunResponseContractIsFrozen(t *testing.T) {
 		if compact.String() != `["string","null"]` {
 			t.Errorf("AutomationRun.%s.type = %s, quiero [\"string\",\"null\"]: si deja de ser nullable, "+
 				"toda ejecución que aún no ha fallado violaría su propio schema", k, compact.String())
+		}
+	}
+
+	// `document` es un objeto nullable: `null` cuando el disparador no es un
+	// evento de documento. Si dejara de ser nullable, toda ejecución disparada por
+	// un evento que no es de un documento violaría su propio schema.
+	if document, ok := run.Properties["document"]; ok {
+		var compact bytes.Buffer
+		if err := json.Compact(&compact, document.Type); err != nil {
+			t.Errorf("AutomationRun.document.type no es JSON: %v", err)
+		} else if compact.String() != `["object","null"]` {
+			t.Errorf("AutomationRun.document.type = %s, quiero [\"object\",\"null\"]", compact.String())
+		}
+		for _, prop := range []string{"type", "id", "number", "origin", "warehouse_name", "counterparty_name"} {
+			if _, ok := document.Properties[prop]; !ok {
+				t.Errorf("AutomationRun.document ya no declara `%s`", prop)
+			}
 		}
 	}
 }

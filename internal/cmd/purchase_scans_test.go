@@ -9,6 +9,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -352,5 +353,63 @@ func TestPurchaseScanEmailsResultFilterSendsTheCommaSeparatedList(t *testing.T) 
 				t.Fatal(err)
 			}
 		})
+	}
+}
+
+// TestPurchaseScanReviewAndConvertCarryThePurchaseOrder — el contrato de N5 que la
+// CLI hereda: revisar un escaneo acepta `order_reference` y `purchase_order_id`
+// dentro de `fields`, y convertirlo acepta `purchase_order_id` para vincular el
+// gasto creado a un pedido de compra. Se lee del spec embebido.
+func TestPurchaseScanReviewAndConvertCarryThePurchaseOrder(t *testing.T) {
+	_, review := erpRequestBody(t, "purchase_scans.review")
+	fields := erpProperty(t, review, "fields")
+	if fields == nil {
+		t.Fatal("purchase-scans review: el cuerpo ya no declara `fields`")
+	}
+	for _, name := range []string{"order_reference", "purchase_order_id"} {
+		if erpProperty(t, fields, name) == nil {
+			t.Errorf("purchase-scans review: fields ya no declara `%s`", name)
+		}
+	}
+
+	_, convert := erpRequestBody(t, "purchase_scans.convert")
+	orderID := erpProperty(t, convert, "purchase_order_id")
+	if orderID == nil {
+		t.Fatal("purchase-scans convert: el cuerpo ya no declara `purchase_order_id`")
+	}
+	if slices.Contains(stringSliceOf(convert["required"]), "purchase_order_id") {
+		t.Error("purchase-scans convert: `purchase_order_id` debe ser opcional")
+	}
+	if format, _ := orderID["format"].(string); format != "uuid" {
+		t.Errorf("purchase-scans convert: purchase_order_id.format = %q, quiero uuid", format)
+	}
+}
+
+// TestPurchaseScanReviewAndConvertTypedOptions — solo los escalares de primer
+// nivel se convierten en opciones tipadas. `purchase_order_id` de convertir lo
+// es; `fields` es un objeto anidado y viaja por `-d/--data-file`, así que la CLI
+// no inventa `--order-reference` ni `--purchase-order-id` para revisar.
+func TestPurchaseScanReviewAndConvertTypedOptions(t *testing.T) {
+	got := erpManifestByCommand(t)
+
+	convert, ok := got["factuarea purchase-scans convert"]
+	if !ok {
+		t.Fatal("factuarea purchase-scans convert: no está en el manifiesto")
+	}
+	if manifestBodyField(convert, "purchase-order-id") == nil {
+		t.Error("purchase-scans convert ya no expone la opción `--purchase-order-id`")
+	}
+
+	review, ok := got["factuarea purchase-scans review"]
+	if !ok {
+		t.Fatal("factuarea purchase-scans review: no está en el manifiesto")
+	}
+	for _, name := range []string{"order-reference", "purchase-order-id", "fields.order-reference", "fields.purchase-order-id"} {
+		if manifestBodyField(review, name) != nil {
+			t.Errorf("purchase-scans review expone la opción tipada %q, y `fields` es un objeto anidado", name)
+		}
+	}
+	if manifestBodyField(review, "expected-version") == nil {
+		t.Error("purchase-scans review ya no expone `--expected-version`")
 	}
 }

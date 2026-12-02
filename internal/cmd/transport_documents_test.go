@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 	"testing"
@@ -471,7 +472,7 @@ var transportDocumentKeys = []string{
 	"created_at", "current_version", "files_purged_at", "id", "issued_at", "last_modified_at",
 	"number", "object", "observations", "public_url", "reopen_deadline", "retention_until",
 	"shipments", "shipper", "special_authorization", "status", "superseded_at",
-	"superseding_reference", "transport_date", "updated_at", "vehicle", "versions",
+	"superseding_reference", "transport_date", "updated_at", "vehicle", "versions", "warnings",
 }
 
 var transportDocumentEnums = map[string][]string{
@@ -536,5 +537,85 @@ func TestTransportDocumentResponseSchemaIsFrozen(t *testing.T) {
 		if gotEnum := stringEnumOf(prop.Enum); strings.Join(gotEnum, ",") != strings.Join(wantEnum, ",") {
 			t.Errorf("TransportDocument.%s.enum = %v, quiero %v", key, gotEnum, wantEnum)
 		}
+	}
+}
+
+// TestTransportDocumentWarningsAreAnArrayOfWarnings — `warnings` es la lista de
+// avisos no bloqueantes del borrador, con su esquema propio, leída del spec
+// embebido.
+func TestTransportDocumentWarningsAreAnArrayOfWarnings(t *testing.T) {
+	schema := erpDeref(t, map[string]any{"$ref": "#/components/schemas/TransportDocument"})
+	warnings := erpProperty(t, schema, "warnings")
+	if warnings == nil {
+		t.Fatal("TransportDocument ya no declara `warnings`")
+	}
+	if kind, _ := warnings["type"].(string); kind != "array" {
+		t.Errorf("TransportDocument.warnings.type = %q, quiero array", kind)
+	}
+	items, _ := warnings["items"].(map[string]any)
+	if ref, _ := items["$ref"].(string); ref != "#/components/schemas/TransportDocumentWarning" {
+		t.Errorf("TransportDocument.warnings.items = %q, quiero #/components/schemas/TransportDocumentWarning", ref)
+	}
+	if !slices.Contains(stringSliceOf(schema["required"]), "warnings") {
+		t.Error("TransportDocument.required ya no incluye `warnings`")
+	}
+}
+
+// TestTransportDocumentShipmentsDeclareTheOriginWarehouse — el almacén de origen
+// de cada envío está en el esquema embebido del cuerpo de crear, actualizar y
+// modificar el DeCA. `shipments` es una lista de objetos y la CLI solo crea
+// opciones tipadas de primer nivel, así que viaja por `-d/--data-file`.
+func TestTransportDocumentShipmentsDeclareTheOriginWarehouse(t *testing.T) {
+	for _, op := range []string{
+		"transport_documents.create",
+		"transport_documents.update",
+		"transport_documents.modify",
+	} {
+		_, schema := erpRequestBody(t, op)
+		if shipments := erpProperty(t, schema, "shipments"); shipments == nil {
+			t.Errorf("%s: el cuerpo ya no declara `shipments`", op)
+			continue
+		}
+		fields := erpItemProperties(t, schema, "shipments")
+		if !slices.Contains(fields, "origin_warehouse_id") {
+			t.Errorf("%s: shipments[] no declara `origin_warehouse_id` (declara %v)", op, fields)
+		}
+		// El contrato no acepta un lugar de carga suelto: el origen es el almacén.
+		if slices.Contains(fields, "loading_place_id") {
+			t.Errorf("%s: shipments[] declara `loading_place_id`, que el contrato no acepta", op)
+		}
+	}
+
+	// El almacén de origen viaja por el cuerpo completo, no por una opción
+	// tipada: la CLI no inventa `--origin-warehouse-id`.
+	create := transportDocumentsManifest(t)["factuarea transport-documents create"]
+	for _, name := range []string{"origin-warehouse-id", "shipments.origin-warehouse-id"} {
+		if manifestBodyField(create, name) != nil {
+			t.Errorf("transport-documents create expone la opción tipada %q, y shipments es una lista de objetos", name)
+		}
+	}
+}
+
+// TestTransportDocumentsCreateExposesStockTransferIDs — crear un DeCA desde
+// traspasos de stock es una opción tipada de primer nivel.
+func TestTransportDocumentsCreateExposesStockTransferIDs(t *testing.T) {
+	create, ok := transportDocumentsManifest(t)["factuarea transport-documents create"]
+	if !ok {
+		t.Fatal("factuarea transport-documents create: no está en el manifiesto")
+	}
+	field := manifestBodyField(create, "stock-transfer-ids")
+	if field == nil {
+		t.Fatal("transport-documents create ya no expone `--stock-transfer-ids` en body_fields")
+	}
+	if kind, _ := field["kind"].(string); kind != "scalar_array" {
+		t.Errorf("stock-transfer-ids: kind = %q, quiero scalar_array", kind)
+	}
+	if manifestBodyField(create, "delivery-note-ids") == nil {
+		t.Error("transport-documents create ya no expone `--delivery-note-ids`")
+	}
+
+	_, schema := erpRequestBody(t, "transport_documents.create")
+	if erpProperty(t, schema, "stock_transfer_ids") == nil {
+		t.Error("el cuerpo de crear el DeCA ya no declara `stock_transfer_ids`")
 	}
 }

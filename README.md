@@ -44,7 +44,7 @@ llevan dentro ningún nombre de comando —le preguntan al propio binario
 del árbol que tengas instalado, sin volver a generarse.
 
 > **Deuda conocida — página de manual.** El generador emite **una sola** página,
-> la raíz (`manpages/factuarea.1`), y su sección *SEE ALSO* remite a **57**
+> la raíz (`manpages/factuarea.1`), y su sección *SEE ALSO* remite a **94**
 > páginas por grupo (`factuarea-invoices(1)`, `factuarea-contacts(1)`…) que
 > **nadie emite**: no hay página por comando. Es anterior al eje de empresa, no
 > una regresión suya. Emitir el árbol entero pasaría de un fichero a varios
@@ -150,6 +150,17 @@ Cada archivo admite 20 MiB y el lote 100 MiB. La respuesta `202` incluye aceptad
 `retry` inicia los documentos `received` cuando la lectura automática está desactivada, o reintenta fallos recuperables según `available_actions`. Una versión obsoleta produce `409`: vuelve a consultar antes de aplicar cambios. Los errores de revisión mantienen `error.details.field_errors` con los campos pendientes. `duplicate-resolution` acepta `link_existing` (con `purchase_invoice_id`) o `archive`; el override y el alta automática de proveedor requieren administrador interactivo en la aplicación.
 
 La conversión devuelve `purchase_invoice_id`, mantiene el original adjunto y nunca emite una factura ni registra un pago. Usa importes decimales como cadenas en el JSON de revisión; los campos omitidos se conservan y `null` borra explícitamente el valor.
+
+**Pedido sugerido.** Si el documento cita un pedido de compra, `purchase-scans show` lo publica en `data.order_matching`: la referencia leída (`order_reference`), el pedido elegido por una persona (`purchase_order_id`), el que sugirió la conversión automática (`suggested_purchase_order_id`, solo lectura) y los `candidates`. La referencia y el pedido se corrigen en la revisión, y `convert` puede vincular el gasto a un pedido (requiere además el scope `purchase_orders:write`):
+
+```bash
+factuarea purchase-scans show <uuid> --json | jq '.data.order_matching'
+factuarea purchase-scans review <uuid> --json -d '{
+  "expected_version": 4,
+  "fields": {"purchase_order_id": {"value": "<purchase_order_id>"}}
+}'
+factuarea purchase-scans convert <uuid> --expected-version 5 --purchase-order-id <purchase_order_id> --json
+```
 
 **Descubrimiento.** El manifiesto de `commands --json` trae un campo `operation_id` (el `operationId` del OpenAPI, p. ej. `public-api.v1.purchase_scans.create`) además del `command` de la CLI: útil para que un agente relacione un endpoint del spec con su comando sin adivinar el mapeo de nombres.
 
@@ -343,7 +354,7 @@ pasa a viajar en la URL, donde se ve, se registra y se puede auditar; una clave
 que alcanza dos empresas ya no puede acabar escribiendo en la que no era sin que
 quede rastro de a cuál se apuntó.
 
-De las **751** operaciones del contrato, **666** cuelgan del eje de empresa y
+De las **969** operaciones del contrato, **884** cuelgan del eje de empresa y
 **68** del eje de cuenta (`/v1/accounts/{account}/…`: la cuenta propia, con su
 equipo, sus NIF, sus plazas, sus webhooks y sus request logs). Otras **17** no son de ninguno
 de los dos: **6** son las operaciones de cuentas gestionadas, donde `{account}`
@@ -352,7 +363,7 @@ provisión e importación (`/v1/accounts`, `/v1/accounts/provisioning-preview` y
 `/v1/accounts/imports…`), sin cuenta en la ruta; y las **5** restantes son los
 catálogos y la identidad de raíz: `/v1/me`, `/v1/event-catalog`,
 `/v1/tax-catalog`, `/v1/payment-methods` y `/v1/payroll-export-formats`
-(6 + 6 + 5 = 17, y 666 + 68 + 17 = 751).
+(6 + 6 + 5 = 17, y 884 + 68 + 17 = 969).
 
 Lo que se pasa en ese segmento es el **`id` de la empresa** —el que publica
 `factuarea account show` en `data.scope[].id`—, nunca su NIF ni su nombre. El
@@ -680,6 +691,13 @@ factuarea projects columns delete <project_id> <column_id> \
 
 Los borrados de proyectos, columnas, campos personalizados, etiquetas, tareas (también `tasks bulk-delete`), comentarios, adjuntos y entradas de tiempo son irreversibles y piden `--confirm`; las mutaciones generan la cabecera `Idempotency-Key` si no pasas `--idempotency-key`.
 
+**Vínculos de tarea: catorce tipos.** Una tarea se vincula a un documento, a un pedido del ERP o a un contacto con `tasks entity-links create` (o con `entity_link` al crearla), y se recorre el sentido inverso con `tasks linked`. `--entity-type` admite `invoice`, `quote`, `proforma`, `delivery_note`, `purchase_invoice`, `recurring_invoice`, `contact`, `product`, `employee`, `sales_order`, `purchase_order`, `return_order`, `goods_receipt` y `stock_transfer`; la lista exacta sale de `factuarea tasks entity-links create --help`.
+
+```bash
+factuarea tasks entity-links create <task_id> --entity-type return_order --entity-id <return_id>
+factuarea tasks linked --entity_type sales_order --entity_id <sales_order_id> --paginate --json
+```
+
 **`task-timers` no es el fichaje de jornada.** El temporizador y las entradas de `tasks time-entries` registran el tiempo dedicado a una tarea, para medirlo y facturarlo; no son el registro de jornada del módulo de control horario (`factuarea time-entries clock-in`, arriba), que tiene su propio scope y su propio registro inalterable.
 
 ### Plantillas PDF y presentación de documentos
@@ -785,7 +803,225 @@ factuarea transport-documents issuance-proof --company acme_co <id> -o justifica
 factuarea transport-documents evidence --company acme_co <id> --json      # el registro de emisión, en JSON
 ```
 
+El DeCA también se propone desde un **traspaso de stock**: `--stock-transfer-ids` (lista separada por comas, como `--delivery-note-ids`) o `stock_transfer_ids` en el cuerpo. El almacén de origen de cada envío viaja en `shipments[].origin_warehouse_id`, siempre por `-d/--data-file` (`create`, `update` y `modify`):
+
+```bash
+factuarea transport-documents create --company acme_co --json -d '{
+  "company_role": "shipper",
+  "carrier": {"contact_id": "<contact_id>"},
+  "stock_transfer_ids": ["<stock_transfer_id>"],
+  "shipments": [{
+    "origin_warehouse_id": "<warehouse_id>",
+    "destination": {"line": "Plaza Mayor 3", "postal_code": "45600", "city": "Talavera de la Reina", "province": "Toledo", "country": "ES"}
+  }],
+  "vehicle": {"tractor_plate": "1234BCD"}
+}'
+```
+
 Emitir (`issue`), modificar (`modify`), anular (`cancel`), sustituir (`supersede`) y enviar (`send`) son irreversibles: sin terminal interactiva hay que confirmarlos con `--confirm <id>`. Cerrar (`close`) y reabrir (`reopen`) no piden confirmación, y borrar (`delete`) solo admite borradores.
+
+### ERP omnicanal (pedidos, compras, almacén, envíos, devoluciones y storefront)
+
+El ERP añade **217** comandos repartidos en **53** agrupaciones. A **203** los
+gatean los **seis** módulos nuevos del ERP (`backend/config/modules.php`), cada
+uno con su scope fino por recurso; los **14** restantes reutilizan scope y
+módulo de siempre (ver la nota bajo la tabla). Las cifras salen del manifiesto
+(`factuarea commands --json`): 20 de los comandos son de importación por entidad,
+ocho son de presentación de pedidos (`assign-presentation`, `get-presentation`,
+`list-presentations` y `revise-presentation`, en `sales-orders` y en
+`purchase-orders`) y uno es el listado de movimientos de stock de la empresa.
+
+Los seis módulos van en **Avanzado** (`integral`) y **Enterprise** (`enterprise`).
+Con un plan que no los incluye, cada comando responde `403` con el código
+`feature_not_available_in_plan`, aunque la credencial lleve el scope (también con
+`*`). Las tiendas online (Shopify y WooCommerce) van en **Profesional** y solo
+facturan: el catálogo, la sincronización y los avisos a la tienda son del ERP.
+
+| Módulo | Planes | Agrupaciones del CLI | Scopes |
+| --- | --- | --- | --- |
+| `sales_orders` | `integral`, `enterprise` | `sales-orders` (+ `lines`, `buyer`, `shipping-address`, `imports`, `public-link`), `quotes convert-to-sales-order`, `proformas convert-to-sales-order` | `sales_orders:read` · `:write` · `:transition` · `:send` · `:delete` |
+| `purchase_orders` | `integral`, `enterprise` | `purchase-orders` (+ `lines`, `receipts`, `imports`), `goods-receipts` (+ `lines`), `purchase-reorder-suggestions`, `purchase-invoices match` | `purchase_orders:read` · `:write` · `:transition` · `:send` · `:delete` · `goods_receipts:read` · `:write` · `:transition` |
+| `warehouses` | `integral`, `enterprise` | `warehouses` (+ `locations`, `imports`), `warehouse-stock` (+ `imports`), `stock-transfers` (+ `lines`, `preparation`), `stock-reservations`, `stores product-links` | `warehouses:read` · `:write` · `:delete` · `stock_transfers:read` · `:write` · `:transition` · `stock_reservations:read` · `:write` |
+| `fulfilment` | `integral`, `enterprise` | `delivery-notes fulfilment-statuses` y sus sub-recursos `picking-list`, `picking-lines`, `picking-queue`, `packages`, `shipment`, `fulfilment-status`; `carriers` | `fulfilment:read` · `:write` · `:transition` · `carriers:read` · `:write` · `:delete` |
+| `returns` | `integral`, `enterprise` | `returns` (+ `corrective-candidates`) | `returns:read` · `:write` · `:transition` |
+| `storefront_api` | `integral`, `enterprise` | `storefront` (`products`, `categories`, `prices`, `availability`, `sessions`, `orders`, `catalog-selections`), `storefront-keys` | `storefront:read` · `:write` (comprador anónimo, clave publicable) · `storefront_keys:read` · `:write` · `:delete` (comerciante) |
+
+Catorce comandos del ERP reutilizan scopes que ya existían y por eso los gatea su
+módulo de siempre, no uno nuevo: las **ocho** descargas (`sales-orders pdf`,
+`purchase-orders pdf`, `stock-transfers pdf`, `goods-receipts sheet`, `returns pdf`,
+`delivery-notes picking-list pdf`, `delivery-notes packing-list`,
+`delivery-notes shipping-label`) piden `pdfs:read`; los **cinco** de
+`stock-availability` y `stock-movements list` piden `products:read`; y
+`recurring-invoices unskip`, que deshace el salto de una factura recurrente, pide
+`recurring_invoices:write`.
+
+```bash
+# --- Pedido de venta: alta, líneas, confirmación, servicio y documento -------
+# `lines` es una lista de objetos: el alta va con el cuerpo completo (-d/--data-file).
+factuarea sales-orders create --skeleton
+factuarea sales-orders create --company acme_co --json -d '{
+  "channel": "api",
+  "order_date": "2026-03-12",
+  "buyer_name": "Laura Giménez",
+  "expected_delivery_date": "2026-03-19",
+  "lines": [{"description": "Silla ergonómica Nordic", "quantity": "12", "unit_price": "45", "vat_rate": "21"}]
+}'
+
+# Una línea suelta sobre el pedido ya creado (sub-recurso anidado, no aplanado).
+factuarea sales-orders lines create --company acme_co 01934c8d-2e5f-7a1b-8c9d-4e5f6a7b8d01 --quantity 2.0000 \
+  --description "Montaje e instalación" --unit-price 120 --json
+
+# Confirmar estampa el número de serie y es IRREVERSIBLE: hay que confirmar.
+factuarea sales-orders confirm --company acme_co 01934c8d-2e5f-7a1b-8c9d-4e5f6a7b8d01 --confirm 01934c8d-2e5f-7a1b-8c9d-4e5f6a7b8d01
+
+# Servir y facturar (las dos, irreversibles).
+factuarea sales-orders convert-to-delivery-note --company acme_co 01934c8d-2e5f-7a1b-8c9d-4e5f6a7b8d01 --confirm 01934c8d-2e5f-7a1b-8c9d-4e5f6a7b8d01
+factuarea sales-orders convert-to-invoice      --company acme_co 01934c8d-2e5f-7a1b-8c9d-4e5f6a7b8d01 --confirm 01934c8d-2e5f-7a1b-8c9d-4e5f6a7b8d01
+
+# Qué falta servir y facturar, desde dónde y con qué factura: simula, no escribe nada.
+factuarea sales-orders serving-plan --company acme_co 01934c8d-2e5f-7a1b-8c9d-4e5f6a7b8d01 --json
+# Servir desde varios almacenes a la vez: un albarán por grupo, todos o ninguno (IRREVERSIBLE).
+# `lines` va del id de la línea del pedido a la cantidad que sale de ese almacén.
+factuarea sales-orders convert-to-delivery-notes --company acme_co 01934c8d-2e5f-7a1b-8c9d-4e5f6a7b8d01 --confirm 01934c8d-2e5f-7a1b-8c9d-4e5f6a7b8d01 \
+  -d '{"groups": [{"warehouse_id": "01934c8d-2e5f-7a1b-8c9d-4e5f6a7b8c02", "lines": {"01934c8d-2e5f-7a1b-8c9d-4e5f6a7b8c11": "3.0000"}}]}'
+
+# Cartera, con el cursor recorrido de forma transparente, y el PDF del pedido.
+factuarea sales-orders list --company acme_co --status confirmed --paginate --json
+factuarea sales-orders pdf  --company acme_co 01934c8d-2e5f-7a1b-8c9d-4e5f6a7b8d01 -o pedido.pdf
+
+# --- Compra: pedido al proveedor, envío, recepción y asiento de existencias --
+# `lines` es lista de objetos ⇒ cuerpo completo; `--skeleton` da la plantilla.
+factuarea purchase-orders create --company acme_co --json -d '{
+  "supplier_id": "01934c8d-2e5f-7a1b-8c9d-4e5f6a7b8c01",
+  "warehouse_id": "01934c8d-2e5f-7a1b-8c9d-4e5f6a7b8c02",
+  "expected_date": "2026-03-24",
+  "lines": [{"product_id": "01934c8d-2e5f-7a1b-8c9d-4e5f6a7b8c21", "quantity": "8", "unit_price": "187.5", "tax_rate": "21"}]
+}'
+factuarea purchase-orders send --company acme_co 01934c8d-2e5f-7a1b-8c9d-4e5f6a7b8d02 --confirm 01934c8d-2e5f-7a1b-8c9d-4e5f6a7b8d02
+# Cerrar el pedido con el motivo (irreversible, scope `purchase_orders:transition`).
+factuarea purchase-orders close --company acme_co 01934c8d-2e5f-7a1b-8c9d-4e5f6a7b8d02 \
+  --reason "El proveedor descataloga el artículo y no servirá lo pendiente." --confirm 01934c8d-2e5f-7a1b-8c9d-4e5f6a7b8d02
+factuarea purchase-orders receipts create --company acme_co 01934c8d-2e5f-7a1b-8c9d-4e5f6a7b8d02 --json -d '{
+  "received_on": "2026-03-18",
+  "lines": [{"purchase_order_line_id": "01934c8d-2e5f-7a1b-8c9d-4e5f6a7b8c11", "quantity": "5"}]
+}'
+# `post` asienta la recepción en el ledger de existencias: irreversible.
+factuarea goods-receipts post --company acme_co 01934c8d-2e5f-7a1b-8c9d-4e5f6a7b8d03 --confirm 01934c8d-2e5f-7a1b-8c9d-4e5f6a7b8d03
+# Antes de recibir: lo pedido, recibido y pendiente de cada línea en UN almacén (solo lectura).
+factuarea purchase-orders receiving-plan --company acme_co 01934c8d-2e5f-7a1b-8c9d-4e5f6a7b8d02 --warehouse_id 01934c8d-2e5f-7a1b-8c9d-4e5f6a7b8c02 --json
+# La hoja de recepción en PDF (binario: siempre con -o).
+factuarea goods-receipts sheet --company acme_co 01934c8d-2e5f-7a1b-8c9d-4e5f6a7b8d03 -o recepcion.pdf
+# Qué reponer, y el pedido de compra que sale de ahí (la clave del lote es `items`).
+factuarea purchase-reorder-suggestions list   --company acme_co --json
+factuarea purchase-reorder-suggestions accept --company acme_co --json -d '{
+  "items": [{"product_id": "01934c8d-2e5f-7a1b-8c9d-4e5f6a7b8c21", "offer_id": "01934c8d-2e5f-7a1b-8c9d-4e5f6a7b8c31", "quantity": "4"}]
+}'
+
+# --- Almacén: altas, ubicaciones, traspasos y reservas ----------------------
+# `type` es un catálogo cerrado: own, external, store, transit.
+factuarea warehouses create --company acme_co --code ALM-BCN --name "Almacén Barcelona" --type own --json
+factuarea warehouses locations create --company acme_co 01934c8d-2e5f-7a1b-8c9d-4e5f6a7b8d04 --code PAS-A --name "Pasillo A" --json
+factuarea stock-transfers create --company acme_co --json -d '{
+  "origin_warehouse_id": "01934c8d-2e5f-7a1b-8c9d-4e5f6a7b8d04", "destination_warehouse_id": "01934c8d-2e5f-7a1b-8c9d-4e5f6a7b8d05",
+  "lines": [{"product_id": "0199aa00-0000-7000-8000-0000000000a1", "quantity": "10"}]
+}'
+factuarea stock-transfers dispatch --company acme_co 01934c8d-2e5f-7a1b-8c9d-4e5f6a7b8d06 --confirm 01934c8d-2e5f-7a1b-8c9d-4e5f6a7b8d06
+# En la recepción, `lines` es una lista de objetos: la línea del traspaso, la cantidad
+# recibida AHORA y, si quieres anotarla, la ubicación de destino (`destination_location_id`).
+factuarea stock-transfers receive --company acme_co 01934c8d-2e5f-7a1b-8c9d-4e5f6a7b8d06 --confirm 01934c8d-2e5f-7a1b-8c9d-4e5f6a7b8d06 \
+  -d '{"lines": [{"stock_transfer_line_id": "0199aa00-0000-7000-8000-000000000001", "quantity": 10, "destination_location_id": "01934c8d-2e5f-7a1b-8c9d-4e5f6a7b8d0e"}]}'
+# `holder_type` NO es catálogo cerrado: lo eliges tú (minúsculas, hasta 40 car.)
+# y es la mitad de la clave con la que luego consultas o liberas lo retenido.
+factuarea stock-reservations create --company acme_co --json -d '{
+  "holder_type": "sales_order", "holder_id": "01934c8d-2e5f-7a1b-8c9d-4e5f6a7b8d01", "expires_in_seconds": 900,
+  "lines": [{"product_id": "0199aa00-0000-7000-8000-0000000000a1", "quantity": "2"}]
+}'
+factuarea stock-reservations find-by-holder --company acme_co --json -d '{"holder_type": "sales_order", "holder_id": "01934c8d-2e5f-7a1b-8c9d-4e5f6a7b8d01"}'
+factuarea stock-reservations release --company acme_co 01934c8d-2e5f-7a1b-8c9d-4e5f6a7b8d07 --confirm 01934c8d-2e5f-7a1b-8c9d-4e5f6a7b8d07
+# Disponibilidad y compromisos vivos de un producto (scope `products:read`).
+factuarea stock-availability show --company acme_co 0199aa00-0000-7000-8000-0000000000a1 --json
+factuarea stock-availability commitments list --company acme_co 0199aa00-0000-7000-8000-0000000000a1 --json
+# Libro de movimientos de TODA la empresa (scope `products:read`), acotado por periodo y almacén.
+# `products stock-movements list` sigue siendo el de un solo artículo.
+factuarea stock-movements list --company acme_co --warehouse_id 01934c8d-2e5f-7a1b-8c9d-4e5f6a7b8d04 \
+  --occurred_at[gte] 2026-03-01T00:00:00+01:00 --occurred_at[lte] 2026-03-31T23:59:59+02:00 --paginate --json
+
+# --- Importación por entidad: vista previa, ejecución, plantilla y errores ---
+# Cuatro entidades con los mismos cinco comandos: `warehouses`, `warehouse-stock`
+# (existencias iniciales por almacén), `sales-orders` y `purchase-orders`.
+# La plantilla es un CSV (binario: siempre con -o).
+factuarea warehouses import-template --company acme_co -o almacenes.csv
+# El fichero va por --file-file; la vista previa valida sin escribir nada.
+factuarea warehouses preview-import --company acme_co --file-file almacenes.csv --json
+# La ejecución es IRREVERSIBLE y actúa sobre la empresa entera: lo que se confirma es la empresa.
+factuarea warehouses import acme_co --file-file almacenes.csv --confirm acme_co --json
+# Estado de la importación y descarga de las filas rechazadas (CSV, con -o).
+factuarea warehouses imports show   --company acme_co 01934c8d-2e5f-7a1b-8c9d-4e5f6a7b8d0f --json
+factuarea warehouses imports errors --company acme_co 01934c8d-2e5f-7a1b-8c9d-4e5f6a7b8d0f -o errores.csv
+
+# --- Envíos: preparación, bultos, transportista y estado de cumplimiento ----
+factuarea delivery-notes picking-queue list --company acme_co --json
+factuarea delivery-notes picking-list open  --company acme_co 01934c8d-2e5f-7a1b-8c9d-4e5f6a7b8d08 --confirm 01934c8d-2e5f-7a1b-8c9d-4e5f6a7b8d08
+factuarea delivery-notes picking-lines pick --company acme_co 01934c8d-2e5f-7a1b-8c9d-4e5f6a7b8d08 01934c8d-2e5f-7a1b-8c9d-4e5f6a7b8d09 --picked-quantity 12 --json
+factuarea delivery-notes packages create    --company acme_co 01934c8d-2e5f-7a1b-8c9d-4e5f6a7b8d08 --reference BULTO-1/2 --weight-kg 10.5 --json
+# `tracking-kind`: url_template, manual o store_provided (catálogo cerrado).
+factuarea carriers create --company acme_co --name SEUR --code SEUR-24H \
+  --tracking-kind url_template --tracking-url-template "https://seguimiento.example/{tracking_number}" --json
+factuarea delivery-notes shipment update    --company acme_co 01934c8d-2e5f-7a1b-8c9d-4e5f6a7b8d08 --carrier-id 01934c8d-2e5f-7a1b-8c9d-4e5f6a7b8d0a --json
+# La transición de cumplimiento es irreversible y pide el estado destino.
+factuarea delivery-notes fulfilment-statuses --company acme_co --json   # los valores admitidos
+factuarea delivery-notes fulfilment-status transition --company acme_co 01934c8d-2e5f-7a1b-8c9d-4e5f6a7b8d08 \
+  --target-status in_transit --confirm 01934c8d-2e5f-7a1b-8c9d-4e5f6a7b8d08
+# Los tres documentos de la preparación (binarios: siempre con -o).
+factuarea delivery-notes picking-list pdf --company acme_co 01934c8d-2e5f-7a1b-8c9d-4e5f6a7b8d08 -o picking.pdf
+factuarea delivery-notes packing-list     --company acme_co 01934c8d-2e5f-7a1b-8c9d-4e5f6a7b8d08 -o packing.pdf
+factuarea delivery-notes shipping-label   --company acme_co 01934c8d-2e5f-7a1b-8c9d-4e5f6a7b8d08 -o etiqueta.pdf
+
+# --- Devoluciones: alta, aprobación, recepción y abono ----------------------
+# `origin-type`: delivery_note, invoice o sales_order (catálogo cerrado).
+factuarea returns returnable-lines --company acme_co --origin_type delivery_note --origin_id 01934c8d-2e5f-7a1b-8c9d-4e5f6a7b8d08 --json
+factuarea returns create --company acme_co --json -d '{
+  "origin_type": "delivery_note", "origin_id": "01934c8d-2e5f-7a1b-8c9d-4e5f6a7b8d08", "reason": "product_defective",
+  "lines": [{"origin_line_id": "01934c8d-2e5f-7a1b-8c9d-4e5f6a7b8d0f", "quantity": "2", "reason": "product_defective"}]
+}'
+factuarea returns approve  --company acme_co 01934c8d-2e5f-7a1b-8c9d-4e5f6a7b8d0b --confirm 01934c8d-2e5f-7a1b-8c9d-4e5f6a7b8d0b
+factuarea returns receive  --company acme_co 01934c8d-2e5f-7a1b-8c9d-4e5f6a7b8d0b --confirm 01934c8d-2e5f-7a1b-8c9d-4e5f6a7b8d0b
+# La rectificativa que saldría del abono, sin emitirla ni reservar número, y la hoja de devolución en PDF.
+factuarea returns refund-preview --company acme_co 01934c8d-2e5f-7a1b-8c9d-4e5f6a7b8d0b --json
+factuarea returns pdf            --company acme_co 01934c8d-2e5f-7a1b-8c9d-4e5f6a7b8d0b -o devolucion.pdf
+factuarea returns refund   --company acme_co 01934c8d-2e5f-7a1b-8c9d-4e5f6a7b8d0b --confirm 01934c8d-2e5f-7a1b-8c9d-4e5f6a7b8d0b
+
+# --- Storefront: credencial del comerciante y carril del comprador ----------
+# La clave PUBLICABLE se emite (y se rota) con credencial de integrador.
+factuarea storefront-keys scopes --company acme_co --json          # el catálogo cerrado
+factuarea storefront-keys create --company acme_co --json \
+  -d '{"name": "Web pública", "allowed_origins": ["https://tienda.example"], "scopes": ["storefront:read", "storefront:write"]}'
+factuarea storefront-keys rotate-secret --company acme_co 01934c8d-2e5f-7a1b-8c9d-4e5f6a7b8d0c --confirm 01934c8d-2e5f-7a1b-8c9d-4e5f6a7b8d0c
+# El carril del comprador (catálogo → precio → disponibilidad → sesión → pedido).
+factuarea storefront products list     --company acme_co --json
+factuarea storefront prices resolve    --company acme_co --json -d '{"product_id": "0199aa00-0000-7000-8000-0000000000a1", "quantity": "2"}'
+factuarea storefront availability show --company acme_co 0199aa00-0000-7000-8000-0000000000a1 --json
+factuarea storefront sessions create   --company acme_co --json -d '{"lines": [{"product_id": "0199aa00-0000-7000-8000-0000000000a1", "quantity": "2"}]}'
+factuarea storefront orders create     --company acme_co --json -d '{
+  "session_id": "01934c8d-2e5f-7a1b-8c9d-4e5f6a7b8d0d", "marketing_consent": true,
+  "buyer_name": "Ana Ruiz Molina", "buyer_email": "ana.ruiz@example.com",
+  "shipping_address_line": "Calle Mayor 12, 3º B", "shipping_city": "Alicante", "shipping_country": "ES",
+  "lines": [{"product_id": "0199aa00-0000-7000-8000-0000000000a1", "quantity": "2"}]
+}'
+factuarea storefront orders tracking   --company acme_co 01934c8d-2e5f-7a1b-8c9d-4e5f6a7b8d0e --json
+```
+
+Las **47** operaciones irreversibles del ERP (confirmar, cancelar, cerrar,
+asentar, despachar, recibir, abonar, importar, revocar, rotar, borrar…) exigen `--confirm
+<id del recurso>` cuando no hay terminal interactiva, y lo que se confirma es el
+**recurso**, nunca la empresa: `--company acme_co 01934c8d-2e5f-7a1b-8c9d-4e5f6a7b8d01 --confirm
+01934c8d-2e5f-7a1b-8c9d-4e5f6a7b8d01`. Con una key `fact_live_` hacen falta además `--live`. La lista
+exacta, con su scope y sus marcas, sale del propio binario:
+
+```bash
+factuarea commands --json | jq '.[] | select(.irreversible) | {command, required_scope}'
+factuarea commands --json | jq '.[] | select(.binary)       | .command'
+```
 
 ## Devloop (webhooks)
 
