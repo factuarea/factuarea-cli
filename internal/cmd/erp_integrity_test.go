@@ -20,9 +20,14 @@ import (
 // Los ayudantes (`erpManifestByCommand`, `erpRequestBody`…) viven en
 // `erp_imports_test.go`.
 
-// erpWaveOperations es el número de operaciones del contrato congelado de la ola
-// (851 operaciones en 687 paths): el binario publica un comando por operación.
-const erpWaveOperations = 851
+// erpWaveOperations es el número de operaciones del contrato final que embebe el
+// binario (969 operaciones en 774 paths): el binario publica un comando por
+// operación. Con el ERP, el contrato público pasa de 664 a 969 operaciones: las 87
+// que llegaron de la base (plantillas PDF y presentación de documentos, bienes de
+// inversión, categorías de gasto, packs, promociones, plazas, marca del 130 y
+// libros registro), las 187 del ERP en el contrato de octubre y las 31
+// posteriores: 30 del ERP y la edición del pago de un gasto.
+const erpWaveOperations = 969
 
 // TestERPStockMovementsListIsACompanyCommand — el listado de movimientos de stock
 // de la empresa es un grupo propio, con scope fino de lectura de productos y los
@@ -211,6 +216,123 @@ func TestERPStoresKeepTheirShape(t *testing.T) {
 	have := stringSliceOf(status["enum"])
 	if want := []string{"active", "paused", "disconnected"}; !slices.Equal(have, want) {
 		t.Errorf("Store.status.enum = %v, quiero %v", have, want)
+	}
+}
+
+// TestERPFinalContractOperations — las operaciones que el contrato final añade
+// sobre el congelado de octubre, una por una: el comando, su scope, y si muta,
+// es irreversible o descarga un binario. Salen del generador sin ningún override.
+func TestERPFinalContractOperations(t *testing.T) {
+	got := erpManifestByCommand(t)
+
+	cases := []struct {
+		command      string
+		operationID  string
+		scope        string
+		mutating     bool
+		irreversible bool
+		binary       bool
+	}{
+		{"factuarea goods-receipts sheet", "goods_receipts.sheet", "pdfs:read", false, false, true},
+		{"factuarea goods-receipts update", "goods_receipts.update", "goods_receipts:write", true, false, false},
+		{"factuarea purchase-invoices match candidates", "purchase_invoices.match.candidates", "purchase_orders:read", false, false, false},
+		{"factuarea purchase-invoices match show", "purchase_invoices.match.show", "purchase_orders:read", false, false, false},
+		{"factuarea purchase-invoices match unlink", "purchase_invoices.match.unlink", "purchase_orders:write", true, false, false},
+		{"factuarea purchase-orders activities", "purchase_orders.activities", "purchase_orders:read", false, false, false},
+		{"factuarea purchase-orders assign-presentation", "purchase_orders.assign_presentation", "purchase_orders:write", true, false, false},
+		{"factuarea purchase-orders get-presentation", "purchase_orders.get_presentation", "purchase_orders:read", false, false, false},
+		{"factuarea purchase-orders list-presentations", "purchase_orders.list_presentations", "purchase_orders:read", false, false, false},
+		{"factuarea purchase-orders receiving-plan", "purchase_orders.receiving_plan", "purchase_orders:read", false, false, false},
+		{"factuarea purchase-orders revise-presentation", "purchase_orders.revise_presentation", "purchase_orders:write", true, false, false},
+		{"factuarea purchase-reorder-suggestions preview", "purchase_reorder_suggestions.preview", "purchase_orders:read", false, false, false},
+		{"factuarea recurring-invoices unskip", "recurring_invoices.unskip", "recurring_invoices:write", true, false, false},
+		{"factuarea returns origins", "returns.origins", "returns:read", false, false, false},
+		{"factuarea returns pdf", "returns.pdf", "pdfs:read", false, false, true},
+		{"factuarea returns refund-preview", "returns.refund_preview", "returns:read", false, false, false},
+		{"factuarea returns send", "returns.send", "returns:transition", true, true, false},
+		{"factuarea sales-orders activities", "sales_orders.activities", "sales_orders:read", false, false, false},
+		{"factuarea sales-orders assign-presentation", "sales_orders.assign_presentation", "sales_orders:write", true, false, false},
+		{"factuarea sales-orders convert-to-delivery-notes", "sales_orders.convert_to_delivery_notes", "sales_orders:transition", true, true, false},
+		{"factuarea sales-orders get-presentation", "sales_orders.get_presentation", "sales_orders:read", false, false, false},
+		{"factuarea sales-orders link-contact", "sales_orders.link_contact", "sales_orders:write", true, false, false},
+		{"factuarea sales-orders list-presentations", "sales_orders.list_presentations", "sales_orders:read", false, false, false},
+		{"factuarea sales-orders public-link get", "sales_orders.public_link.get", "sales_orders:read", false, false, false},
+		{"factuarea sales-orders public-link update", "sales_orders.public_link.update", "sales_orders:write", true, false, false},
+		{"factuarea sales-orders revise-presentation", "sales_orders.revise_presentation", "sales_orders:write", true, false, false},
+		{"factuarea sales-orders serving-plan", "sales_orders.serving_plan", "sales_orders:read", false, false, false},
+		{"factuarea stock-transfers lines update", "stock_transfers.lines.update", "stock_transfers:write", true, false, false},
+		{"factuarea stock-transfers preparation update", "stock_transfers.preparation.update", "stock_transfers:write", true, false, false},
+		{"factuarea stock-transfers update", "stock_transfers.update", "stock_transfers:write", true, false, false},
+	}
+
+	for _, tc := range cases {
+		e, ok := got[tc.command]
+		if !ok {
+			t.Errorf("%s: no está en el manifiesto", tc.command)
+			continue
+		}
+		if opID, _ := e["operation_id"].(string); opID != "public-api.v1."+tc.operationID {
+			t.Errorf("%s: operation_id = %q, quiero public-api.v1.%s", tc.command, opID, tc.operationID)
+		}
+		if scope, _ := e["required_scope"].(string); scope != tc.scope {
+			t.Errorf("%s: required_scope = %q, quiero %s", tc.command, scope, tc.scope)
+		}
+		for _, flag := range []struct {
+			name string
+			want bool
+		}{{"mutating", tc.mutating}, {"irreversible", tc.irreversible}, {"binary", tc.binary}} {
+			if have, _ := e[flag.name].(bool); have != flag.want {
+				t.Errorf("%s: %s = %v, quiero %v", tc.command, flag.name, have, flag.want)
+			}
+		}
+	}
+}
+
+// TestERPFinalContractFilters — los parámetros de consulta que los listados y las
+// lecturas del ERP ganaron en el contrato final.
+func TestERPFinalContractFilters(t *testing.T) {
+	got := erpManifestByCommand(t)
+
+	cases := []struct {
+		command string
+		flags   []string
+	}{
+		{"factuarea goods-receipts list", []string{
+			"purchase_order_reference", "purchase_order_reference[contains]",
+			"supplier_delivery_note", "supplier_delivery_note[contains]",
+		}},
+		{"factuarea purchase-orders list", []string{"delivery", "invoice", "pending"}},
+		{"factuarea purchase-orders stats", []string{"date_from", "date_to"}},
+		{"factuarea purchase-reorder-suggestions list", []string{"include"}},
+		{"factuarea sales-orders list", []string{"delivery", "pending"}},
+		{"factuarea returns list", []string{"sales_order_id"}},
+		{"factuarea returns returnable-lines", []string{"exclude_return_id"}},
+		{"factuarea stock-movements list", []string{"source_id", "variant_id"}},
+		{"factuarea stock-availability list", []string{"for_sales_order"}},
+		{"factuarea stock-availability show", []string{"for_sales_order"}},
+		{"factuarea stock-transfers pdf", []string{"copies"}},
+		{"factuarea delivery-notes shipping-label", []string{"package_ids[]", "paper"}},
+		{"factuarea warehouses import-template", []string{"format"}},
+		{"factuarea warehouse-stock import-template", []string{"format"}},
+		{"factuarea sales-orders import-template", []string{"format"}},
+		{"factuarea purchase-orders import-template", []string{"format"}},
+		{"factuarea returns refund-preview", []string{"target_invoice_id"}},
+		{"factuarea purchase-orders receiving-plan", []string{"warehouse_id", "receipt_id"}},
+		{"factuarea sales-orders serving-plan", []string{"invoice_lines", "invoice_series_id", "invoice_date", "buyer_tax_id"}},
+	}
+
+	for _, tc := range cases {
+		e, ok := got[tc.command]
+		if !ok {
+			t.Errorf("%s: no está en el manifiesto", tc.command)
+			continue
+		}
+		have := manifestFlagNames(e)
+		for _, flag := range tc.flags {
+			if !slices.Contains(have, flag) {
+				t.Errorf("%s: falta el parámetro de consulta --%s (declara %v)", tc.command, flag, have)
+			}
+		}
 	}
 }
 
