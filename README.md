@@ -44,7 +44,7 @@ llevan dentro ningún nombre de comando —le preguntan al propio binario
 del árbol que tengas instalado, sin volver a generarse.
 
 > **Deuda conocida — página de manual.** El generador emite **una sola** página,
-> la raíz (`manpages/factuarea.1`), y su sección *SEE ALSO* remite a **85**
+> la raíz (`manpages/factuarea.1`), y su sección *SEE ALSO* remite a **94**
 > páginas por grupo (`factuarea-invoices(1)`, `factuarea-contacts(1)`…) que
 > **nadie emite**: no hay página por comando. Es anterior al eje de empresa, no
 > una regresión suya. Emitir el árbol entero pasaría de un fichero a varios
@@ -354,7 +354,7 @@ pasa a viajar en la URL, donde se ve, se registra y se puede auditar; una clave
 que alcanza dos empresas ya no puede acabar escribiendo en la que no era sin que
 quede rastro de a cuál se apuntó.
 
-De las **751** operaciones del contrato, **666** cuelgan del eje de empresa y
+De las **969** operaciones del contrato, **884** cuelgan del eje de empresa y
 **68** del eje de cuenta (`/v1/accounts/{account}/…`: la cuenta propia, con su
 equipo, sus NIF, sus plazas, sus webhooks y sus request logs). Otras **17** no son de ninguno
 de los dos: **6** son las operaciones de cuentas gestionadas, donde `{account}`
@@ -363,7 +363,7 @@ provisión e importación (`/v1/accounts`, `/v1/accounts/provisioning-preview` y
 `/v1/accounts/imports…`), sin cuenta en la ruta; y las **5** restantes son los
 catálogos y la identidad de raíz: `/v1/me`, `/v1/event-catalog`,
 `/v1/tax-catalog`, `/v1/payment-methods` y `/v1/payroll-export-formats`
-(6 + 6 + 5 = 17, y 666 + 68 + 17 = 751).
+(6 + 6 + 5 = 17, y 884 + 68 + 17 = 969).
 
 Lo que se pasa en ese segmento es el **`id` de la empresa** —el que publica
 `factuarea account show` en `data.scope[].id`—, nunca su NIF ni su nombre. El
@@ -822,28 +822,38 @@ Emitir (`issue`), modificar (`modify`), anular (`cancel`), sustituir (`supersede
 
 ### ERP omnicanal (pedidos, compras, almacén, envíos, devoluciones y storefront)
 
-El ERP añade **187** comandos repartidos en **50** agrupaciones. A **174** los
+El ERP añade **217** comandos repartidos en **53** agrupaciones. A **203** los
 gatean los **seis** módulos nuevos del ERP (`backend/config/modules.php`), cada
-uno con su scope fino por recurso; los **13** restantes reutilizan scope y
+uno con su scope fino por recurso; los **14** restantes reutilizan scope y
 módulo de siempre (ver la nota bajo la tabla). Las cifras salen del manifiesto
-(`factuarea commands --json`): 20 de los comandos son de importación por entidad
-y uno es el listado de movimientos de stock de la empresa.
+(`factuarea commands --json`): 20 de los comandos son de importación por entidad,
+ocho son de presentación de pedidos (`assign-presentation`, `get-presentation`,
+`list-presentations` y `revise-presentation`, en `sales-orders` y en
+`purchase-orders`) y uno es el listado de movimientos de stock de la empresa.
+
+Los seis módulos van en **Avanzado** (`integral`) y **Enterprise** (`enterprise`).
+Con un plan que no los incluye, cada comando responde `403` con el código
+`feature_not_available_in_plan`, aunque la credencial lleve el scope (también con
+`*`). Las tiendas online (Shopify y WooCommerce) van en **Profesional** y solo
+facturan: el catálogo, la sincronización y los avisos a la tienda son del ERP.
 
 | Módulo | Planes | Agrupaciones del CLI | Scopes |
 | --- | --- | --- | --- |
-| `sales_orders` | `emprendedor`, `empresario`, `enterprise`, `gestionada` | `sales-orders` (+ `lines`, `buyer`, `shipping-address`, `imports`), `quotes convert-to-sales-order`, `proformas convert-to-sales-order` | `sales_orders:read` · `:write` · `:transition` · `:send` · `:delete` |
-| `purchase_orders` | `empresario`, `enterprise`, `gestionada` | `purchase-orders` (+ `lines`, `receipts`, `imports`), `goods-receipts` (+ `lines`), `purchase-reorder-suggestions`, `purchase-invoices match` | `purchase_orders:read` · `:write` · `:transition` · `:send` · `:delete` · `goods_receipts:read` · `:write` · `:transition` |
-| `warehouses` | `empresario`, `enterprise`, `gestionada` | `warehouses` (+ `locations`, `imports`), `warehouse-stock` (+ `imports`), `stock-transfers` (+ `lines`), `stock-reservations` | `warehouses:read` · `:write` · `:delete` · `stock_transfers:read` · `:write` · `:transition` · `stock_reservations:read` · `:write` |
-| `fulfilment` | `empresario`, `enterprise`, `gestionada` | `delivery-notes fulfilment-statuses` y sus sub-recursos `picking-list`, `picking-lines`, `picking-queue`, `packages`, `shipment`, `fulfilment-status`; `carriers` | `fulfilment:read` · `:write` · `:transition` · `carriers:read` · `:write` · `:delete` |
-| `returns` | `empresario`, `enterprise`, `gestionada` | `returns` (+ `corrective-candidates`) | `returns:read` · `:write` · `:transition` |
-| `storefront_api` | `empresario`, `enterprise`, `gestionada` | `storefront` (`products`, `categories`, `prices`, `availability`, `sessions`, `orders`, `catalog-selections`), `storefront-keys` | `storefront:read` · `:write` (comprador anónimo, clave publicable) · `storefront_keys:read` · `:write` · `:delete` (comerciante) |
+| `sales_orders` | `integral`, `enterprise` | `sales-orders` (+ `lines`, `buyer`, `shipping-address`, `imports`, `public-link`), `quotes convert-to-sales-order`, `proformas convert-to-sales-order` | `sales_orders:read` · `:write` · `:transition` · `:send` · `:delete` |
+| `purchase_orders` | `integral`, `enterprise` | `purchase-orders` (+ `lines`, `receipts`, `imports`), `goods-receipts` (+ `lines`), `purchase-reorder-suggestions`, `purchase-invoices match` | `purchase_orders:read` · `:write` · `:transition` · `:send` · `:delete` · `goods_receipts:read` · `:write` · `:transition` |
+| `warehouses` | `integral`, `enterprise` | `warehouses` (+ `locations`, `imports`), `warehouse-stock` (+ `imports`), `stock-transfers` (+ `lines`, `preparation`), `stock-reservations`, `stores product-links` | `warehouses:read` · `:write` · `:delete` · `stock_transfers:read` · `:write` · `:transition` · `stock_reservations:read` · `:write` |
+| `fulfilment` | `integral`, `enterprise` | `delivery-notes fulfilment-statuses` y sus sub-recursos `picking-list`, `picking-lines`, `picking-queue`, `packages`, `shipment`, `fulfilment-status`; `carriers` | `fulfilment:read` · `:write` · `:transition` · `carriers:read` · `:write` · `:delete` |
+| `returns` | `integral`, `enterprise` | `returns` (+ `corrective-candidates`) | `returns:read` · `:write` · `:transition` |
+| `storefront_api` | `integral`, `enterprise` | `storefront` (`products`, `categories`, `prices`, `availability`, `sessions`, `orders`, `catalog-selections`), `storefront-keys` | `storefront:read` · `:write` (comprador anónimo, clave publicable) · `storefront_keys:read` · `:write` · `:delete` (comerciante) |
 
-Trece comandos del ERP reutilizan scopes que ya existían y por eso los gatea su
-módulo de siempre, no uno nuevo: las **seis** descargas (`sales-orders pdf`,
-`purchase-orders pdf`, `stock-transfers pdf`, `delivery-notes picking-list pdf`,
-`delivery-notes packing-list`, `delivery-notes shipping-label`) piden
-`pdfs:read`; los **cinco** de `stock-availability` y `stock-movements list` piden `products:read`; y los
-**dos** de `stores product-links` piden `stores:read`.
+Catorce comandos del ERP reutilizan scopes que ya existían y por eso los gatea su
+módulo de siempre, no uno nuevo: las **ocho** descargas (`sales-orders pdf`,
+`purchase-orders pdf`, `stock-transfers pdf`, `goods-receipts sheet`, `returns pdf`,
+`delivery-notes picking-list pdf`, `delivery-notes packing-list`,
+`delivery-notes shipping-label`) piden `pdfs:read`; los **cinco** de
+`stock-availability` y `stock-movements list` piden `products:read`; y
+`recurring-invoices unskip`, que deshace el salto de una factura recurrente, pide
+`recurring_invoices:write`.
 
 ```bash
 # --- Pedido de venta: alta, líneas, confirmación, servicio y documento -------
@@ -868,6 +878,13 @@ factuarea sales-orders confirm --company acme_co 01934c8d-2e5f-7a1b-8c9d-4e5f6a7
 factuarea sales-orders convert-to-delivery-note --company acme_co 01934c8d-2e5f-7a1b-8c9d-4e5f6a7b8d01 --confirm 01934c8d-2e5f-7a1b-8c9d-4e5f6a7b8d01
 factuarea sales-orders convert-to-invoice      --company acme_co 01934c8d-2e5f-7a1b-8c9d-4e5f6a7b8d01 --confirm 01934c8d-2e5f-7a1b-8c9d-4e5f6a7b8d01
 
+# Qué falta servir y facturar, desde dónde y con qué factura: simula, no escribe nada.
+factuarea sales-orders serving-plan --company acme_co 01934c8d-2e5f-7a1b-8c9d-4e5f6a7b8d01 --json
+# Servir desde varios almacenes a la vez: un albarán por grupo, todos o ninguno (IRREVERSIBLE).
+# `lines` va del id de la línea del pedido a la cantidad que sale de ese almacén.
+factuarea sales-orders convert-to-delivery-notes --company acme_co 01934c8d-2e5f-7a1b-8c9d-4e5f6a7b8d01 --confirm 01934c8d-2e5f-7a1b-8c9d-4e5f6a7b8d01 \
+  -d '{"groups": [{"warehouse_id": "01934c8d-2e5f-7a1b-8c9d-4e5f6a7b8c02", "lines": {"01934c8d-2e5f-7a1b-8c9d-4e5f6a7b8c11": "3.0000"}}]}'
+
 # Cartera, con el cursor recorrido de forma transparente, y el PDF del pedido.
 factuarea sales-orders list --company acme_co --status confirmed --paginate --json
 factuarea sales-orders pdf  --company acme_co 01934c8d-2e5f-7a1b-8c9d-4e5f6a7b8d01 -o pedido.pdf
@@ -890,6 +907,10 @@ factuarea purchase-orders receipts create --company acme_co 01934c8d-2e5f-7a1b-8
 }'
 # `post` asienta la recepción en el ledger de existencias: irreversible.
 factuarea goods-receipts post --company acme_co 01934c8d-2e5f-7a1b-8c9d-4e5f6a7b8d03 --confirm 01934c8d-2e5f-7a1b-8c9d-4e5f6a7b8d03
+# Antes de recibir: lo pedido, recibido y pendiente de cada línea en UN almacén (solo lectura).
+factuarea purchase-orders receiving-plan --company acme_co 01934c8d-2e5f-7a1b-8c9d-4e5f6a7b8d02 --warehouse_id 01934c8d-2e5f-7a1b-8c9d-4e5f6a7b8c02 --json
+# La hoja de recepción en PDF (binario: siempre con -o).
+factuarea goods-receipts sheet --company acme_co 01934c8d-2e5f-7a1b-8c9d-4e5f6a7b8d03 -o recepcion.pdf
 # Qué reponer, y el pedido de compra que sale de ahí (la clave del lote es `items`).
 factuarea purchase-reorder-suggestions list   --company acme_co --json
 factuarea purchase-reorder-suggestions accept --company acme_co --json -d '{
@@ -965,6 +986,9 @@ factuarea returns create --company acme_co --json -d '{
 }'
 factuarea returns approve  --company acme_co 01934c8d-2e5f-7a1b-8c9d-4e5f6a7b8d0b --confirm 01934c8d-2e5f-7a1b-8c9d-4e5f6a7b8d0b
 factuarea returns receive  --company acme_co 01934c8d-2e5f-7a1b-8c9d-4e5f6a7b8d0b --confirm 01934c8d-2e5f-7a1b-8c9d-4e5f6a7b8d0b
+# La rectificativa que saldría del abono, sin emitirla ni reservar número, y la hoja de devolución en PDF.
+factuarea returns refund-preview --company acme_co 01934c8d-2e5f-7a1b-8c9d-4e5f6a7b8d0b --json
+factuarea returns pdf            --company acme_co 01934c8d-2e5f-7a1b-8c9d-4e5f6a7b8d0b -o devolucion.pdf
 factuarea returns refund   --company acme_co 01934c8d-2e5f-7a1b-8c9d-4e5f6a7b8d0b --confirm 01934c8d-2e5f-7a1b-8c9d-4e5f6a7b8d0b
 
 # --- Storefront: credencial del comerciante y carril del comprador ----------
@@ -987,7 +1011,7 @@ factuarea storefront orders create     --company acme_co --json -d '{
 factuarea storefront orders tracking   --company acme_co 01934c8d-2e5f-7a1b-8c9d-4e5f6a7b8d0e --json
 ```
 
-Las **45** operaciones irreversibles del ERP (confirmar, cancelar, cerrar,
+Las **47** operaciones irreversibles del ERP (confirmar, cancelar, cerrar,
 asentar, despachar, recibir, abonar, importar, revocar, rotar, borrar…) exigen `--confirm
 <id del recurso>` cuando no hay terminal interactiva, y lo que se confirma es el
 **recurso**, nunca la empresa: `--company acme_co 01934c8d-2e5f-7a1b-8c9d-4e5f6a7b8d01 --confirm
