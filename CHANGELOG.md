@@ -11,15 +11,33 @@ anteriores (hasta `v0.4.0`) no tienen entrada aquí.
 
 ## [Unreleased]
 
+## [0.14.0] - 2026-12-02
+
+`internal/spec/openapi.json` embebe el contrato v1 final del ERP omnicanal: **969
+operaciones** en **774 paths** (sha256 `a98bde4c…0ee4`), y
+`internal/cmd/resources_gen.go` se ha regenerado entero desde él. Frente a la
+`0.13.0` (751 operaciones) son **218 comandos nuevos** y ninguno retirado,
+renombrado ni movido de ruta; **20 comandos existentes** ganan flags. El árbol
+queda en 884 operaciones del eje de empresa, 68 del eje de cuenta, 6 de cuentas
+gestionadas, 6 rutas raíz de provisión e importación y 5 catálogos e identidad
+de raíz (884 + 68 + 6 + 6 + 5 = 969). Los comandos nuevos ya van en el manifiesto
+de `factuarea commands --json`, con su `required_scope` y sus marcas.
+
 ### Añadido
 
-- **El árbol de comandos pasa a 851 operaciones en 687 paths** (digest canónico
-  `8b60f85a1ce019af80c1d577cff7cbea37ee09c1c5565f6a383c890631e8fbf1`), frente
-  a las 830 operaciones y 666 paths de la entrada «Comandos del ERP omnicanal»
-  de la `0.9.0`: 21 comandos nuevos y ninguno retirado. Los 21 son los 20 de
-  importación por entidad y el listado de movimientos de stock de la empresa
-  (más abajo). Los comandos de importación y los nuevos ya van en el manifiesto
-  de `factuarea commands --json`, con su `required_scope` y sus marcas.
+- **ERP omnicanal: 217 comandos en 53 agrupaciones.** Pedidos de venta y de
+  compra, recepciones de mercancía, almacenes con ubicaciones, traspasos,
+  reservas, disponibilidad, transportistas, bultos, devoluciones y escaparate
+  con sus credenciales. Usan el mismo eje de empresa que el resto. Los seis
+  módulos que los gatean
+  (`sales_orders`, `purchase_orders`, `warehouses`, `fulfilment`, `returns` y
+  `storefront_api`) van en Avanzado (`integral`) y Enterprise (`enterprise`):
+  con otro plan cada comando responde `403` con el código
+  `feature_not_available_in_plan`, aunque la credencial lleve el scope. Las
+  tiendas online (Shopify y WooCommerce) van en Profesional y solo facturan.
+  Hay 47 operaciones irreversibles, que sin terminal interactiva piden
+  `--confirm <id del recurso>`, y 16 descargas binarias, que se guardan con `-o`.
+  La lista exacta, con su scope y sus marcas, sale de `factuarea commands --json`.
 
 - **Importación por entidad: 20 comandos en cuatro grupos.** Cada entidad
   (`warehouses`, `warehouse-stock`, `sales-orders` y `purchase-orders`) publica
@@ -39,8 +57,87 @@ anteriores (hasta `v0.4.0`) no tienen entrada aquí.
 
   Las cuatro ejecuciones (`import`) son irreversibles y piden `--confirm` con
   la empresa; la vista previa no escribe. La plantilla y la descarga de errores
-  son binarias (CSV): se guardan con `-o`. El fichero va por `--file-file` y los
-  campos de texto del formulario, por `-d` como objeto JSON plano.
+  son binarias: se guardan con `-o`. La plantilla es un CSV, o un libro `xlsx`
+  con `--format xlsx`. El fichero va por `--file-file` y los campos de texto del
+  formulario, por `-d` como objeto JSON plano.
+
+- **Pedidos: plan de servicio, servicio desde varios almacenes y enlace público.**
+  - `sales-orders serving-plan` (scope `sales_orders:read`) devuelve lo que falta
+    por servir y facturar: por línea, lo pendiente, la reserva, la disponibilidad
+    por almacén y las compras en camino, más la vista previa de la factura.
+    `--invoice_lines`, `--invoice_series_id`, `--invoice_date` y `--buyer_tax_id`
+    simulan la factura; no se reserva, numera ni escribe nada.
+  - `sales-orders convert-to-delivery-notes` (scope `sales_orders:transition`,
+    irreversible) sirve un pedido desde varios almacenes a la vez: un albarán
+    por grupo, todos o ninguno. `groups` es una lista de objetos y va por
+    `-d/--data-file`; `lines` de cada grupo asocia el id de la línea del pedido
+    con la cantidad que sale de ese almacén.
+  - `sales-orders link-contact` vincula el pedido a un contacto de la empresa
+    (`--mode existing`, con `--business-contact-id`) o lo crea a partir del
+    comprador (`--mode create`), sin cambiar la identidad del comprador.
+  - `sales-orders public-link get` y `public-link update` consultan el enlace
+    público del pedido y lo revocan, activan, amplían o reinician con `--action`
+    (y `--extend-days` para ampliar). `sales-orders activities` lista su actividad.
+  - `sales-orders` y `purchase-orders` publican `get-presentation`,
+    `list-presentations`, `assign-presentation` y `revise-presentation`: son
+    tipos de documento de la biblioteca de plantillas PDF, como las facturas, los
+    presupuestos, las proformas y los albaranes. `pdf-templates create` y
+    `publish-revision` aceptan `--supported-purposes.sales-order` y
+    `--supported-purposes.purchase-order`.
+
+- **Compras y recepciones.**
+  - `goods-receipts update` edita la cabecera de una recepción (`--received-on`,
+    `--warehouse-id`, `--supplier-delivery-note` y `--notes`) y `goods-receipts
+    sheet` descarga su hoja en PDF (scope `pdfs:read`).
+  - `purchase-orders receiving-plan` (solo lectura) muestra, en un almacén, lo
+    pedido, recibido y pendiente de cada línea y la ubicación sugerida;
+    `--warehouse_id` elige el almacén y `--receipt_id` la recepción que se está
+    contando. `purchase-orders activities` lista la actividad del pedido.
+  - `purchase-reorder-suggestions preview` calcula los borradores de pedido de
+    compra que crearía aceptar la reposición, sin escribir nada.
+  - `purchase-invoices match candidates`, `match show` y `match unlink` leen
+    los pedidos candidatos y el estado del casado de un gasto con su pedido de
+    compra, y deshacen el vínculo (`purchase_orders:read`, y `:write` en `unlink`).
+
+- **Devoluciones y traspasos.**
+  - `returns origins` lista los albaranes, facturas y pedidos de venta contra los
+    que se puede pedir una devolución (`--origin_type` y `--search` los acotan);
+    `returns refund-preview` muestra la factura rectificativa que saldría del abono,
+    sin emitirla ni reservar número (`--target_invoice_id` fija la factura a
+    corregir); `returns pdf` descarga la hoja de devolución (scope `pdfs:read`) y
+    `returns send` la envía por correo (irreversible, scope `returns:transition`).
+  - `stock-transfers update` edita las notas y el transporte previsto de un
+    traspaso (`--notes` y `--transport.*`): despachado, solo cambian el
+    seguimiento y la llegada prevista. `stock-transfers lines update` cambia una
+    línea en borrador (`--quantity`, `--origin-location-id` y `--note`) y
+    `stock-transfers preparation update` guarda la cantidad preparada de cada
+    línea (por `-d/--data-file`).
+
+- **Facturas recurrentes y pagos de un gasto.**
+  `recurring-invoices unskip` (scope `recurring_invoices:write`) deshace el último
+  salto de una factura recurrente: su próxima emisión vuelve a la fecha que tenía.
+  `purchase-invoices update-payment` (scope
+  `purchase_invoices:transition`) corrige la fecha, la forma de pago, la
+  referencia y las notas de un pago vigente de un gasto, sin anularlo.
+
+- **Flags nuevas de comandos que ya existían.**
+  - `products create` y `products update`: `--default-warehouse-id`,
+    `--reorder-point` y `--reorder-quantity`; `products variants create` y
+    `update`: `--reorder-point` y `--reorder-quantity`.
+  - `products update-stock` y `products bulk-update-stock`: `--adjustment-reason`,
+    `--note` y `--quantity-scope` (y `--warehouse-id` en `update-stock`).
+    `products stock-movements list` filtra por `--variant_id`.
+  - `delivery-notes list`: `--carrier_id`, `--external_id` y `--fulfilment_status`,
+    cada uno con su variante `[in]`.
+  - `purchase-invoices list`: `--purchase_order_id`, `--match_status` y
+    `--match_status[in]`; `integrations events list`: `--store_id`.
+  - `automations rules list`: `--module`; `automations runs list`: `--document`.
+  - `contacts create` y `contacts update`: la dirección de entrega
+    (`--delivery-address.line-1`, `--delivery-address.line-2`,
+    `--delivery-address.postal-code`, `--delivery-address.city`,
+    `--delivery-address.province` y `--delivery-address.country-code`).
+  - `stripe-autoinvoicing accounts update`: `--corrective-series-id` y
+    `--simplified-corrective-series-id`.
 
 - **DeCA propuesto desde un traspaso.** `transport-documents create` acepta
   `--stock-transfer-ids` (lista separada por comas) junto a `--delivery-note-ids`.
@@ -60,27 +157,30 @@ anteriores (hasta `v0.4.0`) no tienen entrada aquí.
   (`suggested_purchase_order_id`) y sus candidatos. Se corrigen en la revisión
   con `fields.order_reference` y `fields.purchase_order_id` de
   `purchase-scans review`, y `purchase-scans convert` acepta `--purchase-order-id`
-  (pide además el scope `purchase_orders:write`).
+  (pide además el scope `purchase_orders:write`). `purchase-scans show` acepta
+  `--include`.
 
 - **Movimientos de stock de la empresa y opciones nuevas de la segunda ronda.**
   - `factuarea stock-movements list` (scope `products:read`) lista el libro de
     movimientos de toda la empresa, con `--direction`, `--product_id`,
-    `--warehouse_id`, `--reason` y `--reason[in]`, `--source_type` y
-    `--source_type[in]`, y `--occurred_at[gte]` / `--occurred_at[lte]` para acotar
-    un periodo. Es un grupo propio: `products stock-movements list` sigue siendo
-    el de un artículo.
+    `--variant_id`, `--warehouse_id`, `--reason` y `--reason[in]`, `--source_type`
+    y `--source_type[in]`, `--source_id`, y `--occurred_at[gte]` /
+    `--occurred_at[lte]` para acotar un periodo. Es un grupo propio:
+    `products stock-movements list` sigue siendo el de un artículo.
   - `carriers create` y `carriers update` admiten `--tax-id` y la dirección del
     transportista (`--address.line`, `--address.postal-code`, `--address.city`,
     `--address.province` y `--address.country`).
   - `purchase-orders close` admite `--reason`, el motivo del cierre.
-  - `products create` y `products update` admiten `--default-warehouse-id`, el
-    almacén por defecto del artículo.
   - Filtros de listado nuevos: `stock-transfers list` con `--warehouse_id` y
     `--warehouse_id[in]` (origen o destino); `goods-receipts list` con
-    `--has_rejections`; `purchase-invoices list` con `--purchase_order_id`,
-    `--match_status` y `--match_status[in]`; `returns list` con `--origin_id`;
+    `--has_rejections`, `--purchase_order_reference`, `--supplier_delivery_note`
+    y las variantes `[contains]` de ambas; `purchase-orders list` con `--delivery`,
+    `--invoice` y `--pending`; `sales-orders list` con `--delivery` y
+    `--pending`; `returns list` con `--origin_id` y `--sales_order_id`;
     `delivery-notes picking-queue list` con `--list_state` (`open`, `not_started`
-    o `all`); e `integrations events list` con `--store_id`.
+    o `all`); `stock-availability list` y `show` con `--for_sales_order`;
+    `stock-transfers pdf` con `--copies`; `delivery-notes shipping-label` con
+    `--package_ids[]` y `--paper`.
   - Por `-d/--data-file`: `contents` de cada bulto (`delivery-notes packages
     create` y `update`), `rejected_quantity`, `rejection_reason` y
     `rejection_note` de las líneas de `goods-receipts create`, y
@@ -509,15 +609,6 @@ de raíz.
 ## [0.9.0] - 2026-10-17
 
 El artefacto de este repositorio YA viaja con el contrato del eje: `internal/spec/openapi.json` embebe el documento de **664 operaciones** en **534 paths**, el mismo que sirve producción desde el despliegue del 2026-10-17, y `internal/cmd/resources_gen.go` se ha regenerado entero desde él.
-
-### Añadido
-
-- **Comandos del ERP omnicanal.** El árbol de comandos pasa a **830 operaciones**
-  en 666 paths (digest canónico
-  `17692e50578a8d5c42a3bd1abba1f97d496f6470f9c5e971bdbf92404374f24a`): 166
-  comandos nuevos para pedidos de venta y de compra, recepciones, almacenes,
-  traspasos, reservas, disponibilidad, transportistas, bultos, devoluciones y
-  escaparate con sus credenciales. Usan el mismo eje de empresa que el resto.
 
 ### Cambiado — rotura
 
