@@ -86,6 +86,426 @@ anteriores (hasta `v0.4.0`) no tienen entrada aquí.
     `rejection_note` de las líneas de `goods-receipts create`, y
     `lines[].destination_location_id` en `stock-transfers receive`.
 
+## [0.13.0] - 2026-11-28
+
+`internal/spec/openapi.json` embebe el contrato v1 de **751 operaciones** en
+**596 paths** (sha256 `a0739184…0cbd`) y `internal/cmd/resources_gen.go` se ha
+regenerado entero desde él: **15 comandos nuevos** y ninguno retirado,
+renombrado ni movido de ruta. El árbol queda en 666 operaciones del eje de
+empresa, 68 del eje de cuenta, 6 de cuentas gestionadas, 6 rutas raíz de
+provisión e importación y 5 catálogos e identidad de raíz. Cinco comandos
+existentes ganan flags y varias respuestas traen campos nuevos.
+
+### Añadido
+
+- **Bienes de inversión.** Seis comandos nuevos bajo `fixed-assets`: `list`,
+  `show`, `create`, `update`, `dispose` y `delete`. `list` pagina por cursor
+  (`--paginate`) y filtra por `--status` (`draft`, `amortizing`, `amortized` o
+  `disposed`; `--status[in]` admite una lista separada por comas), `--asset_type`,
+  `--purchase_invoice_id` (los bienes cuyo origen es ese gasto) y `--search`. `create`
+  pide `--name`, `--asset-type` (los 13 tipos del libro de bienes de inversión),
+  `--in-service-from`, `--depreciation-rate` y `--business-use-percent`. Hace
+  falta además `--amortizable-value`, salvo que el bien nazca de la línea de un
+  gasto con `--origin.purchase-invoice-id` y `--origin.line-index`: entonces el
+  servidor deduce el valor de esa línea y descarta el que envíes.
+  `--already-amortized-amount` y `--already-amortized-until` (el año) van
+  juntas y recogen lo amortizado antes de Factuarea. Los importes y porcentajes
+  (`--depreciation-rate`, `--business-use-percent`, `--amortizable-value`,
+  `--already-amortized-amount` y `--sale-amount`) son decimales que el contrato
+  admite como número o como texto: la CLI los envía como texto (`--depreciation-rate
+  25` viaja como `"25"`), y con `-d` o `--data-file` también valen como número
+  JSON. `update` es una edición parcial con esos mismos campos, salvo el
+  origen. `dispose` pide `--disposed-on` y `--reason` (`disposal` o `sale`; con `sale`, también `--sale-amount`).
+  `dispose` y `delete` son **irreversibles**: sin terminal interactiva piden
+  `--confirm <id del bien>`. Un bien con cuotas ya incluidas en un Modelo 130
+  presentado no se borra (`422 fixed_asset_has_declared_quotas`): se da de baja.
+  Scopes: `purchase_invoices:read` en `list` y `show`, `:write` en `create`,
+  `update` y `dispose`, y `:delete` en `delete`.
+
+  ```bash
+  factuarea fixed-assets create acme_co --name "Portátil" --asset-type it_equipment \
+    --in-service-from 2026-09-01 --depreciation-rate 25 --business-use-percent 100 \
+    --amortizable-value 1200
+  factuarea fixed-assets dispose acme_co <bien> --disposed-on 2026-12-31 \
+    --reason sale --sale-amount 600 --confirm <bien>
+  ```
+
+- **Categorías de gasto: alta, renombrado, archivo y filtros.** Cuatro comandos
+  nuevos bajo `purchase-invoices expense-categories`: `create` (`--name`),
+  `update` (`--name`), `archive` y `restore`, estos dos con la categoría como
+  argumento. El nombre es único por empresa sin distinguir mayúsculas y cuenta
+  también las archivadas (`422 expense_category_name_taken`). Archivar no
+  borra: los gastos conservan su categoría y siguen contando en informes y
+  exportaciones, pero una categoría archivada ya no se acepta en altas ni
+  ediciones de gasto (`422 expense_category_archived`); repetir `archive`
+  responde 200 sin cambios. `purchase-invoices expense-categories` (el
+  listado) acepta ahora `--status`: `active` por defecto, `archived` o `all`.
+  `purchase-invoices list` acepta `--expense_category_id`: el UUID de la
+  categoría o `none` para los gastos sin categoría; una categoría ajena o
+  inexistente da una página vacía, no un error. Scope `purchase_invoices:write`
+  en los cuatro nuevos.
+- **Marca de «presentado» del Modelo 130.** Tres comandos nuevos bajo
+  `tax-reports`: `mark-filed` (`--year`, `--quarter`, `--filed-on`),
+  `reopen-filed` (`--year`, `--quarter`) y `filings` (`--year` y `--quarter`,
+  opcionales). Factuarea no presenta el modelo por ti: la marca es tu
+  declaración y lleva la fecha en que lo presentaste, que debe ser posterior al
+  último día del trimestre y no futura (`422 tax_report_filing_date_invalid`).
+  Marcar un trimestre fija las cuotas de amortización de los bienes hasta
+  entonces; reabrirlo las devuelve a recalculables, y solo se puede reabrir el
+  último trimestre presentado del año (`422 tax_report_reopen_blocked`). Otros
+  códigos: `tax_report_already_filed`, `tax_report_not_fileable` y, en 404,
+  `tax_report_filing_not_found`. Scopes: `tax_reports:write` en `mark-filed` y
+  `reopen-filed`, y `tax_reports:read` en `filings`.
+- **Libros registro del IVA.** Dos comandos nuevos bajo `vat-registers`:
+  `summary <book>` (`--year`, `--quarter`, `--accumulated`) y `export <book>`
+  (`--year`, `--quarter`, `--file-format`, que vale `xlsx` o `csv`, y `-o` para
+  guardar el fichero). `book` es `issued`, `received` o `investment_goods`; otro
+  valor responde `422 vat_register_book_invalid`. El fichero va siempre
+  acumulado desde el 1 de enero hasta el final del trimestre (o del año, sin
+  `--quarter`); el resumen de un trimestre cubre solo ese trimestre salvo con
+  `--accumulated true`. Con `xlsx` el libro trae las hojas `EXPEDIDAS`,
+  `RECIBIDAS` y `BIENES-INVERSIÓN` (esta, omitida si está vacía) y `book` solo
+  se valida; con `csv` exporta únicamente el libro pedido. Una factura emitida
+  sin identificación del destinatario responde `422 vat_register_entry_incomplete`.
+  Scope `tax_reports:read` en ambos.
+- **Ajustes de las cuentas de Stripe y reglas de cobro de suscripciones.**
+  `stripe-autoinvoicing accounts update` acepta `--simplified-series-id` (serie
+  que numera las simplificadas; `--null-simplified-series-id` la devuelve a la
+  de la empresa), `--document-language` (`es`, `en` o `ca`;
+  `--null-document-language` la borra), `--cross-border-supply` (`services` o
+  `goods`) y `--apply-customer-withholding`. `stripe-autoinvoicing accounts
+  charge-rules create` y `update` aceptan `--applies-to-subscriptions` (y
+  `--null-applies-to-subscriptions`): con `true`, la regla también se evalúa
+  sobre las facturas que Stripe crea para suscripciones; sin ella vale `false`.
+  `update` reemplaza la regla entera, así que omitir la flag la devuelve a
+  `false`.
+
+### Cambiado
+
+- **El gasto publica su clasificación y sus bienes.** Las respuestas que
+  devuelven un gasto (`purchase-invoices show`, `list`, `create`, `update`,
+  `attach-file`, `mark-paid`, `find-by-external-id`, `pending` y `overdue`) y el
+  `data.object` de los eventos y de las entregas de webhook (`events list` y
+  `show`, `webhook-endpoints deliveries list` y `show`) añaden
+  `operation_class_source` (`explicit`, `supplier_country` o `default`; `null`
+  en los gastos anteriores) y, en cada línea, `fixed_asset` (`null` o el resumen
+  del bien). Son campos de salida: la CLI los imprime tal cual.
+- **`--operation-class` deja de ser siempre `corriente` por omisión.** Al crear
+  un gasto sin ella, la clase se propone por el país y la identidad del
+  proveedor: `intracomunitaria` para un proveedor de la UE con NIF-IVA y
+  `corriente` para uno español peninsular; sin proveedor, con un proveedor de
+  la UE sin NIF-IVA o en Canarias, Ceuta o Melilla, sale `corriente` con origen
+  `default`. En `purchase-invoices update`, omitirla conserva la guardada, y
+  `--null-operation-class` guarda `corriente` con origen `default`.
+- **`lines[].fixed_asset` en el alta y la edición del gasto.** `purchase-invoices
+  create` y `update` aceptan en cada línea el bloque `fixed_asset`
+  (`asset_type`, `in_service_from`, `depreciation_rate` y `business_use_percent`,
+  con `id` para conservar un bien existente al editar). Como `lines` es una
+  lista de objetos, va con el cuerpo completo (`-d` o `--data-file`). Reenviar
+  `lines` sin el bloque de un bien con `id` lo borra, y un gasto sin `lines`
+  conserva sus bienes. Los 422 de dominio de este bloque traen `line_index`, la
+  posición de la línea desde 0, y `param` nombra el campo igual que antes.
+- **Un gasto con cuotas declaradas no se toca.** Borrar, anular, volver a
+  borrador o quitar la línea de un gasto cuyo bien tiene cuotas incluidas en un
+  Modelo 130 presentado responde `422 purchase_invoice_has_declared_fixed_asset_quotas`;
+  en el borrado en lote figura entre los fallidos.
+- **Cambian las cifras del 130 y del 303.** En el 130, la casilla `[02]` suma
+  las cuotas de amortización de los bienes afectos sin deducir dos veces su
+  base: `tax-reports generate-130` y sus ficheros salen con `[02]` ya sumada y
+  sin campos nuevos; el desglose por amortizaciones solo está en la vista
+  previa de la aplicación web. En el 303, las líneas de bien de inversión de las
+  compras nacionales van a las casillas [30] y [31], y `tax-reports preview`
+  publica `totals.baseInversion` y `totals.cuotaInversion`.
+- **Excel de facturas de venta.** `invoices export-excel` añade al final de cada
+  fila el país, el tipo de identificación, el identificador y la calificación
+  del IVA de la contraparte, y los importes del `xlsx` pasan a ser celdas
+  numéricas (en `csv` siguen siendo texto con formato español).
+- **Campos de salida que llegan con este contrato.** La factura publica
+  `document_language` (`es`, `en`, `ca` o `null`) y `recipient` (el destinatario
+  de una factura completa emitida sin NIF, o `null`), y los eventos de
+  integración admiten valores nuevos de `discard_reason`. No hay flags nuevas
+  por ello.
+
+## [0.12.0] - 2026-11-23
+
+`internal/spec/openapi.json` embebe el contrato v1 de **736 operaciones** en
+**585 paths** (sha256 `452552e0…c446`), el que sirve producción con la API en
+v1.17.79, y `internal/cmd/resources_gen.go` se ha regenerado entero desde él:
+**ningún comando nuevo, retirado, renombrado ni movido de ruta**. El árbol
+conserva sus recuentos (651 operaciones del eje de empresa, 68 del eje de
+cuenta, 6 de cuentas gestionadas, 6 rutas raíz de provisión e importación y 5
+catálogos e identidad de raíz). Cambian dos comandos (una flag nueva) y la
+forma de la factura y de las reglas de cobro que devuelven los existentes.
+
+### Añadido
+
+- **Causa de exención en las reglas de cobro de Stripe.** `stripe-autoinvoicing
+  accounts charge-rules create` y `update` aceptan `--exemption-reason` (y
+  `--null-exemption-reason` para enviarla como `null`): la causa de exención
+  (`E1` a `E6`) o de no sujeción (`N1`, `N2`) que llevarán las líneas de la
+  factura que genere la regla. Solo vale con `--outcome invoice` y `--vat-rate
+  0`: con cualquier otro tipo de IVA, sin `--vat-rate`, con `do_not_invoice` o
+  con un valor fuera de esa lista responde `422 charge_rule_invalid` con
+  `exemption_reason` en `error.param`. Sin ella, las líneas salen a 0 % sin
+  causa. `update` reemplaza la regla entera: omitir la flag borra la causa
+  guardada. Las reglas que devuelven `charge-rules list`, `create`, `update` y
+  `reorder` incluyen `exemption_reason` (`null` si no hay causa).
+
+  ```bash
+  factuarea stripe-autoinvoicing accounts charge-rules create acme_co <account> \
+    --condition.type metadata_equals --condition.key tipo --condition.value formacion \
+    --outcome invoice --concept "Formación" --vat-rate 0 --exemption-reason E1
+  ```
+
+### Cambiado
+
+- **La factura publica su cadena de rectificación.** Las respuestas de
+  `invoices show`, `list` y de las demás operaciones que devuelven una factura
+  (23 en total) añaden tres campos: `superseded_by` (`{id, number}` de la factura rectificativa
+  por sustitución que ha reemplazado a esta, o `null`), `credited_amount`
+  (lo que las notas de abono de la cadena restan de lo que exige la factura) e
+  `inherited_paid_amount` (los cobros registrados en la original que cuentan
+  para la rectificativa que la sustituye; ya van incluidos en `paid_amount`).
+  Son campos de salida: la CLI los imprime tal cual y no hay flags nuevas.
+- **`paid_amount` y `pending_amount` se miden a lo largo de la cadena.** Una
+  rectificativa que sustituye a la original suma los cobros de esa original, y
+  una original sustituida publica `0.00` en ambos (ya no exige cobro ni vence).
+  En una factura viva, `pending_amount = total_to_pay - credited_amount -
+  paid_amount`; una nota de abono aplicada publica `0.00`, no un importe
+  negativo. El `pending_amount` se mide contra `total_to_pay`, no contra
+  `total`.
+- **Errores 422 nuevos al registrar un cobro y al recordar.**
+  `factuarea invoices payments-create` responde `422 business_rule_violation`
+  con subcódigo `invoice_not_payable` (estado que no admite cobros) o
+  `invoice_superseded_by_corrective` (original sustituida por una
+  rectificativa: el cobro se registra en la rectificativa).
+  `factuarea invoices reminder-preview` y `send-reminder` responden `422
+  reminder_not_applicable` cuando no hay nada que recordar: la factura ha sido
+  sustituida (se recuerda desde la rectificativa) o no queda importe pendiente
+  tras sus rectificativas. La CLI los trata como cualquier 422 (código de salida
+  y cuerpo del error sin cambios).
+
+## [0.11.0] - 2026-11-23
+
+`internal/spec/openapi.json` embebe el contrato v1 de **736 operaciones** en
+**585 paths** (sha256 `cb196fec…45e7`), el que sirve producción, y
+`internal/cmd/resources_gen.go` se ha regenerado entero desde él: **22 comandos
+nuevos** y ninguno retirado, renombrado ni movido de ruta. El árbol queda en 651
+operaciones del eje de empresa, 68 del eje de cuenta, 6 de cuentas gestionadas,
+6 rutas raíz de provisión e importación y 5 catálogos e identidad de raíz. Los
+eventos `client.*` salen del contrato: ver *Cambiado — rotura*.
+
+### Cambiado — rotura
+
+- **Los cuatro eventos `client.*` desaparecen.** `client.created`,
+  `client.updated`, `client.deleted` y `client.metadata_changed` salen del
+  enumerado `type` de `factuarea account webhooks test` y de `factuarea
+  webhook-endpoints test-event`: `--type client.created` es ahora un error de
+  uso (código de salida `2`, antes de enviar nada). Usa `contact.created`,
+  `contact.updated` y `contact.deleted`. No hay `contact.metadata_changed`: un
+  cambio de metadatos o notas de un contacto llega como `contact.updated`.
+  `factuarea listen --events client.created` no falla, pero ya no llegará ningún
+  evento así; `factuarea trigger contact.created` no cambia.
+- **Identidad fiscal extranjera de un contacto.** La respuesta `alternative_id`
+  no lleva `object` (el API nunca lo devolvió) y su `type` es uno de `nif_iva`,
+  `passport`, `country_id`, `residence_certificate`, `other_document` y
+  `not_registered`; `tax_id_foreign` y `national_id` solo se aceptan de entrada.
+
+### Añadido
+
+- **Packs, promociones, productos en la web y plazas de la cuenta.** Los 22
+  comandos nuevos:
+
+  | Grupo | Comandos |
+  | --- | --- |
+  | `packs` (11) | `list`, `create`, `show`, `update`, `archive`, `restore`, `delete`, `price-breakdown`, `images upload`, `images update`, `images delete` |
+  | `promotions` (6) | `list`, `create`, `show`, `update`, `cancel`, `delete` |
+  | `products` (1) | `bulk-channels` |
+  | `additional-nif-seats` (3) | `status`, `preview`, `update` |
+  | `employee-seats` (1) | `update` |
+
+  ```bash
+  factuarea packs list acme_co --json
+  factuarea promotions show --company acme_co <promotion> --json
+  factuarea products bulk-channels acme_co --ids <product>,<product> --channels.web --json
+  factuarea additional-nif-seats status --json
+  ```
+
+  Los de `packs`, `promotions` y `products` cuelgan de
+  `/v1/companies/{company}/…` y llevan la empresa como el resto del árbol;
+  piden los scopes `packs:*`, `promotions:*` y `products:write`. Los de plazas
+  son del eje de cuenta. `additional-nif-seats update` y `employee-seats update`
+  fijan las plazas contratadas (`--contracted-seats`) y son irreversibles: la
+  cuenta se escribe siempre como argumento y piden `--confirm`.
+- **Identidad fiscal extranjera en la escritura de contactos.** `factuarea
+  contacts create`, `update` y `bulk-create` aceptan `alternative_id` (`type`,
+  `value`, `country_code`) en el cuerpo, la misma forma que devuelve la lectura,
+  de modo que un contacto extranjero se lee y se reenvía tal cual; en `create` y
+  `update` también como flags (`--alternative-id.type`, `--alternative-id.value`
+  y `--alternative-id.country-code`). Los campos planos `alternative_id_type`,
+  `alternative_id_value` y `alternative_id_country_code` siguen valiendo.
+- **Productos en la web.** `products create` y `update` aceptan `--slug`,
+  `--summary`, `--seo.title`, `--seo.description` y `--channels.web`.
+  `products list` filtra por `--channel`, `--slug` y la ventana
+  `--updated[gte]`/`--updated[lte]`, y con `--view storefront` devuelve solo lo
+  que una tienda puede mostrar; `products show` acepta también `--view`. El
+  día para el que se resuelve la promoción se elige con `--date` en `products
+  list`, `show`, `search`, `find-by-sku`, `find-by-external-id` y en `variants
+  list`, `presentations list` y `configurations list`.
+- **Tarifas.** `price-lists list` y `price-lists items list` filtran por
+  `--updated[gte]`/`--updated[lte]`. `price-lists resolve` y `resolve-many`
+  aceptan `--channel` (`documents` o `web`), `--date` y `--client-id` (el
+  contacto con rol de cliente cuya tarifa por defecto se aplica).
+- **Plazas de empleados.** `employee-seats cancel` acepta `--deactivate` y
+  `--accept-offer-package-loss`, y `employee-seats preview` el valor absoluto
+  `--contracted_seats`.
+- `stripe-autoinvoicing accounts update` acepta `--email-invoice-to-payer`.
+- **Tipos de evento nuevos** en `--type` de `account webhooks test` y de
+  `webhook-endpoints test-event`: `product.deleted`, `pack.*` (`created`,
+  `updated`, `archived`, `restored`, `deleted`), `promotion.*` (`created`,
+  `updated`, `started`, `ended`, `cancelled`, `deleted`) y `price_list.*`
+  (`created`, `updated`, `deleted`, `item_updated`, `item_deleted`); en `account
+  webhooks test`, además, `account.seats_updated` y
+  `account.offer_package_ended`.
+
+### Cambiado
+
+- Máximos publicados de un contacto: `address.line_2` 100 (antes 255),
+  `address.postal_code` 10 (20), `alternative_id_value` 50 (100) y
+  `bank_accounts[].bic` 11 (20; 8 u 11 caracteres). El servidor ya los aplicaba
+  y la CLI no valida longitudes. Un valor más largo responde `422
+  invalid_param_value` con el campo en `error.param`: antes `address.line_2` y
+  `address.postal_code` daban `500`, y `alternative_id_value` y el BIC daban
+  `422` con otro `code` y `subcode` (`alternative_id_value_invalid`,
+  `bank_account_bic_invalid`).
+- `factuarea contacts find-by-tax-id` acepta el NIF con espacios, guiones o
+  puntos; `contacts import` y su simulación normalizan el NIF antes de
+  deduplicar e informan `value_too_long` con los máximos nuevos. La
+  documentación de `factuarea quotes accept` dice ahora lo que el API ya hacía:
+  un presupuesto con la validez vencida se puede aceptar.
+- Nueve códigos de error salen del catálogo: `client_has_documents`,
+  `client_import_too_large`, `client_requires_tax_identity` y
+  `supplier_has_documents` (rutas retiradas el 2026-09-16) y
+  `forge_webhook_signature_invalid`, `invalid_pdf_artifact_fingerprint`,
+  `invalid_task_reference`, `quote_expired` y `webhook_endpoint_degraded`, que
+  el API nunca devolvió. La CLI no los lleva en ningún sitio: nada cambia.
+
+## [0.10.0] - 2026-10-26
+
+`internal/spec/openapi.json` embebe el contrato v1 de **714 operaciones** en
+**572 paths** (sha256 `0219a93b…bf14`), y `internal/cmd/resources_gen.go` se
+ha regenerado entero desde él: **50 comandos nuevos**, todos en el eje de
+empresa, y ninguno retirado, renombrado ni movido de ruta. El árbol queda en
+633 operaciones del eje de empresa, 64 del eje de cuenta, 6 de cuentas
+gestionadas, 6 rutas raíz de provisión e importación y 5 catálogos e identidad
+de raíz.
+
+### Añadido
+
+- **Plantillas PDF y presentación de documentos.** Los 50 comandos nuevos
+  cuelgan de `/v1/companies/{company}/…`, así que llevan la empresa como el
+  resto del árbol (posicional, `--company` o resolución automática):
+
+  | Grupo | Comandos |
+  | --- | --- |
+  | `pdf-templates` (16) | `list`, `create`, `find`, `update`, `duplicate`, `archive`, `restore`, `impact`, `publish-revision`, `revision`, `defaults-get`/`defaults-set`, `contact-default-get`/`contact-default-set`, `asset-upload`, `asset-get` |
+  | `pdf-commercial-identities` (9) | `list`, `create`, `find`, `update`, `archive`, `restore`, `impact`, `publish-revision`, `revision` |
+  | `pdf-template-previews` (1) | `create` |
+  | `pdf-artifacts` (4) | `prepare`, `render`, `show`, `download` |
+  | `invoices`, `quotes`, `proformas`, `delivery-notes` (16) | `get-presentation`, `assign-presentation`, `list-presentations`, `revise-presentation` |
+  | `invoices administrative-revisions` (2) | `index`, `store` |
+  | `series` (2) | `get-pdf-template`, `assign-pdf-template` |
+
+  ```bash
+  factuarea pdf-templates list acme_co --json
+  factuarea invoices assign-presentation acme_co <invoice> --template-id <template> --expected-version 1 --json
+  factuarea pdf-artifacts download --company acme_co <artifact> -o factura.pdf
+  ```
+
+  La marca de una identidad comercial (`pdf-commercial-identities create` y
+  `publish-revision`) admite una versión para fondo oscuro y un tamaño:
+  `--configuration.logo-dark-asset-id`,
+  `--configuration.brand-image-dark-asset-id`,
+  `--configuration.dark-background-fallback` (`silhouette`, por defecto, o
+  `plate`) y `--configuration.brand-size` (`small`, `medium` o `large`). En la
+  configuración de una plantilla, `branding.size` admite `inherit`, que toma el
+  tamaño de la identidad; va en el cuerpo (`-d`/`--data-file`), igual que en la
+  identidad sin guardar de `pdf-template-previews create`, que acepta los
+  mismos campos.
+
+  `series update` acepta además `--pdf-template-id` o `--null-pdf-template-id`,
+  con `--pdf-template-expected-version`. La receta completa está en
+  `examples/document-templates.sh`.
+
+- **Aceptar con la presentación revisada.** `quotes accept` y `proformas accept`
+  ganan `--presentation-precondition.<campo>` (los siete campos de una vista
+  previa `persisted_draft`, obligatorios en la primera captura cuando la
+  presentación con revisiones está activa; sin ellos, `428`) y
+  `--expected-presentation-uuid` (opcional: cita la captura retenida que has
+  revisado; si ya no es la vigente, `409 pdf_presentation_conflict` y nada
+  cambia). Con la presentación con revisiones desactivada, se ignoran.
+
+- **Comisiones de Stripe como gasto** (cambio del contrato que la API pública
+  sirve desde su v1.17.2, posterior a la v0.9.0 de la CLI).
+  `stripe-autoinvoicing accounts update` gana `--fee-expenses-enabled`,
+  `--fee-expenses-tax-treatment` (`reverse_charge_eu` o `exempt`) y
+  `--fee-expenses-since` (`YYYY-MM`). Activarlo exige el módulo de compras del
+  plan y, en la misma petición o ya guardados, el tratamiento y el mes de
+  inicio. La cuenta conectada informa además de esos campos y de
+  `connection_method` `platform` (la cuenta de Stripe propia), y la composición
+  de los payouts gana `refunds_total`, `standalone_fee_total` y `other_total`.
+
+- **Cabeceras condicionales.** Las cabeceras que una operación declara en el
+  contrato son flags literales: `--if-match` e `--if-none-match` (esta última
+  también cuando la operación declara un `304`). El valor viaja tal cual, con
+  sus comillas, y un valor vacío es un error de uso. `--show-etag` escribe
+  `etag: <valor>` en stderr sin tocar stdout.
+
+- **Null explícito.** `--null-<campo>` envía `null` en los campos que lo
+  admiten. Omitido, `null`, `""`, `[]`, `0` y `false` se distinguen también en
+  `-d`/`--data-file`, y los números conservan su literal.
+
+- **Descargas con estado.** Un `200` escribe los bytes exactos en `-o`; un
+  `202` imprime el JSON de estado y `retry-after` en stderr sin crear el
+  fichero; un `304` es éxito sin salida y sin tocar el fichero existente.
+  `pdf-templates asset-get` es dual: según el `Content-Type` de la respuesta
+  escribe la imagen o imprime el JSON. Los errores `429`/`503` exponen
+  `retry_after`.
+
+### Cambiado
+
+- **Contrato resincronizado con el tipo de plantilla.** Las mismas 714
+  operaciones y 572 paths, sin comandos nuevos ni retirados. Las plantillas PDF
+  ganan `document_kind` (`commercial` o `transport-document`): `pdf-templates
+  create` lo acepta, `list` lo ofrece como filtro y las respuestas lo devuelven.
+  Una plantilla nunca cambia de tipo. `duplicate` lo acepta opcional: omitido,
+  la copia conserva el tipo, y con `transport-document` sobre una comercial crea
+  una plantilla de control nueva que solo copia diseño, letra, colores y marca.
+  De control a comercial, o un valor desconocido, es `422`
+  `invalid_pdf_template_configuration` con `param` `document_kind`, y sin el
+  módulo de documentos de transporte es `403` `feature_not_available_in_plan`.
+  `pdf-templates defaults-set` solo admite plantillas
+  de control (`transport-document`) en el valor por defecto de los documentos de
+  transporte. Trece operaciones declaran ahora `503` reintentable
+  (`pdf_engine_unreachable`, con `Retry-After` y sin nada escrito) cuando el
+  motor de PDF no responde: `invoices issue`, `invoices send`,
+  `quotes send`, `proformas send`, `delivery-notes send`, `quotes accept`,
+  `proformas accept`, `invoices substitute-simplified`, `revise-presentation`
+  de facturas, presupuestos, proformas y albaranes y la vista previa del
+  borrador de factura. Las doce primeras lo necesitan solo para comprobar la
+  presentación revisada o construir la revisión. Los fallos terminales del
+  motor siguen siendo el `500` `pdf_engine_profile_unavailable`. Las
+  descripciones de `tax_rate` y `retention_rate` de las líneas explican la
+  elección por `tax_rate_id` o `retention_rate_id` y el `422`
+  `parameter_invalid_value` con subcódigo `tax_rate_mismatch` cuando no
+  coinciden.
+- **FACe sin reintento automático.** `invoices face-submissions submit` y
+  `face-submissions cancel` hacen una sola llamada: una transmisión incierta no
+  se repite a ciegas. Consulta `invoices face-submissions list` antes de volver
+  a enviar.
+- Un campo que el contrato reserva (esquema `false`) ya no genera flag, y los
+  cuerpos que referencian un esquema con ejemplos ganan sus flags tipados.
+
 ## [0.9.0] - 2026-10-17
 
 El artefacto de este repositorio YA viaja con el contrato del eje: `internal/spec/openapi.json` embebe el documento de **664 operaciones** en **534 paths**, el mismo que sirve producción desde el despliegue del 2026-10-17, y `internal/cmd/resources_gen.go` se ha regenerado entero desde él.
@@ -262,5 +682,8 @@ El artefacto de este repositorio YA viaja con el contrato del eje: `internal/spe
   `deliveries`), `account request-logs`, `account nif-transfers` y la hoja
   `account provisioning-usage`.
 
-[Unreleased]: https://github.com/factuarea/factuarea-cli/compare/v0.9.0...HEAD
+[Unreleased]: https://github.com/factuarea/factuarea-cli/compare/v0.12.0...HEAD
+[0.12.0]: https://github.com/factuarea/factuarea-cli/compare/v0.11.0...v0.12.0
+[0.11.0]: https://github.com/factuarea/factuarea-cli/compare/v0.10.0...v0.11.0
+[0.10.0]: https://github.com/factuarea/factuarea-cli/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/factuarea/factuarea-cli/compare/v0.8.0...v0.9.0

@@ -1,10 +1,10 @@
 {
   "$meta": {
-    "source_digest": "8b60f85a1ce019af80c1d577cff7cbea37ee09c1c5565f6a383c890631e8fbf1",
-    "measured_commit": "5751507fa3",
+    "source_digest": "aba3af7b83046499eeb7008c3392bdd9904538428d9dc434eada1e9768c8d698",
+    "measured_commit": "9018732d9c",
     "generated_by": "desde la raiz del repo (factuarea), con el documento congelado en backend/api.json:  python3 -c 'import json;O=\"backend/docs/api/v1-command-tree-manifest.json\";m=json.load(open(O))[\"$meta\"];d=json.load(open(\"backend/api.json\"));M=[\"get\",\"post\",\"put\",\"patch\",\"delete\"];ops=[{\"operation_id\":o[\"operationId\"],\"method\":x.upper(),\"path\":p,\"path_params\":[q[\"name\"] for q in o.get(\"parameters\",[]) if q.get(\"in\")==\"path\"],\"command\":\" \".join([\"factuarea\"]+[s.replace(\"_\",\"-\") for s in o[\"operationId\"].removeprefix(\"public-api.v1.\").split(\".\")])} for p,it in d[\"paths\"].items() for x in M if it.get(x) for o in [it[x]]];m[\"operations\"]=len(ops);m[\"paths\"]=len(d[\"paths\"]);json.dump({\"$meta\":m,\"operations\":ops},open(O,\"w\"),indent=2,ensure_ascii=False);open(O,\"a\").write(\"\\n\")'  -- el programa RECONSTRUYE operations[] desde backend/api.json y CONSERVA literalmente $meta.source_digest, $meta.measured_commit y $meta.generated_by del fichero existente, asi que regenerarlo es idempotente. source_digest es el sha256 CANONICO del documento (parsear -> ordenar claves recursivamente -> descartar x-codeSamples -> serializar sin espacios -> sha256; `canonicalize` de ../factuarea-node/scripts/spec-sync.mjs), NUNCA el sha256 crudo del fichero, que para el mismo contrato cambia con el sangrado. NO EDITAR A MANO: el gate ../factuarea-cli/internal/cmd/axis_tree_test.go compara este manifiesto contra el arbol de comandos de la CLI y re-deriva cada `command` desde su `operation_id`.",
-    "operations": 851,
-    "paths": 687
+    "operations": 751,
+    "paths": 596
   },
   "operations": [
     {
@@ -25,25 +25,6 @@
         "proforma"
       ],
       "command": "factuarea proformas accept"
-    },
-    {
-      "operation_id": "public-api.v1.purchase_invoices.match.accept",
-      "method": "POST",
-      "path": "/companies/{company}/purchase-invoices/{purchase_invoice}/match/accept",
-      "path_params": [
-        "company",
-        "purchase_invoice"
-      ],
-      "command": "factuarea purchase-invoices match accept"
-    },
-    {
-      "operation_id": "public-api.v1.purchase_reorder_suggestions.accept",
-      "method": "POST",
-      "path": "/companies/{company}/purchase-reorder-suggestions/accept",
-      "path_params": [
-        "company"
-      ],
-      "command": "factuarea purchase-reorder-suggestions accept"
     },
     {
       "operation_id": "public-api.v1.quotes.accept",
@@ -141,86 +122,6 @@
       "command": "factuarea account connect-return-domains create"
     },
     {
-      "operation_id": "public-api.v1.purchase_orders.lines.list",
-      "method": "GET",
-      "path": "/companies/{company}/purchase-orders/{purchase_order}/lines",
-      "path_params": [
-        "company",
-        "purchase_order"
-      ],
-      "command": "factuarea purchase-orders lines list"
-    },
-    {
-      "operation_id": "public-api.v1.purchase_orders.lines.create",
-      "method": "POST",
-      "path": "/companies/{company}/purchase-orders/{purchase_order}/lines",
-      "path_params": [
-        "company",
-        "purchase_order"
-      ],
-      "command": "factuarea purchase-orders lines create"
-    },
-    {
-      "operation_id": "public-api.v1.sales_orders.lines.list",
-      "method": "GET",
-      "path": "/companies/{company}/sales-orders/{sales_order}/lines",
-      "path_params": [
-        "company",
-        "sales_order"
-      ],
-      "command": "factuarea sales-orders lines list"
-    },
-    {
-      "operation_id": "public-api.v1.sales_orders.lines.create",
-      "method": "POST",
-      "path": "/companies/{company}/sales-orders/{sales_order}/lines",
-      "path_params": [
-        "company",
-        "sales_order"
-      ],
-      "command": "factuarea sales-orders lines create"
-    },
-    {
-      "operation_id": "public-api.v1.delivery_notes.packages.list",
-      "method": "GET",
-      "path": "/companies/{company}/delivery-notes/{delivery_note}/packages",
-      "path_params": [
-        "company",
-        "delivery_note"
-      ],
-      "command": "factuarea delivery-notes packages list"
-    },
-    {
-      "operation_id": "public-api.v1.delivery_notes.packages.create",
-      "method": "POST",
-      "path": "/companies/{company}/delivery-notes/{delivery_note}/packages",
-      "path_params": [
-        "company",
-        "delivery_note"
-      ],
-      "command": "factuarea delivery-notes packages create"
-    },
-    {
-      "operation_id": "public-api.v1.stock_transfers.lines.list",
-      "method": "GET",
-      "path": "/companies/{company}/stock-transfers/{stock_transfer}/lines",
-      "path_params": [
-        "company",
-        "stock_transfer"
-      ],
-      "command": "factuarea stock-transfers lines list"
-    },
-    {
-      "operation_id": "public-api.v1.stock_transfers.lines.create",
-      "method": "POST",
-      "path": "/companies/{company}/stock-transfers/{stock_transfer}/lines",
-      "path_params": [
-        "company",
-        "stock_transfer"
-      ],
-      "command": "factuarea stock-transfers lines create"
-    },
-    {
       "operation_id": "public-api.v1.tasks.comments.list",
       "method": "GET",
       "path": "/companies/{company}/tasks/{task}/comments",
@@ -288,16 +189,6 @@
       "command": "factuarea absence-requests approve"
     },
     {
-      "operation_id": "public-api.v1.returns.approve",
-      "method": "POST",
-      "path": "/companies/{company}/returns/{return}/approve",
-      "path_params": [
-        "company",
-        "return"
-      ],
-      "command": "factuarea returns approve"
-    },
-    {
       "operation_id": "public-api.v1.time_corrections.approve",
       "method": "POST",
       "path": "/companies/{company}/time-corrections/{time_correction}/approve",
@@ -336,6 +227,36 @@
         "contact"
       ],
       "command": "factuarea contacts archive"
+    },
+    {
+      "operation_id": "public-api.v1.pdf_commercial_identities.archive",
+      "method": "POST",
+      "path": "/companies/{company}/pdf-commercial-identities/{identity}/archive",
+      "path_params": [
+        "company",
+        "identity"
+      ],
+      "command": "factuarea pdf-commercial-identities archive"
+    },
+    {
+      "operation_id": "public-api.v1.purchase_invoices.expense_categories.archive",
+      "method": "POST",
+      "path": "/companies/{company}/purchase-invoices/expense-categories/{expense_category}/archive",
+      "path_params": [
+        "company",
+        "expense_category"
+      ],
+      "command": "factuarea purchase-invoices expense-categories archive"
+    },
+    {
+      "operation_id": "public-api.v1.packs.archive",
+      "method": "POST",
+      "path": "/companies/{company}/packs/{pack}/archive",
+      "path_params": [
+        "company",
+        "pack"
+      ],
+      "command": "factuarea packs archive"
     },
     {
       "operation_id": "public-api.v1.projects.archive",
@@ -378,67 +299,14 @@
       "command": "factuarea series archive"
     },
     {
-      "operation_id": "public-api.v1.warehouses.show",
-      "method": "GET",
-      "path": "/companies/{company}/warehouses/{warehouse}",
+      "operation_id": "public-api.v1.pdf_templates.archive",
+      "method": "POST",
+      "path": "/companies/{company}/pdf-templates/{template}/archive",
       "path_params": [
         "company",
-        "warehouse"
+        "template"
       ],
-      "command": "factuarea warehouses show"
-    },
-    {
-      "operation_id": "public-api.v1.warehouses.update",
-      "method": "PATCH",
-      "path": "/companies/{company}/warehouses/{warehouse}",
-      "path_params": [
-        "company",
-        "warehouse"
-      ],
-      "command": "factuarea warehouses update"
-    },
-    {
-      "operation_id": "public-api.v1.warehouses.delete",
-      "method": "DELETE",
-      "path": "/companies/{company}/warehouses/{warehouse}",
-      "path_params": [
-        "company",
-        "warehouse"
-      ],
-      "command": "factuarea warehouses delete"
-    },
-    {
-      "operation_id": "public-api.v1.warehouses.locations.show",
-      "method": "GET",
-      "path": "/companies/{company}/warehouses/{warehouse}/locations/{location}",
-      "path_params": [
-        "company",
-        "warehouse",
-        "location"
-      ],
-      "command": "factuarea warehouses locations show"
-    },
-    {
-      "operation_id": "public-api.v1.warehouses.locations.update",
-      "method": "PATCH",
-      "path": "/companies/{company}/warehouses/{warehouse}/locations/{location}",
-      "path_params": [
-        "company",
-        "warehouse",
-        "location"
-      ],
-      "command": "factuarea warehouses locations update"
-    },
-    {
-      "operation_id": "public-api.v1.warehouses.locations.delete",
-      "method": "DELETE",
-      "path": "/companies/{company}/warehouses/{warehouse}/locations/{location}",
-      "path_params": [
-        "company",
-        "warehouse",
-        "location"
-      ],
-      "command": "factuarea warehouses locations delete"
+      "command": "factuarea pdf-templates archive"
     },
     {
       "operation_id": "public-api.v1.work_schedules.archive",
@@ -483,6 +351,86 @@
       "command": "factuarea contacts remove-contact-role"
     },
     {
+      "operation_id": "public-api.v1.delivery_notes.get_presentation",
+      "method": "GET",
+      "path": "/companies/{company}/delivery-notes/{delivery_note}/presentation",
+      "path_params": [
+        "company",
+        "delivery_note"
+      ],
+      "command": "factuarea delivery-notes get-presentation"
+    },
+    {
+      "operation_id": "public-api.v1.delivery_notes.assign_presentation",
+      "method": "PATCH",
+      "path": "/companies/{company}/delivery-notes/{delivery_note}/presentation",
+      "path_params": [
+        "company",
+        "delivery_note"
+      ],
+      "command": "factuarea delivery-notes assign-presentation"
+    },
+    {
+      "operation_id": "public-api.v1.invoices.get_presentation",
+      "method": "GET",
+      "path": "/companies/{company}/invoices/{invoice}/presentation",
+      "path_params": [
+        "company",
+        "invoice"
+      ],
+      "command": "factuarea invoices get-presentation"
+    },
+    {
+      "operation_id": "public-api.v1.invoices.assign_presentation",
+      "method": "PATCH",
+      "path": "/companies/{company}/invoices/{invoice}/presentation",
+      "path_params": [
+        "company",
+        "invoice"
+      ],
+      "command": "factuarea invoices assign-presentation"
+    },
+    {
+      "operation_id": "public-api.v1.proformas.get_presentation",
+      "method": "GET",
+      "path": "/companies/{company}/proformas/{proforma}/presentation",
+      "path_params": [
+        "company",
+        "proforma"
+      ],
+      "command": "factuarea proformas get-presentation"
+    },
+    {
+      "operation_id": "public-api.v1.proformas.assign_presentation",
+      "method": "PATCH",
+      "path": "/companies/{company}/proformas/{proforma}/presentation",
+      "path_params": [
+        "company",
+        "proforma"
+      ],
+      "command": "factuarea proformas assign-presentation"
+    },
+    {
+      "operation_id": "public-api.v1.quotes.get_presentation",
+      "method": "GET",
+      "path": "/companies/{company}/quotes/{quote}/presentation",
+      "path_params": [
+        "company",
+        "quote"
+      ],
+      "command": "factuarea quotes get-presentation"
+    },
+    {
+      "operation_id": "public-api.v1.quotes.assign_presentation",
+      "method": "PATCH",
+      "path": "/companies/{company}/quotes/{quote}/presentation",
+      "path_params": [
+        "company",
+        "quote"
+      ],
+      "command": "factuarea quotes assign-presentation"
+    },
+    {
       "operation_id": "public-api.v1.invoices.assign_real_number",
       "method": "POST",
       "path": "/companies/{company}/invoices/{invoice}/assign-real-number",
@@ -501,6 +449,26 @@
         "schedule"
       ],
       "command": "factuarea work-schedules assign"
+    },
+    {
+      "operation_id": "public-api.v1.series.get_pdf_template",
+      "method": "GET",
+      "path": "/companies/{company}/series/{series}/pdf-template",
+      "path_params": [
+        "company",
+        "series"
+      ],
+      "command": "factuarea series get-pdf-template"
+    },
+    {
+      "operation_id": "public-api.v1.series.assign_pdf_template",
+      "method": "PATCH",
+      "path": "/companies/{company}/series/{series}/pdf-template",
+      "path_params": [
+        "company",
+        "series"
+      ],
+      "command": "factuarea series assign-pdf-template"
     },
     {
       "operation_id": "public-api.v1.tasks.labels.assign",
@@ -531,15 +499,6 @@
         "purchase_invoice"
       ],
       "command": "factuarea purchase-invoices attach-file"
-    },
-    {
-      "operation_id": "public-api.v1.stock_availability.batch",
-      "method": "POST",
-      "path": "/companies/{company}/stock-availability/batch",
-      "path_params": [
-        "company"
-      ],
-      "command": "factuarea stock-availability batch"
     },
     {
       "operation_id": "public-api.v1.series.bootstrap",
@@ -578,6 +537,15 @@
       "command": "factuarea tasks bulk-status"
     },
     {
+      "operation_id": "public-api.v1.products.bulk_channels",
+      "method": "POST",
+      "path": "/companies/{company}/products/bulk-channels",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea products bulk-channels"
+    },
+    {
       "operation_id": "public-api.v1.contacts.bulk_create",
       "method": "POST",
       "path": "/companies/{company}/contacts/bulk-create",
@@ -594,24 +562,6 @@
         "company"
       ],
       "command": "factuarea invoices bulk-create"
-    },
-    {
-      "operation_id": "public-api.v1.purchase_orders.bulk_create",
-      "method": "POST",
-      "path": "/companies/{company}/purchase-orders/bulk-create",
-      "path_params": [
-        "company"
-      ],
-      "command": "factuarea purchase-orders bulk-create"
-    },
-    {
-      "operation_id": "public-api.v1.sales_orders.bulk_create",
-      "method": "POST",
-      "path": "/companies/{company}/sales-orders/bulk-create",
-      "path_params": [
-        "company"
-      ],
-      "command": "factuarea sales-orders bulk-create"
     },
     {
       "operation_id": "public-api.v1.contacts.bulk_delete",
@@ -668,15 +618,6 @@
       "command": "factuarea purchase-invoices bulk-delete"
     },
     {
-      "operation_id": "public-api.v1.purchase_orders.bulk_delete",
-      "method": "POST",
-      "path": "/companies/{company}/purchase-orders/bulk-delete",
-      "path_params": [
-        "company"
-      ],
-      "command": "factuarea purchase-orders bulk-delete"
-    },
-    {
       "operation_id": "public-api.v1.quotes.bulk_delete",
       "method": "POST",
       "path": "/companies/{company}/quotes/bulk-delete",
@@ -693,15 +634,6 @@
         "company"
       ],
       "command": "factuarea recurring-invoices bulk-delete"
-    },
-    {
-      "operation_id": "public-api.v1.sales_orders.bulk_delete",
-      "method": "POST",
-      "path": "/companies/{company}/sales-orders/bulk-delete",
-      "path_params": [
-        "company"
-      ],
-      "command": "factuarea sales-orders bulk-delete"
     },
     {
       "operation_id": "public-api.v1.tasks.bulk_delete",
@@ -749,24 +681,6 @@
       "command": "factuarea quotes bulk-pdf"
     },
     {
-      "operation_id": "public-api.v1.storefront.availability.bulk_resolve",
-      "method": "POST",
-      "path": "/companies/{company}/storefront/availability/bulk-resolve",
-      "path_params": [
-        "company"
-      ],
-      "command": "factuarea storefront availability bulk-resolve"
-    },
-    {
-      "operation_id": "public-api.v1.storefront.prices.bulk_resolve",
-      "method": "POST",
-      "path": "/companies/{company}/storefront/prices/bulk-resolve",
-      "path_params": [
-        "company"
-      ],
-      "command": "factuarea storefront prices bulk-resolve"
-    },
-    {
       "operation_id": "public-api.v1.delivery_notes.bulk_send",
       "method": "POST",
       "path": "/companies/{company}/delivery-notes/bulk-send",
@@ -812,15 +726,6 @@
       "command": "factuarea delivery-notes bulk-status"
     },
     {
-      "operation_id": "public-api.v1.goods_receipts.bulk_status",
-      "method": "POST",
-      "path": "/companies/{company}/goods-receipts/bulk-status",
-      "path_params": [
-        "company"
-      ],
-      "command": "factuarea goods-receipts bulk-status"
-    },
-    {
       "operation_id": "public-api.v1.invoices.bulk_status",
       "method": "POST",
       "path": "/companies/{company}/invoices/bulk-status",
@@ -857,15 +762,6 @@
       "command": "factuarea purchase-invoices bulk-status"
     },
     {
-      "operation_id": "public-api.v1.purchase_orders.bulk_status",
-      "method": "POST",
-      "path": "/companies/{company}/purchase-orders/bulk-status",
-      "path_params": [
-        "company"
-      ],
-      "command": "factuarea purchase-orders bulk-status"
-    },
-    {
       "operation_id": "public-api.v1.quotes.bulk_status",
       "method": "POST",
       "path": "/companies/{company}/quotes/bulk-status",
@@ -882,15 +778,6 @@
         "company"
       ],
       "command": "factuarea recurring-invoices bulk-status"
-    },
-    {
-      "operation_id": "public-api.v1.sales_orders.bulk_status",
-      "method": "POST",
-      "path": "/companies/{company}/sales-orders/bulk-status",
-      "path_params": [
-        "company"
-      ],
-      "command": "factuarea sales-orders bulk-status"
     },
     {
       "operation_id": "public-api.v1.products.bulk_update_stock",
@@ -1018,24 +905,14 @@
       "command": "factuarea face-submissions cancel"
     },
     {
-      "operation_id": "public-api.v1.goods_receipts.cancel",
+      "operation_id": "public-api.v1.promotions.cancel",
       "method": "POST",
-      "path": "/companies/{company}/goods-receipts/{goods_receipt}/cancel",
+      "path": "/companies/{company}/promotions/{promotion}/cancel",
       "path_params": [
         "company",
-        "goods_receipt"
+        "promotion"
       ],
-      "command": "factuarea goods-receipts cancel"
-    },
-    {
-      "operation_id": "public-api.v1.purchase_orders.cancel",
-      "method": "POST",
-      "path": "/companies/{company}/purchase-orders/{purchase_order}/cancel",
-      "path_params": [
-        "company",
-        "purchase_order"
-      ],
-      "command": "factuarea purchase-orders cancel"
+      "command": "factuarea promotions cancel"
     },
     {
       "operation_id": "public-api.v1.recurring_invoices.cancel",
@@ -1046,16 +923,6 @@
         "recurring_invoice"
       ],
       "command": "factuarea recurring-invoices cancel"
-    },
-    {
-      "operation_id": "public-api.v1.sales_orders.cancel",
-      "method": "POST",
-      "path": "/companies/{company}/sales-orders/{sales_order}/cancel",
-      "path_params": [
-        "company",
-        "sales_order"
-      ],
-      "command": "factuarea sales-orders cancel"
     },
     {
       "operation_id": "public-api.v1.employee-seat-offer-redemptions.cancel",
@@ -1076,16 +943,6 @@
         "id"
       ],
       "command": "factuarea gestoria-seat-offer-redemptions cancel"
-    },
-    {
-      "operation_id": "public-api.v1.stock_transfers.cancel",
-      "method": "POST",
-      "path": "/companies/{company}/stock-transfers/{stock_transfer}/cancel",
-      "path_params": [
-        "company",
-        "stock_transfer"
-      ],
-      "command": "factuarea stock-transfers cancel"
     },
     {
       "operation_id": "public-api.v1.transport_documents.cancel",
@@ -1231,26 +1088,6 @@
       "command": "factuarea monthly-time-record-closes create"
     },
     {
-      "operation_id": "public-api.v1.purchase_orders.close",
-      "method": "POST",
-      "path": "/companies/{company}/purchase-orders/{purchase_order}/close",
-      "path_params": [
-        "company",
-        "purchase_order"
-      ],
-      "command": "factuarea purchase-orders close"
-    },
-    {
-      "operation_id": "public-api.v1.sales_orders.close",
-      "method": "POST",
-      "path": "/companies/{company}/sales-orders/{sales_order}/close",
-      "path_params": [
-        "company",
-        "sales_order"
-      ],
-      "command": "factuarea sales-orders close"
-    },
-    {
       "operation_id": "public-api.v1.transport_documents.close",
       "method": "POST",
       "path": "/companies/{company}/transport-documents/{transport_document}/close",
@@ -1281,26 +1118,6 @@
       "command": "factuarea employee-batches confirm"
     },
     {
-      "operation_id": "public-api.v1.purchase_orders.confirm",
-      "method": "POST",
-      "path": "/companies/{company}/purchase-orders/{purchase_order}/confirm",
-      "path_params": [
-        "company",
-        "purchase_order"
-      ],
-      "command": "factuarea purchase-orders confirm"
-    },
-    {
-      "operation_id": "public-api.v1.sales_orders.confirm",
-      "method": "POST",
-      "path": "/companies/{company}/sales-orders/{sales_order}/confirm",
-      "path_params": [
-        "company",
-        "sales_order"
-      ],
-      "command": "factuarea sales-orders confirm"
-    },
-    {
       "operation_id": "public-api.v1.employee-seat-offer-redemptions.confirm",
       "method": "POST",
       "path": "/companies/{company}/employee-seat-offer-redemptions/{id}/confirm",
@@ -1319,16 +1136,6 @@
         "id"
       ],
       "command": "factuarea gestoria-seat-offer-redemptions confirm"
-    },
-    {
-      "operation_id": "public-api.v1.storefront.orders.confirm_payment",
-      "method": "POST",
-      "path": "/companies/{company}/storefront/orders/{order}/confirm-payment",
-      "path_params": [
-        "company",
-        "order"
-      ],
-      "command": "factuarea storefront orders confirm-payment"
     },
     {
       "operation_id": "public-api.v1.stores.index",
@@ -1369,16 +1176,6 @@
       "command": "factuarea proformas convert"
     },
     {
-      "operation_id": "public-api.v1.proformas.convert_to_sales_order",
-      "method": "POST",
-      "path": "/companies/{company}/proformas/{proforma}/convert-to-sales-order",
-      "path_params": [
-        "company",
-        "proforma"
-      ],
-      "command": "factuarea proformas convert-to-sales-order"
-    },
-    {
       "operation_id": "public-api.v1.purchase_scans.convert",
       "method": "POST",
       "path": "/companies/{company}/purchase-scans/{purchase_scan}/convert",
@@ -1397,36 +1194,6 @@
         "quote"
       ],
       "command": "factuarea quotes convert"
-    },
-    {
-      "operation_id": "public-api.v1.quotes.convert_to_sales_order",
-      "method": "POST",
-      "path": "/companies/{company}/quotes/{quote}/convert-to-sales-order",
-      "path_params": [
-        "company",
-        "quote"
-      ],
-      "command": "factuarea quotes convert-to-sales-order"
-    },
-    {
-      "operation_id": "public-api.v1.sales_orders.convert_to_delivery_note",
-      "method": "POST",
-      "path": "/companies/{company}/sales-orders/{sales_order}/convert-to-delivery-note",
-      "path_params": [
-        "company",
-        "sales_order"
-      ],
-      "command": "factuarea sales-orders convert-to-delivery-note"
-    },
-    {
-      "operation_id": "public-api.v1.sales_orders.convert_to_invoice",
-      "method": "POST",
-      "path": "/companies/{company}/sales-orders/{sales_order}/convert-to-invoice",
-      "path_params": [
-        "company",
-        "sales_order"
-      ],
-      "command": "factuarea sales-orders convert-to-invoice"
     },
     {
       "operation_id": "public-api.v1.absence-policies.list",
@@ -1555,24 +1322,6 @@
       "command": "factuarea contacts create"
     },
     {
-      "operation_id": "public-api.v1.carriers.list",
-      "method": "GET",
-      "path": "/companies/{company}/carriers",
-      "path_params": [
-        "company"
-      ],
-      "command": "factuarea carriers list"
-    },
-    {
-      "operation_id": "public-api.v1.carriers.create",
-      "method": "POST",
-      "path": "/companies/{company}/carriers",
-      "path_params": [
-        "company"
-      ],
-      "command": "factuarea carriers create"
-    },
-    {
       "operation_id": "public-api.v1.stripe_autoinvoicing.accounts.charge_rules.list",
       "method": "GET",
       "path": "/companies/{company}/connected-accounts/{account}/charge-rules",
@@ -1591,6 +1340,24 @@
         "account"
       ],
       "command": "factuarea stripe-autoinvoicing accounts charge-rules create"
+    },
+    {
+      "operation_id": "public-api.v1.pdf_commercial_identities.list",
+      "method": "GET",
+      "path": "/companies/{company}/pdf-commercial-identities",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea pdf-commercial-identities list"
+    },
+    {
+      "operation_id": "public-api.v1.pdf_commercial_identities.create",
+      "method": "POST",
+      "path": "/companies/{company}/pdf-commercial-identities",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea pdf-commercial-identities create"
     },
     {
       "operation_id": "public-api.v1.invoices.corrective",
@@ -1637,6 +1404,42 @@
         "company"
       ],
       "command": "factuarea employees create"
+    },
+    {
+      "operation_id": "public-api.v1.purchase_invoices.expense_categories",
+      "method": "GET",
+      "path": "/companies/{company}/purchase-invoices/expense-categories",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea purchase-invoices expense-categories"
+    },
+    {
+      "operation_id": "public-api.v1.purchase_invoices.expense_categories.create",
+      "method": "POST",
+      "path": "/companies/{company}/purchase-invoices/expense-categories",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea purchase-invoices expense-categories create"
+    },
+    {
+      "operation_id": "public-api.v1.fixed_assets.list",
+      "method": "GET",
+      "path": "/companies/{company}/fixed-assets",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea fixed-assets list"
+    },
+    {
+      "operation_id": "public-api.v1.fixed_assets.create",
+      "method": "POST",
+      "path": "/companies/{company}/fixed-assets",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea fixed-assets create"
     },
     {
       "operation_id": "public-api.v1.invoices.list",
@@ -1693,6 +1496,33 @@
         "account"
       ],
       "command": "factuarea account nif-transfers create"
+    },
+    {
+      "operation_id": "public-api.v1.packs.list",
+      "method": "GET",
+      "path": "/companies/{company}/packs",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea packs list"
+    },
+    {
+      "operation_id": "public-api.v1.packs.create",
+      "method": "POST",
+      "path": "/companies/{company}/packs",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea packs create"
+    },
+    {
+      "operation_id": "public-api.v1.pdf_template_previews.create",
+      "method": "POST",
+      "path": "/companies/{company}/pdf-template-previews",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea pdf-template-previews create"
     },
     {
       "operation_id": "public-api.v1.price-lists.list",
@@ -1827,6 +1657,24 @@
       "command": "factuarea projects create"
     },
     {
+      "operation_id": "public-api.v1.promotions.list",
+      "method": "GET",
+      "path": "/companies/{company}/promotions",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea promotions list"
+    },
+    {
+      "operation_id": "public-api.v1.promotions.create",
+      "method": "POST",
+      "path": "/companies/{company}/promotions",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea promotions create"
+    },
+    {
       "operation_id": "public-api.v1.purchase_invoices.list",
       "method": "GET",
       "path": "/companies/{company}/purchase-invoices",
@@ -1843,24 +1691,6 @@
         "company"
       ],
       "command": "factuarea purchase-invoices create"
-    },
-    {
-      "operation_id": "public-api.v1.purchase_orders.list",
-      "method": "GET",
-      "path": "/companies/{company}/purchase-orders",
-      "path_params": [
-        "company"
-      ],
-      "command": "factuarea purchase-orders list"
-    },
-    {
-      "operation_id": "public-api.v1.purchase_orders.create",
-      "method": "POST",
-      "path": "/companies/{company}/purchase-orders",
-      "path_params": [
-        "company"
-      ],
-      "command": "factuarea purchase-orders create"
     },
     {
       "operation_id": "public-api.v1.quotes.list",
@@ -1909,42 +1739,6 @@
       "command": "factuarea recurring-invoices create"
     },
     {
-      "operation_id": "public-api.v1.returns.list",
-      "method": "GET",
-      "path": "/companies/{company}/returns",
-      "path_params": [
-        "company"
-      ],
-      "command": "factuarea returns list"
-    },
-    {
-      "operation_id": "public-api.v1.returns.create",
-      "method": "POST",
-      "path": "/companies/{company}/returns",
-      "path_params": [
-        "company"
-      ],
-      "command": "factuarea returns create"
-    },
-    {
-      "operation_id": "public-api.v1.sales_orders.list",
-      "method": "GET",
-      "path": "/companies/{company}/sales-orders",
-      "path_params": [
-        "company"
-      ],
-      "command": "factuarea sales-orders list"
-    },
-    {
-      "operation_id": "public-api.v1.sales_orders.create",
-      "method": "POST",
-      "path": "/companies/{company}/sales-orders",
-      "path_params": [
-        "company"
-      ],
-      "command": "factuarea sales-orders create"
-    },
-    {
       "operation_id": "public-api.v1.series.list",
       "method": "GET",
       "path": "/companies/{company}/series",
@@ -1961,78 +1755,6 @@
         "company"
       ],
       "command": "factuarea series create"
-    },
-    {
-      "operation_id": "public-api.v1.stock_reservations.list",
-      "method": "GET",
-      "path": "/companies/{company}/stock-reservations",
-      "path_params": [
-        "company"
-      ],
-      "command": "factuarea stock-reservations list"
-    },
-    {
-      "operation_id": "public-api.v1.stock_reservations.create",
-      "method": "POST",
-      "path": "/companies/{company}/stock-reservations",
-      "path_params": [
-        "company"
-      ],
-      "command": "factuarea stock-reservations create"
-    },
-    {
-      "operation_id": "public-api.v1.stock_transfers.list",
-      "method": "GET",
-      "path": "/companies/{company}/stock-transfers",
-      "path_params": [
-        "company"
-      ],
-      "command": "factuarea stock-transfers list"
-    },
-    {
-      "operation_id": "public-api.v1.stock_transfers.create",
-      "method": "POST",
-      "path": "/companies/{company}/stock-transfers",
-      "path_params": [
-        "company"
-      ],
-      "command": "factuarea stock-transfers create"
-    },
-    {
-      "operation_id": "public-api.v1.storefront_keys.list",
-      "method": "GET",
-      "path": "/companies/{company}/storefront-keys",
-      "path_params": [
-        "company"
-      ],
-      "command": "factuarea storefront-keys list"
-    },
-    {
-      "operation_id": "public-api.v1.storefront_keys.create",
-      "method": "POST",
-      "path": "/companies/{company}/storefront-keys",
-      "path_params": [
-        "company"
-      ],
-      "command": "factuarea storefront-keys create"
-    },
-    {
-      "operation_id": "public-api.v1.storefront.orders.create",
-      "method": "POST",
-      "path": "/companies/{company}/storefront/orders",
-      "path_params": [
-        "company"
-      ],
-      "command": "factuarea storefront orders create"
-    },
-    {
-      "operation_id": "public-api.v1.storefront.sessions.create",
-      "method": "POST",
-      "path": "/companies/{company}/storefront/sessions",
-      "path_params": [
-        "company"
-      ],
-      "command": "factuarea storefront sessions create"
     },
     {
       "operation_id": "public-api.v1.products.supplier-offers.list",
@@ -2159,6 +1881,24 @@
       "command": "factuarea taxes create"
     },
     {
+      "operation_id": "public-api.v1.pdf_templates.list",
+      "method": "GET",
+      "path": "/companies/{company}/pdf-templates",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea pdf-templates list"
+    },
+    {
+      "operation_id": "public-api.v1.pdf_templates.create",
+      "method": "POST",
+      "path": "/companies/{company}/pdf-templates",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea pdf-templates create"
+    },
+    {
       "operation_id": "public-api.v1.transport_documents.index",
       "method": "GET",
       "path": "/companies/{company}/transport-documents",
@@ -2175,44 +1915,6 @@
         "company"
       ],
       "command": "factuarea transport-documents create"
-    },
-    {
-      "operation_id": "public-api.v1.warehouses.list",
-      "method": "GET",
-      "path": "/companies/{company}/warehouses",
-      "path_params": [
-        "company"
-      ],
-      "command": "factuarea warehouses list"
-    },
-    {
-      "operation_id": "public-api.v1.warehouses.create",
-      "method": "POST",
-      "path": "/companies/{company}/warehouses",
-      "path_params": [
-        "company"
-      ],
-      "command": "factuarea warehouses create"
-    },
-    {
-      "operation_id": "public-api.v1.warehouses.locations.list",
-      "method": "GET",
-      "path": "/companies/{company}/warehouses/{warehouse}/locations",
-      "path_params": [
-        "company",
-        "warehouse"
-      ],
-      "command": "factuarea warehouses locations list"
-    },
-    {
-      "operation_id": "public-api.v1.warehouses.locations.create",
-      "method": "POST",
-      "path": "/companies/{company}/warehouses/{warehouse}/locations",
-      "path_params": [
-        "company",
-        "warehouse"
-      ],
-      "command": "factuarea warehouses locations create"
     },
     {
       "operation_id": "public-api.v1.webhook_endpoints.list",
@@ -2361,36 +2063,6 @@
       "command": "factuarea contacts delete"
     },
     {
-      "operation_id": "public-api.v1.carriers.show",
-      "method": "GET",
-      "path": "/companies/{company}/carriers/{carrier}",
-      "path_params": [
-        "company",
-        "carrier"
-      ],
-      "command": "factuarea carriers show"
-    },
-    {
-      "operation_id": "public-api.v1.carriers.update",
-      "method": "PATCH",
-      "path": "/companies/{company}/carriers/{carrier}",
-      "path_params": [
-        "company",
-        "carrier"
-      ],
-      "command": "factuarea carriers update"
-    },
-    {
-      "operation_id": "public-api.v1.carriers.delete",
-      "method": "DELETE",
-      "path": "/companies/{company}/carriers/{carrier}",
-      "path_params": [
-        "company",
-        "carrier"
-      ],
-      "command": "factuarea carriers delete"
-    },
-    {
       "operation_id": "public-api.v1.stripe_autoinvoicing.accounts.charge_rules.update",
       "method": "PUT",
       "path": "/companies/{company}/connected-accounts/{account}/charge-rules/{rule}",
@@ -2473,6 +2145,36 @@
       "command": "factuarea delivery-notes delete"
     },
     {
+      "operation_id": "public-api.v1.fixed_assets.show",
+      "method": "GET",
+      "path": "/companies/{company}/fixed-assets/{fixed_asset}",
+      "path_params": [
+        "company",
+        "fixed_asset"
+      ],
+      "command": "factuarea fixed-assets show"
+    },
+    {
+      "operation_id": "public-api.v1.fixed_assets.update",
+      "method": "PATCH",
+      "path": "/companies/{company}/fixed-assets/{fixed_asset}",
+      "path_params": [
+        "company",
+        "fixed_asset"
+      ],
+      "command": "factuarea fixed-assets update"
+    },
+    {
+      "operation_id": "public-api.v1.fixed_assets.delete",
+      "method": "DELETE",
+      "path": "/companies/{company}/fixed-assets/{fixed_asset}",
+      "path_params": [
+        "company",
+        "fixed_asset"
+      ],
+      "command": "factuarea fixed-assets delete"
+    },
+    {
       "operation_id": "public-api.v1.invoices.show",
       "method": "GET",
       "path": "/companies/{company}/invoices/{invoice}",
@@ -2501,6 +2203,58 @@
         "invoice"
       ],
       "command": "factuarea invoices delete"
+    },
+    {
+      "operation_id": "public-api.v1.packs.show",
+      "method": "GET",
+      "path": "/companies/{company}/packs/{pack}",
+      "path_params": [
+        "company",
+        "pack"
+      ],
+      "command": "factuarea packs show"
+    },
+    {
+      "operation_id": "public-api.v1.packs.update",
+      "method": "PATCH",
+      "path": "/companies/{company}/packs/{pack}",
+      "path_params": [
+        "company",
+        "pack"
+      ],
+      "command": "factuarea packs update"
+    },
+    {
+      "operation_id": "public-api.v1.packs.delete",
+      "method": "DELETE",
+      "path": "/companies/{company}/packs/{pack}",
+      "path_params": [
+        "company",
+        "pack"
+      ],
+      "command": "factuarea packs delete"
+    },
+    {
+      "operation_id": "public-api.v1.packs.images.update",
+      "method": "PATCH",
+      "path": "/companies/{company}/packs/{pack}/images/{image}",
+      "path_params": [
+        "company",
+        "pack",
+        "image"
+      ],
+      "command": "factuarea packs images update"
+    },
+    {
+      "operation_id": "public-api.v1.packs.images.delete",
+      "method": "DELETE",
+      "path": "/companies/{company}/packs/{pack}/images/{image}",
+      "path_params": [
+        "company",
+        "pack",
+        "image"
+      ],
+      "command": "factuarea packs images delete"
     },
     {
       "operation_id": "public-api.v1.price-lists.show",
@@ -2731,6 +2485,36 @@
       "command": "factuarea projects delete"
     },
     {
+      "operation_id": "public-api.v1.promotions.show",
+      "method": "GET",
+      "path": "/companies/{company}/promotions/{promotion}",
+      "path_params": [
+        "company",
+        "promotion"
+      ],
+      "command": "factuarea promotions show"
+    },
+    {
+      "operation_id": "public-api.v1.promotions.update",
+      "method": "PATCH",
+      "path": "/companies/{company}/promotions/{promotion}",
+      "path_params": [
+        "company",
+        "promotion"
+      ],
+      "command": "factuarea promotions update"
+    },
+    {
+      "operation_id": "public-api.v1.promotions.delete",
+      "method": "DELETE",
+      "path": "/companies/{company}/promotions/{promotion}",
+      "path_params": [
+        "company",
+        "promotion"
+      ],
+      "command": "factuarea promotions delete"
+    },
+    {
       "operation_id": "public-api.v1.purchase_invoices.show",
       "method": "GET",
       "path": "/companies/{company}/purchase-invoices/{purchase_invoice}",
@@ -2779,36 +2563,6 @@
         "purchase_invoice"
       ],
       "command": "factuarea purchase-invoices delete-file"
-    },
-    {
-      "operation_id": "public-api.v1.purchase_orders.show",
-      "method": "GET",
-      "path": "/companies/{company}/purchase-orders/{purchase_order}",
-      "path_params": [
-        "company",
-        "purchase_order"
-      ],
-      "command": "factuarea purchase-orders show"
-    },
-    {
-      "operation_id": "public-api.v1.purchase_orders.update",
-      "method": "PATCH",
-      "path": "/companies/{company}/purchase-orders/{purchase_order}",
-      "path_params": [
-        "company",
-        "purchase_order"
-      ],
-      "command": "factuarea purchase-orders update"
-    },
-    {
-      "operation_id": "public-api.v1.purchase_orders.delete",
-      "method": "DELETE",
-      "path": "/companies/{company}/purchase-orders/{purchase_order}",
-      "path_params": [
-        "company",
-        "purchase_order"
-      ],
-      "command": "factuarea purchase-orders delete"
     },
     {
       "operation_id": "public-api.v1.quotes.show",
@@ -2869,88 +2623,6 @@
         "recurring_invoice"
       ],
       "command": "factuarea recurring-invoices delete"
-    },
-    {
-      "operation_id": "public-api.v1.returns.show",
-      "method": "GET",
-      "path": "/companies/{company}/returns/{return}",
-      "path_params": [
-        "company",
-        "return"
-      ],
-      "command": "factuarea returns show"
-    },
-    {
-      "operation_id": "public-api.v1.returns.update",
-      "method": "PATCH",
-      "path": "/companies/{company}/returns/{return}",
-      "path_params": [
-        "company",
-        "return"
-      ],
-      "command": "factuarea returns update"
-    },
-    {
-      "operation_id": "public-api.v1.returns.delete",
-      "method": "DELETE",
-      "path": "/companies/{company}/returns/{return}",
-      "path_params": [
-        "company",
-        "return"
-      ],
-      "command": "factuarea returns delete"
-    },
-    {
-      "operation_id": "public-api.v1.sales_orders.show",
-      "method": "GET",
-      "path": "/companies/{company}/sales-orders/{sales_order}",
-      "path_params": [
-        "company",
-        "sales_order"
-      ],
-      "command": "factuarea sales-orders show"
-    },
-    {
-      "operation_id": "public-api.v1.sales_orders.update",
-      "method": "PATCH",
-      "path": "/companies/{company}/sales-orders/{sales_order}",
-      "path_params": [
-        "company",
-        "sales_order"
-      ],
-      "command": "factuarea sales-orders update"
-    },
-    {
-      "operation_id": "public-api.v1.sales_orders.delete",
-      "method": "DELETE",
-      "path": "/companies/{company}/sales-orders/{sales_order}",
-      "path_params": [
-        "company",
-        "sales_order"
-      ],
-      "command": "factuarea sales-orders delete"
-    },
-    {
-      "operation_id": "public-api.v1.delivery_notes.packages.update",
-      "method": "PATCH",
-      "path": "/companies/{company}/delivery-notes/{delivery_note}/packages/{package}",
-      "path_params": [
-        "company",
-        "delivery_note",
-        "package"
-      ],
-      "command": "factuarea delivery-notes packages update"
-    },
-    {
-      "operation_id": "public-api.v1.delivery_notes.packages.delete",
-      "method": "DELETE",
-      "path": "/companies/{company}/delivery-notes/{delivery_note}/packages/{package}",
-      "path_params": [
-        "company",
-        "delivery_note",
-        "package"
-      ],
-      "command": "factuarea delivery-notes packages delete"
     },
     {
       "operation_id": "public-api.v1.products.supplier-offers.update",
@@ -3295,14 +2967,14 @@
       "command": "factuarea stores disconnect"
     },
     {
-      "operation_id": "public-api.v1.stock_transfers.dispatch",
+      "operation_id": "public-api.v1.fixed_assets.dispose",
       "method": "POST",
-      "path": "/companies/{company}/stock-transfers/{stock_transfer}/dispatch",
+      "path": "/companies/{company}/fixed-assets/{fixed_asset}/dispose",
       "path_params": [
         "company",
-        "stock_transfer"
+        "fixed_asset"
       ],
-      "command": "factuarea stock-transfers dispatch"
+      "command": "factuarea fixed-assets dispose"
     },
     {
       "operation_id": "public-api.v1.contacts.imports.errors",
@@ -3344,82 +3016,6 @@
       "command": "factuarea delivery-notes pdf"
     },
     {
-      "operation_id": "public-api.v1.purchase_orders.imports.errors",
-      "method": "GET",
-      "path": "/companies/{company}/purchase-orders/imports/{id}/errors.csv",
-      "path_params": [
-        "company",
-        "id"
-      ],
-      "command": "factuarea purchase-orders imports errors"
-    },
-    {
-      "operation_id": "public-api.v1.sales_orders.imports.errors",
-      "method": "GET",
-      "path": "/companies/{company}/sales-orders/imports/{id}/errors.csv",
-      "path_params": [
-        "company",
-        "id"
-      ],
-      "command": "factuarea sales-orders imports errors"
-    },
-    {
-      "operation_id": "public-api.v1.warehouses.imports.errors",
-      "method": "GET",
-      "path": "/companies/{company}/warehouses/imports/{id}/errors.csv",
-      "path_params": [
-        "company",
-        "id"
-      ],
-      "command": "factuarea warehouses imports errors"
-    },
-    {
-      "operation_id": "public-api.v1.warehouse_stock.imports.errors",
-      "method": "GET",
-      "path": "/companies/{company}/warehouse-stock/imports/{id}/errors.csv",
-      "path_params": [
-        "company",
-        "id"
-      ],
-      "command": "factuarea warehouse-stock imports errors"
-    },
-    {
-      "operation_id": "public-api.v1.purchase_orders.import_template",
-      "method": "GET",
-      "path": "/companies/{company}/purchase-orders/import/template",
-      "path_params": [
-        "company"
-      ],
-      "command": "factuarea purchase-orders import-template"
-    },
-    {
-      "operation_id": "public-api.v1.sales_orders.import_template",
-      "method": "GET",
-      "path": "/companies/{company}/sales-orders/import/template",
-      "path_params": [
-        "company"
-      ],
-      "command": "factuarea sales-orders import-template"
-    },
-    {
-      "operation_id": "public-api.v1.warehouses.import_template",
-      "method": "GET",
-      "path": "/companies/{company}/warehouses/import/template",
-      "path_params": [
-        "company"
-      ],
-      "command": "factuarea warehouses import-template"
-    },
-    {
-      "operation_id": "public-api.v1.warehouse_stock.import_template",
-      "method": "GET",
-      "path": "/companies/{company}/warehouse-stock/import/template",
-      "path_params": [
-        "company"
-      ],
-      "command": "factuarea warehouse-stock import-template"
-    },
-    {
       "operation_id": "public-api.v1.invoices.facturae",
       "method": "GET",
       "path": "/companies/{company}/invoices/{invoice}/facturae",
@@ -3447,16 +3043,6 @@
       "command": "factuarea managed-accounts imports template"
     },
     {
-      "operation_id": "public-api.v1.delivery_notes.packing_list",
-      "method": "GET",
-      "path": "/companies/{company}/delivery-notes/{delivery_note}/packing-list",
-      "path_params": [
-        "company",
-        "delivery_note"
-      ],
-      "command": "factuarea delivery-notes packing-list"
-    },
-    {
       "operation_id": "public-api.v1.monthly_time_record_closes.payroll_export",
       "method": "GET",
       "path": "/companies/{company}/monthly-time-record-closes/{monthly_time_record_close}/payroll-export",
@@ -3467,14 +3053,14 @@
       "command": "factuarea monthly-time-record-closes payroll-export"
     },
     {
-      "operation_id": "public-api.v1.delivery_notes.picking_list.pdf",
+      "operation_id": "public-api.v1.pdf_artifacts.download",
       "method": "GET",
-      "path": "/companies/{company}/delivery-notes/{delivery_note}/picking-list/pdf",
+      "path": "/companies/{company}/pdf-artifacts/{artifact}/download",
       "path_params": [
         "company",
-        "delivery_note"
+        "artifact"
       ],
-      "command": "factuarea delivery-notes picking-list pdf"
+      "command": "factuarea pdf-artifacts download"
     },
     {
       "operation_id": "public-api.v1.products.gallery.download",
@@ -3518,16 +3104,6 @@
       "command": "factuarea purchase-invoices payment-receipt"
     },
     {
-      "operation_id": "public-api.v1.purchase_orders.pdf",
-      "method": "GET",
-      "path": "/companies/{company}/purchase-orders/{purchase_order}/pdf",
-      "path_params": [
-        "company",
-        "purchase_order"
-      ],
-      "command": "factuarea purchase-orders pdf"
-    },
-    {
       "operation_id": "public-api.v1.purchase_scans.source",
       "method": "GET",
       "path": "/companies/{company}/purchase-scans/{purchase_scan}/source",
@@ -3546,36 +3122,6 @@
         "quote"
       ],
       "command": "factuarea quotes pdf"
-    },
-    {
-      "operation_id": "public-api.v1.sales_orders.pdf",
-      "method": "GET",
-      "path": "/companies/{company}/sales-orders/{sales_order}/pdf",
-      "path_params": [
-        "company",
-        "sales_order"
-      ],
-      "command": "factuarea sales-orders pdf"
-    },
-    {
-      "operation_id": "public-api.v1.delivery_notes.shipping_label",
-      "method": "GET",
-      "path": "/companies/{company}/delivery-notes/{delivery_note}/shipping-label",
-      "path_params": [
-        "company",
-        "delivery_note"
-      ],
-      "command": "factuarea delivery-notes shipping-label"
-    },
-    {
-      "operation_id": "public-api.v1.stock_transfers.pdf",
-      "method": "GET",
-      "path": "/companies/{company}/stock-transfers/{stock_transfer}/pdf",
-      "path_params": [
-        "company",
-        "stock_transfer"
-      ],
-      "command": "factuarea stock-transfers pdf"
     },
     {
       "operation_id": "public-api.v1.tasks.attachments.download",
@@ -3679,6 +3225,16 @@
       "command": "factuarea tasks duplicate"
     },
     {
+      "operation_id": "public-api.v1.pdf_templates.duplicate",
+      "method": "POST",
+      "path": "/companies/{company}/pdf-templates/{template}/duplicate",
+      "path_params": [
+        "company",
+        "template"
+      ],
+      "command": "factuarea pdf-templates duplicate"
+    },
+    {
       "operation_id": "public-api.v1.managed_accounts.management.end",
       "method": "DELETE",
       "path": "/accounts/{account}/management",
@@ -3707,6 +3263,16 @@
       "command": "factuarea projects tasks export"
     },
     {
+      "operation_id": "public-api.v1.vat_registers.export",
+      "method": "POST",
+      "path": "/companies/{company}/vat-registers/{book}/export",
+      "path_params": [
+        "company",
+        "book"
+      ],
+      "command": "factuarea vat-registers export"
+    },
+    {
       "operation_id": "public-api.v1.contacts.find_by_external_id",
       "method": "POST",
       "path": "/companies/{company}/contacts/find-by-external-id",
@@ -3725,13 +3291,24 @@
       "command": "factuarea contacts find-by-tax-id"
     },
     {
-      "operation_id": "public-api.v1.carriers.find_by_code",
-      "method": "POST",
-      "path": "/companies/{company}/carriers/find-by-code",
+      "operation_id": "public-api.v1.pdf_commercial_identities.find",
+      "method": "GET",
+      "path": "/companies/{company}/pdf-commercial-identities/{identity}",
       "path_params": [
-        "company"
+        "company",
+        "identity"
       ],
-      "command": "factuarea carriers find-by-code"
+      "command": "factuarea pdf-commercial-identities find"
+    },
+    {
+      "operation_id": "public-api.v1.pdf_commercial_identities.update",
+      "method": "PATCH",
+      "path": "/companies/{company}/pdf-commercial-identities/{identity}",
+      "path_params": [
+        "company",
+        "identity"
+      ],
+      "command": "factuarea pdf-commercial-identities update"
     },
     {
       "operation_id": "public-api.v1.delivery_notes.find_by_external_id",
@@ -3815,15 +3392,6 @@
       "command": "factuarea purchase-invoices find-by-external-id"
     },
     {
-      "operation_id": "public-api.v1.purchase_orders.find_by_supplier_reference",
-      "method": "POST",
-      "path": "/companies/{company}/purchase-orders/find-by-supplier-reference",
-      "path_params": [
-        "company"
-      ],
-      "command": "factuarea purchase-orders find-by-supplier-reference"
-    },
-    {
       "operation_id": "public-api.v1.quotes.find_by_external_id",
       "method": "POST",
       "path": "/companies/{company}/quotes/find-by-external-id",
@@ -3869,15 +3437,6 @@
       "command": "factuarea recurring-invoices find-by-external-id"
     },
     {
-      "operation_id": "public-api.v1.sales_orders.find_by_external_id",
-      "method": "POST",
-      "path": "/companies/{company}/sales-orders/find-by-external-id",
-      "path_params": [
-        "company"
-      ],
-      "command": "factuarea sales-orders find-by-external-id"
-    },
-    {
       "operation_id": "public-api.v1.series.find_by_code",
       "method": "POST",
       "path": "/companies/{company}/series/find-by-code",
@@ -3885,15 +3444,6 @@
         "company"
       ],
       "command": "factuarea series find-by-code"
-    },
-    {
-      "operation_id": "public-api.v1.stock_reservations.find_by_holder",
-      "method": "POST",
-      "path": "/companies/{company}/stock-reservations/find-by-holder",
-      "path_params": [
-        "company"
-      ],
-      "command": "factuarea stock-reservations find-by-holder"
     },
     {
       "operation_id": "public-api.v1.tasks.find_by_key",
@@ -3914,13 +3464,24 @@
       "command": "factuarea tax-reports find-by-period"
     },
     {
-      "operation_id": "public-api.v1.warehouses.find_by_code",
-      "method": "POST",
-      "path": "/companies/{company}/warehouses/find-by-code",
+      "operation_id": "public-api.v1.pdf_templates.find",
+      "method": "GET",
+      "path": "/companies/{company}/pdf-templates/{template}",
       "path_params": [
-        "company"
+        "company",
+        "template"
       ],
-      "command": "factuarea warehouses find-by-code"
+      "command": "factuarea pdf-templates find"
+    },
+    {
+      "operation_id": "public-api.v1.pdf_templates.update",
+      "method": "PATCH",
+      "path": "/companies/{company}/pdf-templates/{template}",
+      "path_params": [
+        "company",
+        "template"
+      ],
+      "command": "factuarea pdf-templates update"
     },
     {
       "operation_id": "public-api.v1.delivery_notes.signature_audits.forget",
@@ -4035,6 +3596,24 @@
       "command": "factuarea taxes active"
     },
     {
+      "operation_id": "public-api.v1.additional-nif-seats.status",
+      "method": "GET",
+      "path": "/accounts/{account}/additional-nif-seats",
+      "path_params": [
+        "account"
+      ],
+      "command": "factuarea additional-nif-seats status"
+    },
+    {
+      "operation_id": "public-api.v1.additional-nif-seats.update",
+      "method": "PATCH",
+      "path": "/accounts/{account}/additional-nif-seats",
+      "path_params": [
+        "account"
+      ],
+      "command": "factuarea additional-nif-seats update"
+    },
+    {
       "operation_id": "public-api.v1.agenda.list",
       "method": "GET",
       "path": "/companies/{company}/agenda",
@@ -4118,6 +3697,27 @@
         "company"
       ],
       "command": "factuarea contacts stats"
+    },
+    {
+      "operation_id": "public-api.v1.pdf_commercial_identities.impact",
+      "method": "GET",
+      "path": "/companies/{company}/pdf-commercial-identities/{identity}/impact",
+      "path_params": [
+        "company",
+        "identity"
+      ],
+      "command": "factuarea pdf-commercial-identities impact"
+    },
+    {
+      "operation_id": "public-api.v1.pdf_commercial_identities.revision",
+      "method": "GET",
+      "path": "/companies/{company}/pdf-commercial-identities/{identity}/revisions/{revision}",
+      "path_params": [
+        "company",
+        "identity",
+        "revision"
+      ],
+      "command": "factuarea pdf-commercial-identities revision"
     },
     {
       "operation_id": "public-api.v1.companies.creation_status",
@@ -4211,15 +3811,6 @@
       "command": "factuarea series default"
     },
     {
-      "operation_id": "public-api.v1.warehouses.default",
-      "method": "GET",
-      "path": "/companies/{company}/warehouses/default",
-      "path_params": [
-        "company"
-      ],
-      "command": "factuarea warehouses default"
-    },
-    {
       "operation_id": "public-api.v1.delivery_notes.public_link.get",
       "method": "GET",
       "path": "/companies/{company}/delivery-notes/{delivery_note}/public-link",
@@ -4287,6 +3878,15 @@
       "command": "factuarea employee-seats status"
     },
     {
+      "operation_id": "public-api.v1.employee-seats.update",
+      "method": "PATCH",
+      "path": "/accounts/{account}/employee-seats",
+      "path_params": [
+        "account"
+      ],
+      "command": "factuarea employee-seats update"
+    },
+    {
       "operation_id": "public-api.v1.employee-seats.preview",
       "method": "GET",
       "path": "/accounts/{account}/employee-seats/preview",
@@ -4315,46 +3915,6 @@
       "command": "factuarea time-balances employee"
     },
     {
-      "operation_id": "public-api.v1.purchase_orders.imports.show",
-      "method": "GET",
-      "path": "/companies/{company}/purchase-orders/imports/{id}",
-      "path_params": [
-        "company",
-        "id"
-      ],
-      "command": "factuarea purchase-orders imports show"
-    },
-    {
-      "operation_id": "public-api.v1.sales_orders.imports.show",
-      "method": "GET",
-      "path": "/companies/{company}/sales-orders/imports/{id}",
-      "path_params": [
-        "company",
-        "id"
-      ],
-      "command": "factuarea sales-orders imports show"
-    },
-    {
-      "operation_id": "public-api.v1.warehouses.imports.show",
-      "method": "GET",
-      "path": "/companies/{company}/warehouses/imports/{id}",
-      "path_params": [
-        "company",
-        "id"
-      ],
-      "command": "factuarea warehouses imports show"
-    },
-    {
-      "operation_id": "public-api.v1.warehouse_stock.imports.show",
-      "method": "GET",
-      "path": "/companies/{company}/warehouse-stock/imports/{id}",
-      "path_params": [
-        "company",
-        "id"
-      ],
-      "command": "factuarea warehouse-stock imports show"
-    },
-    {
       "operation_id": "public-api.v1.face_submissions.show",
       "method": "GET",
       "path": "/companies/{company}/face-submissions/{faceSubmission}",
@@ -4363,15 +3923,6 @@
         "faceSubmission"
       ],
       "command": "factuarea face-submissions show"
-    },
-    {
-      "operation_id": "public-api.v1.goods_receipts.stats",
-      "method": "GET",
-      "path": "/companies/{company}/goods-receipts/stats",
-      "path_params": [
-        "company"
-      ],
-      "command": "factuarea goods-receipts stats"
     },
     {
       "operation_id": "public-api.v1.invoices.pdf_link",
@@ -4467,6 +4018,16 @@
       "command": "factuarea time-balances monthly-sheet"
     },
     {
+      "operation_id": "public-api.v1.packs.price_breakdown",
+      "method": "GET",
+      "path": "/companies/{company}/packs/{pack}/price-breakdown",
+      "path_params": [
+        "company",
+        "pack"
+      ],
+      "command": "factuarea packs price-breakdown"
+    },
+    {
       "operation_id": "public-api.v1.payouts.show",
       "method": "GET",
       "path": "/companies/{company}/payouts/{payout}",
@@ -4475,6 +4036,68 @@
         "payout"
       ],
       "command": "factuarea payouts show"
+    },
+    {
+      "operation_id": "public-api.v1.pdf_artifacts.show",
+      "method": "GET",
+      "path": "/companies/{company}/pdf-artifacts/{artifact}",
+      "path_params": [
+        "company",
+        "artifact"
+      ],
+      "command": "factuarea pdf-artifacts show"
+    },
+    {
+      "operation_id": "public-api.v1.pdf_templates.contact_default_get",
+      "method": "GET",
+      "path": "/companies/{company}/pdf-templates/contact-defaults/{contact}/{document_type}/{purpose}",
+      "path_params": [
+        "company",
+        "contact",
+        "document_type",
+        "purpose"
+      ],
+      "command": "factuarea pdf-templates contact-default-get"
+    },
+    {
+      "operation_id": "public-api.v1.pdf_templates.contact_default_set",
+      "method": "PATCH",
+      "path": "/companies/{company}/pdf-templates/contact-defaults/{contact}/{document_type}/{purpose}",
+      "path_params": [
+        "company",
+        "contact",
+        "document_type",
+        "purpose"
+      ],
+      "command": "factuarea pdf-templates contact-default-set"
+    },
+    {
+      "operation_id": "public-api.v1.pdf_templates.defaults_get",
+      "method": "GET",
+      "path": "/companies/{company}/pdf-templates/defaults",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea pdf-templates defaults-get"
+    },
+    {
+      "operation_id": "public-api.v1.pdf_templates.defaults_set",
+      "method": "PATCH",
+      "path": "/companies/{company}/pdf-templates/defaults",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea pdf-templates defaults-set"
+    },
+    {
+      "operation_id": "public-api.v1.pdf_templates.impact",
+      "method": "GET",
+      "path": "/companies/{company}/pdf-templates/{template}/impact",
+      "path_params": [
+        "company",
+        "template"
+      ],
+      "command": "factuarea pdf-templates impact"
     },
     {
       "operation_id": "public-api.v1.products.activities",
@@ -4563,25 +4186,6 @@
       "command": "factuarea purchase-invoices stats"
     },
     {
-      "operation_id": "public-api.v1.purchase_orders.match",
-      "method": "GET",
-      "path": "/companies/{company}/purchase-orders/{purchase_order}/match",
-      "path_params": [
-        "company",
-        "purchase_order"
-      ],
-      "command": "factuarea purchase-orders match"
-    },
-    {
-      "operation_id": "public-api.v1.purchase_orders.stats",
-      "method": "GET",
-      "path": "/companies/{company}/purchase-orders/stats",
-      "path_params": [
-        "company"
-      ],
-      "command": "factuarea purchase-orders stats"
-    },
-    {
       "operation_id": "public-api.v1.purchase_scans.stats",
       "method": "GET",
       "path": "/companies/{company}/purchase-scans/stats",
@@ -4636,15 +4240,6 @@
         "company"
       ],
       "command": "factuarea task-timers current"
-    },
-    {
-      "operation_id": "public-api.v1.sales_orders.stats",
-      "method": "GET",
-      "path": "/companies/{company}/sales-orders/stats",
-      "path_params": [
-        "company"
-      ],
-      "command": "factuarea sales-orders stats"
     },
     {
       "operation_id": "public-api.v1.companies.seat_charge_preview",
@@ -4793,6 +4388,27 @@
       "command": "factuarea time-balances team-summary"
     },
     {
+      "operation_id": "public-api.v1.pdf_templates.asset_get",
+      "method": "GET",
+      "path": "/companies/{company}/pdf-templates/assets/{asset}",
+      "path_params": [
+        "company",
+        "asset"
+      ],
+      "command": "factuarea pdf-templates asset-get"
+    },
+    {
+      "operation_id": "public-api.v1.pdf_templates.revision",
+      "method": "GET",
+      "path": "/companies/{company}/pdf-templates/{template}/revisions/{revision}",
+      "path_params": [
+        "company",
+        "template",
+        "revision"
+      ],
+      "command": "factuarea pdf-templates revision"
+    },
+    {
       "operation_id": "public-api.v1.time_tracking_settings.show",
       "method": "GET",
       "path": "/companies/{company}/time-tracking-settings",
@@ -4838,6 +4454,16 @@
         "company"
       ],
       "command": "factuarea transport-documents statuses"
+    },
+    {
+      "operation_id": "public-api.v1.vat_registers.summary",
+      "method": "GET",
+      "path": "/companies/{company}/vat-registers/{book}/summary",
+      "path_params": [
+        "company",
+        "book"
+      ],
+      "command": "factuarea vat-registers summary"
     },
     {
       "operation_id": "public-api.v1.verifactu.records.activities",
@@ -4905,42 +4531,6 @@
       "command": "factuarea projects tasks import"
     },
     {
-      "operation_id": "public-api.v1.purchase_orders.import",
-      "method": "POST",
-      "path": "/companies/{company}/purchase-orders/import",
-      "path_params": [
-        "company"
-      ],
-      "command": "factuarea purchase-orders import"
-    },
-    {
-      "operation_id": "public-api.v1.sales_orders.import",
-      "method": "POST",
-      "path": "/companies/{company}/sales-orders/import",
-      "path_params": [
-        "company"
-      ],
-      "command": "factuarea sales-orders import"
-    },
-    {
-      "operation_id": "public-api.v1.warehouse_stock.import",
-      "method": "POST",
-      "path": "/companies/{company}/warehouse-stock/import",
-      "path_params": [
-        "company"
-      ],
-      "command": "factuarea warehouse-stock import"
-    },
-    {
-      "operation_id": "public-api.v1.warehouses.import",
-      "method": "POST",
-      "path": "/companies/{company}/warehouses/import",
-      "path_params": [
-        "company"
-      ],
-      "command": "factuarea warehouses import"
-    },
-    {
       "operation_id": "public-api.v1.account.invitations.list",
       "method": "GET",
       "path": "/accounts/{account}/invitations",
@@ -4987,16 +4577,6 @@
         "transport_document"
       ],
       "command": "factuarea transport-documents issue"
-    },
-    {
-      "operation_id": "public-api.v1.purchase_invoices.match.link",
-      "method": "POST",
-      "path": "/companies/{company}/purchase-invoices/{purchase_invoice}/match/link",
-      "path_params": [
-        "company",
-        "purchase_invoice"
-      ],
-      "command": "factuarea purchase-invoices match link"
     },
     {
       "operation_id": "public-api.v1.tasks.entity_links.list",
@@ -5103,15 +4683,6 @@
       "command": "factuarea developers request-logs list"
     },
     {
-      "operation_id": "public-api.v1.storefront_keys.scopes",
-      "method": "GET",
-      "path": "/companies/{company}/storefront-keys/scopes",
-      "path_params": [
-        "company"
-      ],
-      "command": "factuarea storefront-keys scopes"
-    },
-    {
       "operation_id": "public-api.v1.automations.rules.versions.list",
       "method": "GET",
       "path": "/companies/{company}/automations/rules/{rule}/versions",
@@ -5177,15 +4748,6 @@
       "command": "factuarea verifactu certificates upload"
     },
     {
-      "operation_id": "public-api.v1.stock_movements.list",
-      "method": "GET",
-      "path": "/companies/{company}/stock-movements",
-      "path_params": [
-        "company"
-      ],
-      "command": "factuarea stock-movements list"
-    },
-    {
       "operation_id": "public-api.v1.stripe_autoinvoicing.accounts.list",
       "method": "GET",
       "path": "/companies/{company}/connected-accounts",
@@ -5211,6 +4773,46 @@
         "company"
       ],
       "command": "factuarea delivery-notes statuses"
+    },
+    {
+      "operation_id": "public-api.v1.delivery_notes.list_presentations",
+      "method": "GET",
+      "path": "/companies/{company}/delivery-notes/{delivery_note}/presentation-history",
+      "path_params": [
+        "company",
+        "delivery_note"
+      ],
+      "command": "factuarea delivery-notes list-presentations"
+    },
+    {
+      "operation_id": "public-api.v1.invoices.list_presentations",
+      "method": "GET",
+      "path": "/companies/{company}/invoices/{invoice}/presentation-history",
+      "path_params": [
+        "company",
+        "invoice"
+      ],
+      "command": "factuarea invoices list-presentations"
+    },
+    {
+      "operation_id": "public-api.v1.proformas.list_presentations",
+      "method": "GET",
+      "path": "/companies/{company}/proformas/{proforma}/presentation-history",
+      "path_params": [
+        "company",
+        "proforma"
+      ],
+      "command": "factuarea proformas list-presentations"
+    },
+    {
+      "operation_id": "public-api.v1.quotes.list_presentations",
+      "method": "GET",
+      "path": "/companies/{company}/quotes/{quote}/presentation-history",
+      "path_params": [
+        "company",
+        "quote"
+      ],
+      "command": "factuarea quotes list-presentations"
     },
     {
       "operation_id": "public-api.v1.emails.list",
@@ -5274,61 +4876,6 @@
       "command": "factuarea events list"
     },
     {
-      "operation_id": "public-api.v1.purchase_invoices.expense_categories",
-      "method": "GET",
-      "path": "/companies/{company}/purchase-invoices/expense-categories",
-      "path_params": [
-        "company"
-      ],
-      "command": "factuarea purchase-invoices expense-categories"
-    },
-    {
-      "operation_id": "public-api.v1.delivery_notes.fulfilment_statuses",
-      "method": "GET",
-      "path": "/companies/{company}/delivery-notes/fulfilment-statuses",
-      "path_params": [
-        "company"
-      ],
-      "command": "factuarea delivery-notes fulfilment-statuses"
-    },
-    {
-      "operation_id": "public-api.v1.goods_receipts.lines.list",
-      "method": "GET",
-      "path": "/companies/{company}/goods-receipts/{goods_receipt}/lines",
-      "path_params": [
-        "company",
-        "goods_receipt"
-      ],
-      "command": "factuarea goods-receipts lines list"
-    },
-    {
-      "operation_id": "public-api.v1.goods_receipts.statuses",
-      "method": "GET",
-      "path": "/companies/{company}/goods-receipts/statuses",
-      "path_params": [
-        "company"
-      ],
-      "command": "factuarea goods-receipts statuses"
-    },
-    {
-      "operation_id": "public-api.v1.goods_receipts.list",
-      "method": "GET",
-      "path": "/companies/{company}/goods-receipts",
-      "path_params": [
-        "company"
-      ],
-      "command": "factuarea goods-receipts list"
-    },
-    {
-      "operation_id": "public-api.v1.goods_receipts.create",
-      "method": "POST",
-      "path": "/companies/{company}/goods-receipts",
-      "path_params": [
-        "company"
-      ],
-      "command": "factuarea goods-receipts create"
-    },
-    {
       "operation_id": "public-api.v1.holidays.list",
       "method": "GET",
       "path": "/companies/{company}/holidays",
@@ -5355,6 +4902,26 @@
         "invoice"
       ],
       "command": "factuarea invoices activities"
+    },
+    {
+      "operation_id": "public-api.v1.invoices.administrative_revisions.index",
+      "method": "GET",
+      "path": "/companies/{company}/invoices/{invoice}/administrative-revisions",
+      "path_params": [
+        "company",
+        "invoice"
+      ],
+      "command": "factuarea invoices administrative-revisions index"
+    },
+    {
+      "operation_id": "public-api.v1.invoices.administrative_revisions.store",
+      "method": "POST",
+      "path": "/companies/{company}/invoices/{invoice}/administrative-revisions",
+      "path_params": [
+        "company",
+        "invoice"
+      ],
+      "command": "factuarea invoices administrative-revisions store"
     },
     {
       "operation_id": "public-api.v1.invoices.correctives",
@@ -5490,15 +5057,6 @@
       "command": "factuarea purchase-invoices pending"
     },
     {
-      "operation_id": "public-api.v1.delivery_notes.picking_queue.list",
-      "method": "GET",
-      "path": "/companies/{company}/delivery-notes/picking-queue",
-      "path_params": [
-        "company"
-      ],
-      "command": "factuarea delivery-notes picking-queue list"
-    },
-    {
       "operation_id": "public-api.v1.price-lists.items.list",
       "method": "GET",
       "path": "/companies/{company}/price-lists/{priceList}/items",
@@ -5587,44 +5145,6 @@
       "command": "factuarea purchase-invoices register-payment"
     },
     {
-      "operation_id": "public-api.v1.purchase_orders.receipts.list",
-      "method": "GET",
-      "path": "/companies/{company}/purchase-orders/{purchase_order}/receipts",
-      "path_params": [
-        "company",
-        "purchase_order"
-      ],
-      "command": "factuarea purchase-orders receipts list"
-    },
-    {
-      "operation_id": "public-api.v1.purchase_orders.receipts.create",
-      "method": "POST",
-      "path": "/companies/{company}/purchase-orders/{purchase_order}/receipts",
-      "path_params": [
-        "company",
-        "purchase_order"
-      ],
-      "command": "factuarea purchase-orders receipts create"
-    },
-    {
-      "operation_id": "public-api.v1.purchase_orders.statuses",
-      "method": "GET",
-      "path": "/companies/{company}/purchase-orders/statuses",
-      "path_params": [
-        "company"
-      ],
-      "command": "factuarea purchase-orders statuses"
-    },
-    {
-      "operation_id": "public-api.v1.purchase_reorder_suggestions.list",
-      "method": "GET",
-      "path": "/companies/{company}/purchase-reorder-suggestions",
-      "path_params": [
-        "company"
-      ],
-      "command": "factuarea purchase-reorder-suggestions list"
-    },
-    {
       "operation_id": "public-api.v1.purchase_scan_emails.list",
       "method": "GET",
       "path": "/companies/{company}/purchase-scan-emails",
@@ -5672,43 +5192,6 @@
       "command": "factuarea recurring-invoices logs"
     },
     {
-      "operation_id": "public-api.v1.returns.corrective_candidates.list",
-      "method": "GET",
-      "path": "/companies/{company}/returns/{return}/corrective-candidates",
-      "path_params": [
-        "company",
-        "return"
-      ],
-      "command": "factuarea returns corrective-candidates list"
-    },
-    {
-      "operation_id": "public-api.v1.returns.statuses",
-      "method": "GET",
-      "path": "/companies/{company}/returns/statuses",
-      "path_params": [
-        "company"
-      ],
-      "command": "factuarea returns statuses"
-    },
-    {
-      "operation_id": "public-api.v1.returns.returnable_lines",
-      "method": "GET",
-      "path": "/companies/{company}/returns/returnable-lines",
-      "path_params": [
-        "company"
-      ],
-      "command": "factuarea returns returnable-lines"
-    },
-    {
-      "operation_id": "public-api.v1.sales_orders.statuses",
-      "method": "GET",
-      "path": "/companies/{company}/sales-orders/statuses",
-      "path_params": [
-        "company"
-      ],
-      "command": "factuarea sales-orders statuses"
-    },
-    {
       "operation_id": "public-api.v1.work_schedules.assignments",
       "method": "GET",
       "path": "/companies/{company}/work-schedules/{schedule}/assignments",
@@ -5753,111 +5236,6 @@
         "company"
       ],
       "command": "factuarea gestoria-seat-offer-redemptions prepare"
-    },
-    {
-      "operation_id": "public-api.v1.stock_availability.list",
-      "method": "GET",
-      "path": "/companies/{company}/stock-availability",
-      "path_params": [
-        "company"
-      ],
-      "command": "factuarea stock-availability list"
-    },
-    {
-      "operation_id": "public-api.v1.stock_availability.commitments.list",
-      "method": "GET",
-      "path": "/companies/{company}/stock-availability/{product}/commitments",
-      "path_params": [
-        "company",
-        "product"
-      ],
-      "command": "factuarea stock-availability commitments list"
-    },
-    {
-      "operation_id": "public-api.v1.stock_reservations.statuses",
-      "method": "GET",
-      "path": "/companies/{company}/stock-reservations/statuses",
-      "path_params": [
-        "company"
-      ],
-      "command": "factuarea stock-reservations statuses"
-    },
-    {
-      "operation_id": "public-api.v1.stock_transfers.statuses",
-      "method": "GET",
-      "path": "/companies/{company}/stock-transfers/statuses",
-      "path_params": [
-        "company"
-      ],
-      "command": "factuarea stock-transfers statuses"
-    },
-    {
-      "operation_id": "public-api.v1.stores.product_links.list",
-      "method": "GET",
-      "path": "/companies/{company}/stores/{store}/product-links",
-      "path_params": [
-        "company",
-        "store"
-      ],
-      "command": "factuarea stores product-links list"
-    },
-    {
-      "operation_id": "public-api.v1.storefront.categories.list",
-      "method": "GET",
-      "path": "/companies/{company}/storefront/categories",
-      "path_params": [
-        "company"
-      ],
-      "command": "factuarea storefront categories list"
-    },
-    {
-      "operation_id": "public-api.v1.storefront.products.images.list",
-      "method": "GET",
-      "path": "/companies/{company}/storefront/products/{product}/images",
-      "path_params": [
-        "company",
-        "product"
-      ],
-      "command": "factuarea storefront products images list"
-    },
-    {
-      "operation_id": "public-api.v1.storefront.products.options.list",
-      "method": "GET",
-      "path": "/companies/{company}/storefront/products/{product}/options",
-      "path_params": [
-        "company",
-        "product"
-      ],
-      "command": "factuarea storefront products options list"
-    },
-    {
-      "operation_id": "public-api.v1.storefront.products.presentations.list",
-      "method": "GET",
-      "path": "/companies/{company}/storefront/products/{product}/presentations",
-      "path_params": [
-        "company",
-        "product"
-      ],
-      "command": "factuarea storefront products presentations list"
-    },
-    {
-      "operation_id": "public-api.v1.storefront.products.variants.list",
-      "method": "GET",
-      "path": "/companies/{company}/storefront/products/{product}/variants",
-      "path_params": [
-        "company",
-        "product"
-      ],
-      "command": "factuarea storefront products variants list"
-    },
-    {
-      "operation_id": "public-api.v1.storefront.products.list",
-      "method": "GET",
-      "path": "/companies/{company}/storefront/products",
-      "path_params": [
-        "company"
-      ],
-      "command": "factuarea storefront products list"
     },
     {
       "operation_id": "public-api.v1.stripe_autoinvoicing.correctives.list",
@@ -5927,6 +5305,15 @@
       "command": "factuarea tasks linked"
     },
     {
+      "operation_id": "public-api.v1.tax_reports.filings",
+      "method": "GET",
+      "path": "/companies/{company}/tax-reports/filings",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea tax-reports filings"
+    },
+    {
       "operation_id": "public-api.v1.tax_reports.history",
       "method": "GET",
       "path": "/companies/{company}/tax-reports/history",
@@ -5979,15 +5366,6 @@
         "company"
       ],
       "command": "factuarea verifactu records list"
-    },
-    {
-      "operation_id": "public-api.v1.warehouses.statuses",
-      "method": "GET",
-      "path": "/companies/{company}/warehouses/statuses",
-      "path_params": [
-        "company"
-      ],
-      "command": "factuarea warehouses statuses"
     },
     {
       "operation_id": "public-api.v1.webhook_endpoints.deliveries.list",
@@ -6049,17 +5427,6 @@
       "command": "factuarea notifications read"
     },
     {
-      "operation_id": "public-api.v1.delivery_notes.picking_lines.pick",
-      "method": "POST",
-      "path": "/companies/{company}/delivery-notes/{delivery_note}/picking-lines/{picking_line}/pick",
-      "path_params": [
-        "company",
-        "delivery_note",
-        "picking_line"
-      ],
-      "command": "factuarea delivery-notes picking-lines pick"
-    },
-    {
       "operation_id": "public-api.v1.purchase_invoices.mark_paid",
       "method": "POST",
       "path": "/companies/{company}/purchase-invoices/{purchase_invoice}/mark-paid",
@@ -6068,16 +5435,6 @@
         "purchase_invoice"
       ],
       "command": "factuarea purchase-invoices mark-paid"
-    },
-    {
-      "operation_id": "public-api.v1.purchase_orders.mark_as_sent",
-      "method": "POST",
-      "path": "/companies/{company}/purchase-orders/{purchase_order}/mark-as-sent",
-      "path_params": [
-        "company",
-        "purchase_order"
-      ],
-      "command": "factuarea purchase-orders mark-as-sent"
     },
     {
       "operation_id": "public-api.v1.series.set_default",
@@ -6090,14 +5447,13 @@
       "command": "factuarea series set-default"
     },
     {
-      "operation_id": "public-api.v1.warehouses.mark_as_default",
+      "operation_id": "public-api.v1.tax_reports.mark_filed",
       "method": "POST",
-      "path": "/companies/{company}/warehouses/{warehouse}/mark-as-default",
+      "path": "/companies/{company}/tax-reports/130/filing",
       "path_params": [
-        "company",
-        "warehouse"
+        "company"
       ],
-      "command": "factuarea warehouses mark-as-default"
+      "command": "factuarea tax-reports mark-filed"
     },
     {
       "operation_id": "public-api.v1.series.show",
@@ -6150,26 +5506,6 @@
       "command": "factuarea tasks move"
     },
     {
-      "operation_id": "public-api.v1.delivery_notes.picking_list.show",
-      "method": "GET",
-      "path": "/companies/{company}/delivery-notes/{delivery_note}/picking-list",
-      "path_params": [
-        "company",
-        "delivery_note"
-      ],
-      "command": "factuarea delivery-notes picking-list show"
-    },
-    {
-      "operation_id": "public-api.v1.delivery_notes.picking_list.open",
-      "method": "POST",
-      "path": "/companies/{company}/delivery-notes/{delivery_note}/picking-list",
-      "path_params": [
-        "company",
-        "delivery_note"
-      ],
-      "command": "factuarea delivery-notes picking-list open"
-    },
-    {
       "operation_id": "public-api.v1.automations.rules.pause",
       "method": "POST",
       "path": "/companies/{company}/automations/rules/{rule}/pause",
@@ -6209,14 +5545,22 @@
       "command": "factuarea webhook-endpoints ping"
     },
     {
-      "operation_id": "public-api.v1.goods_receipts.post",
+      "operation_id": "public-api.v1.pdf_artifacts.prepare",
       "method": "POST",
-      "path": "/companies/{company}/goods-receipts/{goods_receipt}/post",
+      "path": "/companies/{company}/pdf-artifacts",
       "path_params": [
-        "company",
-        "goods_receipt"
+        "company"
       ],
-      "command": "factuarea goods-receipts post"
+      "command": "factuarea pdf-artifacts prepare"
+    },
+    {
+      "operation_id": "public-api.v1.additional-nif-seats.preview",
+      "method": "GET",
+      "path": "/accounts/{account}/additional-nif-seats/preview",
+      "path_params": [
+        "account"
+      ],
+      "command": "factuarea additional-nif-seats preview"
     },
     {
       "operation_id": "public-api.v1.contacts.preview_import",
@@ -6301,15 +5645,6 @@
       "command": "factuarea products base-unit-replacement preview"
     },
     {
-      "operation_id": "public-api.v1.purchase_orders.preview_import",
-      "method": "POST",
-      "path": "/companies/{company}/purchase-orders/import/preview",
-      "path_params": [
-        "company"
-      ],
-      "command": "factuarea purchase-orders preview-import"
-    },
-    {
       "operation_id": "public-api.v1.recurring_invoices.preview",
       "method": "GET",
       "path": "/companies/{company}/recurring-invoices/{recurring_invoice}/preview",
@@ -6318,15 +5653,6 @@
         "recurring_invoice"
       ],
       "command": "factuarea recurring-invoices preview"
-    },
-    {
-      "operation_id": "public-api.v1.sales_orders.preview_import",
-      "method": "POST",
-      "path": "/companies/{company}/sales-orders/import/preview",
-      "path_params": [
-        "company"
-      ],
-      "command": "factuarea sales-orders preview-import"
     },
     {
       "operation_id": "public-api.v1.projects.time_invoices.preview",
@@ -6348,22 +5674,24 @@
       "command": "factuarea tax-reports preview"
     },
     {
-      "operation_id": "public-api.v1.warehouses.preview_import",
+      "operation_id": "public-api.v1.pdf_commercial_identities.publish_revision",
       "method": "POST",
-      "path": "/companies/{company}/warehouses/import/preview",
+      "path": "/companies/{company}/pdf-commercial-identities/{identity}/revisions",
       "path_params": [
-        "company"
+        "company",
+        "identity"
       ],
-      "command": "factuarea warehouses preview-import"
+      "command": "factuarea pdf-commercial-identities publish-revision"
     },
     {
-      "operation_id": "public-api.v1.warehouse_stock.preview_import",
+      "operation_id": "public-api.v1.pdf_templates.publish_revision",
       "method": "POST",
-      "path": "/companies/{company}/warehouse-stock/import/preview",
+      "path": "/companies/{company}/pdf-templates/{template}/revisions",
       "path_params": [
-        "company"
+        "company",
+        "template"
       ],
-      "command": "factuarea warehouse-stock preview-import"
+      "command": "factuarea pdf-templates publish-revision"
     },
     {
       "operation_id": "public-api.v1.price-lists.items.purge_retired",
@@ -6416,26 +5744,6 @@
       "command": "factuarea price-lists items reassign-retired"
     },
     {
-      "operation_id": "public-api.v1.returns.receive",
-      "method": "POST",
-      "path": "/companies/{company}/returns/{return}/receive",
-      "path_params": [
-        "company",
-        "return"
-      ],
-      "command": "factuarea returns receive"
-    },
-    {
-      "operation_id": "public-api.v1.stock_transfers.receive",
-      "method": "POST",
-      "path": "/companies/{company}/stock-transfers/{stock_transfer}/receive",
-      "path_params": [
-        "company",
-        "stock_transfer"
-      ],
-      "command": "factuarea stock-transfers receive"
-    },
-    {
       "operation_id": "public-api.v1.time_entries.manual",
       "method": "POST",
       "path": "/companies/{company}/time-entries/manual",
@@ -6475,16 +5783,6 @@
       "command": "factuarea gestoria-seat-offer-redemptions refresh-quote"
     },
     {
-      "operation_id": "public-api.v1.returns.refund",
-      "method": "POST",
-      "path": "/companies/{company}/returns/{return}/refund",
-      "path_params": [
-        "company",
-        "return"
-      ],
-      "command": "factuarea returns refund"
-    },
-    {
       "operation_id": "public-api.v1.managed_accounts.claim_tokens.create",
       "method": "POST",
       "path": "/accounts/{account}/claim-tokens",
@@ -6514,16 +5812,6 @@
       "command": "factuarea proformas reject"
     },
     {
-      "operation_id": "public-api.v1.purchase_invoices.match.reject",
-      "method": "POST",
-      "path": "/companies/{company}/purchase-invoices/{purchase_invoice}/match/reject",
-      "path_params": [
-        "company",
-        "purchase_invoice"
-      ],
-      "command": "factuarea purchase-invoices match reject"
-    },
-    {
       "operation_id": "public-api.v1.quotes.reject",
       "method": "POST",
       "path": "/companies/{company}/quotes/{quote}/reject",
@@ -6532,16 +5820,6 @@
         "quote"
       ],
       "command": "factuarea quotes reject"
-    },
-    {
-      "operation_id": "public-api.v1.returns.reject",
-      "method": "POST",
-      "path": "/companies/{company}/returns/{return}/reject",
-      "path_params": [
-        "company",
-        "return"
-      ],
-      "command": "factuarea returns reject"
     },
     {
       "operation_id": "public-api.v1.time_corrections.reject",
@@ -6554,25 +5832,6 @@
       "command": "factuarea time-corrections reject"
     },
     {
-      "operation_id": "public-api.v1.stock_reservations.release",
-      "method": "POST",
-      "path": "/companies/{company}/stock-reservations/{stock_reservation}/release",
-      "path_params": [
-        "company",
-        "stock_reservation"
-      ],
-      "command": "factuarea stock-reservations release"
-    },
-    {
-      "operation_id": "public-api.v1.stock_reservations.release_by_holder",
-      "method": "POST",
-      "path": "/companies/{company}/stock-reservations/release-by-holder",
-      "path_params": [
-        "company"
-      ],
-      "command": "factuarea stock-reservations release-by-holder"
-    },
-    {
       "operation_id": "public-api.v1.account.connect_return_domains.delete",
       "method": "DELETE",
       "path": "/accounts/{account}/connected-accounts/return-domains/{return_domain}",
@@ -6581,61 +5840,6 @@
         "return_domain"
       ],
       "command": "factuarea account connect-return-domains delete"
-    },
-    {
-      "operation_id": "public-api.v1.purchase_orders.lines.update",
-      "method": "PATCH",
-      "path": "/companies/{company}/purchase-orders/{purchase_order}/lines/{line}",
-      "path_params": [
-        "company",
-        "purchase_order",
-        "line"
-      ],
-      "command": "factuarea purchase-orders lines update"
-    },
-    {
-      "operation_id": "public-api.v1.purchase_orders.lines.delete",
-      "method": "DELETE",
-      "path": "/companies/{company}/purchase-orders/{purchase_order}/lines/{line}",
-      "path_params": [
-        "company",
-        "purchase_order",
-        "line"
-      ],
-      "command": "factuarea purchase-orders lines delete"
-    },
-    {
-      "operation_id": "public-api.v1.sales_orders.lines.update",
-      "method": "PATCH",
-      "path": "/companies/{company}/sales-orders/{sales_order}/lines/{line}",
-      "path_params": [
-        "company",
-        "sales_order",
-        "line"
-      ],
-      "command": "factuarea sales-orders lines update"
-    },
-    {
-      "operation_id": "public-api.v1.sales_orders.lines.delete",
-      "method": "DELETE",
-      "path": "/companies/{company}/sales-orders/{sales_order}/lines/{line}",
-      "path_params": [
-        "company",
-        "sales_order",
-        "line"
-      ],
-      "command": "factuarea sales-orders lines delete"
-    },
-    {
-      "operation_id": "public-api.v1.stock_transfers.lines.delete",
-      "method": "DELETE",
-      "path": "/companies/{company}/stock-transfers/{stock_transfer}/lines/{line}",
-      "path_params": [
-        "company",
-        "stock_transfer",
-        "line"
-      ],
-      "command": "factuarea stock-transfers lines delete"
     },
     {
       "operation_id": "public-api.v1.tasks.external_links.delete",
@@ -6649,6 +5853,16 @@
       "command": "factuarea tasks external-links delete"
     },
     {
+      "operation_id": "public-api.v1.pdf_artifacts.render",
+      "method": "POST",
+      "path": "/companies/{company}/pdf-artifacts/{artifact}/render",
+      "path_params": [
+        "company",
+        "artifact"
+      ],
+      "command": "factuarea pdf-artifacts render"
+    },
+    {
       "operation_id": "public-api.v1.monthly_time_record_closes.reopen",
       "method": "POST",
       "path": "/companies/{company}/monthly-time-record-closes/{monthly_time_record_close}/reopen",
@@ -6657,6 +5871,15 @@
         "monthly_time_record_close"
       ],
       "command": "factuarea monthly-time-record-closes reopen"
+    },
+    {
+      "operation_id": "public-api.v1.tax_reports.reopen_filed",
+      "method": "POST",
+      "path": "/companies/{company}/tax-reports/130/filing/reopen",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea tax-reports reopen-filed"
     },
     {
       "operation_id": "public-api.v1.transport_documents.reopen",
@@ -6818,24 +6041,6 @@
       "command": "factuarea purchase-scans duplicate-resolution"
     },
     {
-      "operation_id": "public-api.v1.storefront.catalog_selections.resolve",
-      "method": "POST",
-      "path": "/companies/{company}/storefront/catalog-selections/resolve",
-      "path_params": [
-        "company"
-      ],
-      "command": "factuarea storefront catalog-selections resolve"
-    },
-    {
-      "operation_id": "public-api.v1.storefront.prices.resolve",
-      "method": "POST",
-      "path": "/companies/{company}/storefront/prices/resolve",
-      "path_params": [
-        "company"
-      ],
-      "command": "factuarea storefront prices resolve"
-    },
-    {
       "operation_id": "public-api.v1.contacts.restore",
       "method": "POST",
       "path": "/companies/{company}/contacts/{contact}/restore",
@@ -6846,6 +6051,36 @@
       "command": "factuarea contacts restore"
     },
     {
+      "operation_id": "public-api.v1.pdf_commercial_identities.restore",
+      "method": "POST",
+      "path": "/companies/{company}/pdf-commercial-identities/{identity}/restore",
+      "path_params": [
+        "company",
+        "identity"
+      ],
+      "command": "factuarea pdf-commercial-identities restore"
+    },
+    {
+      "operation_id": "public-api.v1.purchase_invoices.expense_categories.restore",
+      "method": "POST",
+      "path": "/companies/{company}/purchase-invoices/expense-categories/{expense_category}/restore",
+      "path_params": [
+        "company",
+        "expense_category"
+      ],
+      "command": "factuarea purchase-invoices expense-categories restore"
+    },
+    {
+      "operation_id": "public-api.v1.packs.restore",
+      "method": "POST",
+      "path": "/companies/{company}/packs/{pack}/restore",
+      "path_params": [
+        "company",
+        "pack"
+      ],
+      "command": "factuarea packs restore"
+    },
+    {
       "operation_id": "public-api.v1.purchase_scans.restore",
       "method": "POST",
       "path": "/companies/{company}/purchase-scans/{purchase_scan}/restore",
@@ -6854,6 +6089,16 @@
         "purchase_scan"
       ],
       "command": "factuarea purchase-scans restore"
+    },
+    {
+      "operation_id": "public-api.v1.pdf_templates.restore",
+      "method": "POST",
+      "path": "/companies/{company}/pdf-templates/{template}/restore",
+      "path_params": [
+        "company",
+        "template"
+      ],
+      "command": "factuarea pdf-templates restore"
     },
     {
       "operation_id": "public-api.v1.recurring_invoices.resume",
@@ -6925,16 +6170,6 @@
       "command": "factuarea verifactu records retry"
     },
     {
-      "operation_id": "public-api.v1.storefront.sessions.revalidate",
-      "method": "POST",
-      "path": "/companies/{company}/storefront/sessions/{session}/revalidate",
-      "path_params": [
-        "company",
-        "session"
-      ],
-      "command": "factuarea storefront sessions revalidate"
-    },
-    {
       "operation_id": "public-api.v1.invoices.payments_revert",
       "method": "POST",
       "path": "/companies/{company}/invoices/{invoice}/payments/{payment}/reversal",
@@ -6944,6 +6179,46 @@
         "payment"
       ],
       "command": "factuarea invoices payments-revert"
+    },
+    {
+      "operation_id": "public-api.v1.delivery_notes.revise_presentation",
+      "method": "POST",
+      "path": "/companies/{company}/delivery-notes/{delivery_note}/presentation-revisions",
+      "path_params": [
+        "company",
+        "delivery_note"
+      ],
+      "command": "factuarea delivery-notes revise-presentation"
+    },
+    {
+      "operation_id": "public-api.v1.invoices.revise_presentation",
+      "method": "POST",
+      "path": "/companies/{company}/invoices/{invoice}/presentation-revisions",
+      "path_params": [
+        "company",
+        "invoice"
+      ],
+      "command": "factuarea invoices revise-presentation"
+    },
+    {
+      "operation_id": "public-api.v1.proformas.revise_presentation",
+      "method": "POST",
+      "path": "/companies/{company}/proformas/{proforma}/presentation-revisions",
+      "path_params": [
+        "company",
+        "proforma"
+      ],
+      "command": "factuarea proformas revise-presentation"
+    },
+    {
+      "operation_id": "public-api.v1.quotes.revise_presentation",
+      "method": "POST",
+      "path": "/companies/{company}/quotes/{quote}/presentation-revisions",
+      "path_params": [
+        "company",
+        "quote"
+      ],
+      "command": "factuarea quotes revise-presentation"
     },
     {
       "operation_id": "public-api.v1.account.members.grants.show",
@@ -7009,16 +6284,6 @@
       "command": "factuarea account nif-transfers revoke"
     },
     {
-      "operation_id": "public-api.v1.storefront_keys.revoke",
-      "method": "POST",
-      "path": "/companies/{company}/storefront-keys/{storefront_key}/revoke",
-      "path_params": [
-        "company",
-        "storefront_key"
-      ],
-      "command": "factuarea storefront-keys revoke"
-    },
-    {
       "operation_id": "public-api.v1.account.webhooks.rotate_secret",
       "method": "POST",
       "path": "/accounts/{account}/webhooks/{webhook}/secret",
@@ -7037,16 +6302,6 @@
         "api_key"
       ],
       "command": "factuarea account api-keys rotate-secret"
-    },
-    {
-      "operation_id": "public-api.v1.storefront_keys.rotate_secret",
-      "method": "POST",
-      "path": "/companies/{company}/storefront-keys/{storefront_key}/rotate-secret",
-      "path_params": [
-        "company",
-        "storefront_key"
-      ],
-      "command": "factuarea storefront-keys rotate-secret"
     },
     {
       "operation_id": "public-api.v1.webhook_endpoints.rotate_secret",
@@ -7135,15 +6390,6 @@
       "command": "factuarea purchase-scans create"
     },
     {
-      "operation_id": "public-api.v1.storefront.products.search",
-      "method": "GET",
-      "path": "/companies/{company}/storefront/products/search",
-      "path_params": [
-        "company"
-      ],
-      "command": "factuarea storefront products search"
-    },
-    {
       "operation_id": "public-api.v1.users.list",
       "method": "GET",
       "path": "/companies/{company}/users",
@@ -7203,16 +6449,6 @@
       "command": "factuarea proformas send"
     },
     {
-      "operation_id": "public-api.v1.purchase_orders.send",
-      "method": "POST",
-      "path": "/companies/{company}/purchase-orders/{purchase_order}/send",
-      "path_params": [
-        "company",
-        "purchase_order"
-      ],
-      "command": "factuarea purchase-orders send"
-    },
-    {
       "operation_id": "public-api.v1.quotes.send",
       "method": "POST",
       "path": "/companies/{company}/quotes/{quote}/send",
@@ -7221,26 +6457,6 @@
         "quote"
       ],
       "command": "factuarea quotes send"
-    },
-    {
-      "operation_id": "public-api.v1.sales_orders.send",
-      "method": "POST",
-      "path": "/companies/{company}/sales-orders/{sales_order}/send",
-      "path_params": [
-        "company",
-        "sales_order"
-      ],
-      "command": "factuarea sales-orders send"
-    },
-    {
-      "operation_id": "public-api.v1.stock_transfers.send",
-      "method": "POST",
-      "path": "/companies/{company}/stock-transfers/{stock_transfer}/send",
-      "path_params": [
-        "company",
-        "stock_transfer"
-      ],
-      "command": "factuarea stock-transfers send"
     },
     {
       "operation_id": "public-api.v1.webhook_endpoints.test_event",
@@ -7438,26 +6654,6 @@
       "command": "factuarea automations runs show"
     },
     {
-      "operation_id": "public-api.v1.delivery_notes.shipment.show",
-      "method": "GET",
-      "path": "/companies/{company}/delivery-notes/{delivery_note}/shipment",
-      "path_params": [
-        "company",
-        "delivery_note"
-      ],
-      "command": "factuarea delivery-notes shipment show"
-    },
-    {
-      "operation_id": "public-api.v1.delivery_notes.shipment.update",
-      "method": "PATCH",
-      "path": "/companies/{company}/delivery-notes/{delivery_note}/shipment",
-      "path_params": [
-        "company",
-        "delivery_note"
-      ],
-      "command": "factuarea delivery-notes shipment update"
-    },
-    {
       "operation_id": "public-api.v1.emails.show",
       "method": "GET",
       "path": "/companies/{company}/emails/{email}",
@@ -7506,16 +6702,6 @@
         "event"
       ],
       "command": "factuarea events show"
-    },
-    {
-      "operation_id": "public-api.v1.goods_receipts.show",
-      "method": "GET",
-      "path": "/companies/{company}/goods-receipts/{goods_receipt}",
-      "path_params": [
-        "company",
-        "goods_receipt"
-      ],
-      "command": "factuarea goods-receipts show"
     },
     {
       "operation_id": "public-api.v1.holidays.show",
@@ -7575,126 +6761,6 @@
         "id"
       ],
       "command": "factuarea gestoria-seat-offer-redemptions show"
-    },
-    {
-      "operation_id": "public-api.v1.stock_availability.show",
-      "method": "GET",
-      "path": "/companies/{company}/stock-availability/{product}",
-      "path_params": [
-        "company",
-        "product"
-      ],
-      "command": "factuarea stock-availability show"
-    },
-    {
-      "operation_id": "public-api.v1.stock_reservations.show",
-      "method": "GET",
-      "path": "/companies/{company}/stock-reservations/{stock_reservation}",
-      "path_params": [
-        "company",
-        "stock_reservation"
-      ],
-      "command": "factuarea stock-reservations show"
-    },
-    {
-      "operation_id": "public-api.v1.stock_transfers.show",
-      "method": "GET",
-      "path": "/companies/{company}/stock-transfers/{stock_transfer}",
-      "path_params": [
-        "company",
-        "stock_transfer"
-      ],
-      "command": "factuarea stock-transfers show"
-    },
-    {
-      "operation_id": "public-api.v1.stores.product_links.show",
-      "method": "GET",
-      "path": "/companies/{company}/stores/{store}/product-links/{link}",
-      "path_params": [
-        "company",
-        "store",
-        "link"
-      ],
-      "command": "factuarea stores product-links show"
-    },
-    {
-      "operation_id": "public-api.v1.storefront.availability.show",
-      "method": "GET",
-      "path": "/companies/{company}/storefront/availability",
-      "path_params": [
-        "company"
-      ],
-      "command": "factuarea storefront availability show"
-    },
-    {
-      "operation_id": "public-api.v1.storefront_keys.show",
-      "method": "GET",
-      "path": "/companies/{company}/storefront-keys/{storefront_key}",
-      "path_params": [
-        "company",
-        "storefront_key"
-      ],
-      "command": "factuarea storefront-keys show"
-    },
-    {
-      "operation_id": "public-api.v1.storefront_keys.update",
-      "method": "PATCH",
-      "path": "/companies/{company}/storefront-keys/{storefront_key}",
-      "path_params": [
-        "company",
-        "storefront_key"
-      ],
-      "command": "factuarea storefront-keys update"
-    },
-    {
-      "operation_id": "public-api.v1.storefront.orders.show",
-      "method": "GET",
-      "path": "/companies/{company}/storefront/orders/{order}",
-      "path_params": [
-        "company",
-        "order"
-      ],
-      "command": "factuarea storefront orders show"
-    },
-    {
-      "operation_id": "public-api.v1.storefront.orders.tracking",
-      "method": "GET",
-      "path": "/companies/{company}/storefront/orders/{order}/tracking",
-      "path_params": [
-        "company",
-        "order"
-      ],
-      "command": "factuarea storefront orders tracking"
-    },
-    {
-      "operation_id": "public-api.v1.storefront.products.show",
-      "method": "GET",
-      "path": "/companies/{company}/storefront/products/{product}",
-      "path_params": [
-        "company",
-        "product"
-      ],
-      "command": "factuarea storefront products show"
-    },
-    {
-      "operation_id": "public-api.v1.storefront.sessions.show",
-      "method": "GET",
-      "path": "/companies/{company}/storefront/sessions/{session}",
-      "path_params": [
-        "company",
-        "session"
-      ],
-      "command": "factuarea storefront sessions show"
-    },
-    {
-      "operation_id": "public-api.v1.storefront.sessions.update",
-      "method": "PATCH",
-      "path": "/companies/{company}/storefront/sessions/{session}",
-      "path_params": [
-        "company",
-        "session"
-      ],
-      "command": "factuarea storefront sessions update"
     },
     {
       "operation_id": "public-api.v1.time_corrections.show",
@@ -7795,16 +6861,6 @@
         "company"
       ],
       "command": "factuarea stripe-autoinvoicing authorizations create"
-    },
-    {
-      "operation_id": "public-api.v1.storefront.orders.checkout",
-      "method": "POST",
-      "path": "/companies/{company}/storefront/orders/{order}/checkout",
-      "path_params": [
-        "company",
-        "order"
-      ],
-      "command": "factuarea storefront orders checkout"
     },
     {
       "operation_id": "public-api.v1.tasks.timer.start",
@@ -7911,16 +6967,6 @@
         "account"
       ],
       "command": "factuarea account owner transfer"
-    },
-    {
-      "operation_id": "public-api.v1.delivery_notes.fulfilment_status.transition",
-      "method": "POST",
-      "path": "/companies/{company}/delivery-notes/{delivery_note}/fulfilment-status",
-      "path_params": [
-        "company",
-        "delivery_note"
-      ],
-      "command": "factuarea delivery-notes fulfilment-status transition"
     },
     {
       "operation_id": "public-api.v1.absence-policies.unarchive",
@@ -8084,6 +7130,16 @@
       "command": "factuarea contacts update-customer-profile"
     },
     {
+      "operation_id": "public-api.v1.purchase_invoices.expense_categories.update",
+      "method": "PATCH",
+      "path": "/companies/{company}/purchase-invoices/expense-categories/{expense_category}",
+      "path_params": [
+        "company",
+        "expense_category"
+      ],
+      "command": "factuarea purchase-invoices expense-categories update"
+    },
+    {
       "operation_id": "public-api.v1.products.update_stock",
       "method": "PATCH",
       "path": "/companies/{company}/products/{product}/stock",
@@ -8092,36 +7148,6 @@
         "product"
       ],
       "command": "factuarea products update-stock"
-    },
-    {
-      "operation_id": "public-api.v1.sales_orders.buyer.update",
-      "method": "PATCH",
-      "path": "/companies/{company}/sales-orders/{sales_order}/buyer",
-      "path_params": [
-        "company",
-        "sales_order"
-      ],
-      "command": "factuarea sales-orders buyer update"
-    },
-    {
-      "operation_id": "public-api.v1.sales_orders.shipping_address.update",
-      "method": "PATCH",
-      "path": "/companies/{company}/sales-orders/{sales_order}/shipping-address",
-      "path_params": [
-        "company",
-        "sales_order"
-      ],
-      "command": "factuarea sales-orders shipping-address update"
-    },
-    {
-      "operation_id": "public-api.v1.storefront.orders.buyer_identity.update",
-      "method": "PATCH",
-      "path": "/companies/{company}/storefront/orders/{order}/buyer-identity",
-      "path_params": [
-        "company",
-        "order"
-      ],
-      "command": "factuarea storefront orders buyer-identity update"
     },
     {
       "operation_id": "public-api.v1.contacts.update_supplier_profile",
@@ -8143,6 +7169,16 @@
       "command": "factuarea verifactu settings update"
     },
     {
+      "operation_id": "public-api.v1.packs.images.upload",
+      "method": "POST",
+      "path": "/companies/{company}/packs/{pack}/images",
+      "path_params": [
+        "company",
+        "pack"
+      ],
+      "command": "factuarea packs images upload"
+    },
+    {
       "operation_id": "public-api.v1.products.gallery.upload",
       "method": "POST",
       "path": "/companies/{company}/products/{product}/gallery",
@@ -8151,6 +7187,15 @@
         "product"
       ],
       "command": "factuarea products gallery upload"
+    },
+    {
+      "operation_id": "public-api.v1.pdf_templates.asset_upload",
+      "method": "POST",
+      "path": "/companies/{company}/pdf-templates/assets",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea pdf-templates asset-upload"
     },
     {
       "operation_id": "public-api.v1.time_entries.chain.validate",

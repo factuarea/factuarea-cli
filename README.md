@@ -125,6 +125,8 @@ factuarea purchase-scans stats --json
 factuarea purchase-scan-emails list --paginate --json
 
 # Categorías de gasto para clasificar la conversión (purchase-invoices, no purchase-scans).
+# Por defecto salen las activas; `--status archived` o `--status all` incluyen las archivadas.
+# Para crearlas, renombrarlas, archivarlas y restaurarlas, ver «Gastos» más abajo.
 factuarea purchase-invoices expense-categories --json
 
 # Guarda solo los cambios; sustituye expected_version por la versión observada.
@@ -165,6 +167,55 @@ factuarea purchase-scans convert <uuid> --expected-version 5 --purchase-order-id
 ```bash
 factuarea commands --json | jq '.[] | select(.operation_id | startswith("public-api.v1.purchase_scan"))'
 ```
+
+### Gastos: categorías, bienes de inversión, 130 presentado y libros registro
+
+Cuatro piezas del gasto que antes solo estaban en la aplicación. Los scopes de cada comando salen de `factuarea commands --json`: `purchase_invoices:read|write|delete` para las categorías y los bienes, y `tax_reports:read|write` para la marca del 130 y los libros.
+
+```bash
+# Categorías de gasto: crear, renombrar, archivar y restaurar. Archivar no borra nada: los
+# gastos conservan su categoría y siguen contando en informes y exportaciones, pero ya no
+# se puede asignar a un gasto nuevo ni editado (422 `expense_category_archived`).
+factuarea purchase-invoices expense-categories create --company acme_co --name "Suministros"
+factuarea purchase-invoices expense-categories update --company acme_co <categoría> --name "Suministros de oficina"
+factuarea purchase-invoices expense-categories archive --company acme_co <categoría>
+factuarea purchase-invoices expense-categories restore --company acme_co <categoría>
+factuarea purchase-invoices expense-categories --company acme_co --status archived --json
+
+# Los gastos de una categoría, o los que no tienen ninguna (`none`). Una categoría ajena o
+# inexistente devuelve una página vacía, nunca un error.
+factuarea purchase-invoices list --company acme_co --expense_category_id <categoría> --paginate --json
+
+# Bienes de inversión: alta suelta, con su plan de amortización lineal…
+factuarea fixed-assets create --company acme_co --json \
+  --name "Portátil" --asset-type it_equipment --in-service-from 2026-09-01 \
+  --depreciation-rate 25 --business-use-percent 100 --amortizable-value 1200
+factuarea fixed-assets list --company acme_co --status amortizing --paginate --json
+factuarea fixed-assets show --company acme_co <bien> --json
+
+# …o desde la línea de un gasto: el servidor crea el bien y deduce su valor de la línea.
+# `lines` es una lista de objetos, así que va con el cuerpo completo (-d / --data-file):
+#   "lines": [{ …, "fixed_asset": {"asset_type": "it_equipment", "in_service_from": "2026-09-01",
+#                                  "depreciation_rate": "25.00", "business_use_percent": "100.00"} }]
+factuarea purchase-invoices create --company acme_co --json --data-file gasto.json
+
+# Dar de baja un bien y borrarlo son irreversibles: sin terminal interactiva piden
+# `--confirm <id del bien>`. Un bien con cuotas ya incluidas en un 130 presentado no se borra.
+factuarea fixed-assets dispose --company acme_co <bien> --disposed-on 2026-12-31 --reason sale --sale-amount 600 --confirm <bien>
+factuarea fixed-assets delete --company acme_co <bien> --confirm <bien>
+
+# Modelo 130: marcar un trimestre como presentado, consultarlo y reabrirlo. Factuarea no
+# presenta nada por ti: la marca es tu declaración y lleva la fecha en que presentaste.
+factuarea tax-reports mark-filed --company acme_co --year 2026 --quarter 3 --filed-on 2026-10-20
+factuarea tax-reports filings --company acme_co --year 2026 --json
+factuarea tax-reports reopen-filed --company acme_co --year 2026 --quarter 3
+
+# Libros registro del IVA: resumen y fichero. `book` es issued, received o investment_goods.
+factuarea vat-registers summary --company acme_co received --year 2026 --quarter 3 --accumulated true --json
+factuarea vat-registers export --company acme_co received --year 2026 --quarter 3 --file-format xlsx -o libros-2026-T3.xlsx
+```
+
+Una nota por pieza. Una categoría archivada se restaura con `restore`, y repetir `archive` sobre una ya archivada responde 200 sin cambiar nada. Un gasto con `lines[].fixed_asset` crea el bien al guardarse, y los 422 de dominio de ese bloque traen `line_index` (posición de la línea desde 0). Marcar un trimestre del 130 fija las cuotas de amortización de los bienes hasta ese trimestre, y solo se puede reabrir el último presentado del año. El 130 que devuelve la API (`tax-reports generate-130` y el MCP) lleva la casilla `[02]` ya sumada y sin desglose de amortizaciones: ese desglose solo está en la vista previa de la aplicación web. Con `xlsx`, el fichero de los libros trae las hojas `EXPEDIDAS`, `RECIBIDAS` y `BIENES-INVERSIÓN` (esta, omitida si está vacía) y `book` solo se valida; con `csv`, exporta únicamente el libro pedido.
 
 ### Control horario (workforce)
 
@@ -303,16 +354,16 @@ pasa a viajar en la URL, donde se ve, se registra y se puede auditar; una clave
 que alcanza dos empresas ya no puede acabar escribiendo en la que no era sin que
 quede rastro de a cuál se apuntó.
 
-De las **851** operaciones del contrato que embebe este binario, **770** cuelgan
-del eje de empresa y **64** del eje de cuenta (`/v1/accounts/{account}/…`: la
-cuenta propia, con su equipo, sus NIF, sus webhooks y sus request logs). Otras
-**17** no son de ninguno de los dos: **6** son las operaciones de cuentas
-gestionadas, donde `{account}` es la cuenta GESTIONADA y se trata como recurso;
-**6** son las rutas raíz de provisión e importación (`/v1/accounts`,
-`/v1/accounts/imports…` y `/v1/accounts/provisioning-preview`), sin cuenta en la
-ruta; y las **5** restantes son los catálogos y la identidad de raíz: `/v1/me`,
-`/v1/event-catalog`, `/v1/tax-catalog`, `/v1/payment-methods` y
-`/v1/payroll-export-formats` (6 + 6 + 5 = 17, y 770 + 64 + 17 = 851).
+De las **751** operaciones del contrato, **666** cuelgan del eje de empresa y
+**68** del eje de cuenta (`/v1/accounts/{account}/…`: la cuenta propia, con su
+equipo, sus NIF, sus plazas, sus webhooks y sus request logs). Otras **17** no son de ninguno
+de los dos: **6** son las operaciones de cuentas gestionadas, donde `{account}`
+es la cuenta GESTIONADA y se trata como recurso; **6** son las rutas raíz de
+provisión e importación (`/v1/accounts`, `/v1/accounts/provisioning-preview` y
+`/v1/accounts/imports…`), sin cuenta en la ruta; y las **5** restantes son los
+catálogos y la identidad de raíz: `/v1/me`, `/v1/event-catalog`,
+`/v1/tax-catalog`, `/v1/payment-methods` y `/v1/payroll-export-formats`
+(6 + 6 + 5 = 17, y 666 + 68 + 17 = 751).
 
 Lo que se pasa en ese segmento es el **`id` de la empresa** —el que publica
 `factuarea account show` en `data.scope[].id`—, nunca su NIF ni su nombre. El
@@ -649,6 +700,81 @@ factuarea tasks linked --entity_type sales_order --entity_id <sales_order_id> --
 
 **`task-timers` no es el fichaje de jornada.** El temporizador y las entradas de `tasks time-entries` registran el tiempo dedicado a una tarea, para medirlo y facturarlo; no son el registro de jornada del módulo de control horario (`factuarea time-entries clock-in`, arriba), que tiene su propio scope y su propio registro inalterable.
 
+### Plantillas PDF y presentación de documentos
+
+Los comandos salen del OpenAPI, igual que el resto, y todos cuelgan del eje de
+empresa (`/v1/companies/{company}/…`): la empresa va como primer argumento
+posicional, con `--company` o, si tu credencial alcanza una sola, se resuelve
+sola (ver «La empresa como eje»). Los nuevos, por grupo:
+
+| Grupo | Comandos |
+| --- | --- |
+| `pdf-templates` | `list`, `create`, `find`, `update`, `duplicate`, `archive`, `restore`, `impact`, `publish-revision`, `revision`, `defaults-get`/`defaults-set`, `contact-default-get`/`contact-default-set`, `asset-upload`, `asset-get` |
+| `pdf-commercial-identities` | `list`, `create`, `find`, `update`, `archive`, `restore`, `impact`, `publish-revision`, `revision` |
+| `pdf-template-previews` | `create` |
+| `pdf-artifacts` | `prepare`, `render`, `show`, `download` |
+| `invoices`, `quotes`, `proformas`, `delivery-notes` | `get-presentation`, `assign-presentation`, `list-presentations`, `revise-presentation` |
+| `invoices administrative-revisions` | `index`, `store` |
+| `series` | `get-pdf-template`, `assign-pdf-template` |
+
+`series update` (PATCH) acepta además `--pdf-template-id` o `--null-pdf-template-id`
+(quita la plantilla de la serie), siempre acompañados de
+`--pdf-template-expected-version`.
+
+`quotes accept` y `proformas accept` aceptan la presentación revisada cuando la
+empresa tiene activa la presentación con revisiones (si no, se ignora):
+
+- `--presentation-precondition.<campo>` (los siete campos) es obligatorio en la
+  primera captura: un documento sin captura retenida o editado después de
+  capturarlo. Sale de una vista previa `persisted_draft` (`pdf-template-previews
+  create`), con `purpose` `complete` y `format` `a4`. Sin él, `428
+  pdf_presentation_precondition_required` y no se escribe nada.
+- `--expected-presentation-uuid` es opcional y cita la captura retenida que has
+  revisado; si ya no es la vigente, `409 pdf_presentation_conflict` y nada cambia.
+
+```bash
+factuarea quotes accept acme_co <quote> --expected-presentation-uuid <presentation_uuid> --json
+```
+
+```bash
+factuarea pdf-templates create --company acme_co --name "Factura clásica" --base-preset classic --json
+factuarea pdf-templates asset-upload --company acme_co --file-file logo.png --data '{"kind":"logo"}' --json
+factuarea pdf-templates asset-get acme_co <asset_id> -o logo.png
+factuarea invoices assign-presentation acme_co <uuid> --null-template-id --expected-version 1 --json
+factuarea invoices list-presentations acme_co <uuid> --page 1 --per_page 20 --json
+factuarea delivery-notes get-presentation acme_co <uuid> --json
+```
+
+`examples/document-templates.sh` recorre la receta completa contra un servidor de pruebas (`FACTUAREA_BASE_URL`), sin cuentas reales.
+
+**Cabeceras condicionales.** Las cabeceras que una operación declara en el spec son flags literales (`--if-match`, `--if-none-match`): el valor viaja tal cual, con sus comillas, y un valor vacío es un error de uso. `--show-etag` (en las operaciones que devuelven `ETag`) escribe `etag: <valor>` en **stderr** y no cambia stdout, de modo que se puede encadenar: `ETAG=$(factuarea pdf-templates find --company acme_co <id> --show-etag --json 2>&1 >/dev/null | sed -n 's/^etag: //p')`. Un `If-Match` obsoleto responde `412`; una versión (`expected_version`) obsoleta, `409`; sin ninguna precondición, `428`. El CLI no rellena versiones ni ETags por ti.
+
+**Presencia de campos.** El cuerpo distingue entre campo omitido (no se envía), `null`, vacío (`""`, `[]`), `0` y `false`: todos se envían tal cual si los pasas. Para `null` usa `--null-<campo>` (solo en campos que admiten null) o `null` en `-d`/`--data-file`; un campo requerido y nullable (como `template_id`) se satisface con `--null-template-id`. Los números de `-d`/`--data-file` conservan su literal.
+
+**Descargas binarias.** Una operación binaria (`pdf-artifacts download`, `invoices facturae`, `invoices pdf`…) escribe los bytes exactos a `-o` (PDF, XML, imagen, ZIP):
+
+- `200`: bytes a `-o` (o a stdout si no es un terminal).
+- `202`: aún no está listo; se imprime el JSON de estado y `retry-after: <s>` en stderr, y **no** se crea el fichero. Repite la llamada pasado ese tiempo.
+- `304` (con `--if-none-match`): éxito, sin salida y sin tocar el fichero existente.
+- `pdf-templates asset-get` es dual: según el `Content-Type` de la respuesta escribe la imagen a `-o` o imprime el JSON.
+- Los errores `429`/`503` exponen `retry_after` en el JSON de stderr.
+
+**Paginación por operación.** Solo las operaciones que declaran `starting_after` ofrecen `--paginate` (cursor, NDJSON). Los listados con `page`/`per_page` (plantillas, identidades, historial de presentaciones) hacen **una** petición por llamada; pasa `--page` y `--per_page` tú.
+
+**FACe sin reintento.** `invoices face-submissions submit` y `face-submissions cancel` hacen una sola llamada: ante `429`, `5xx` o un corte de conexión no se repiten, porque una transmisión incierta no debe duplicarse a ciegas. Si falla, consulta `invoices face-submissions list` / `face-submissions show` antes de volver a enviar. El resto de operaciones reintenta `429`/`5xx` conservando el mismo cuerpo y la misma `Idempotency-Key`, y respetando `Retry-After`.
+
+### Sincronizar el spec desde un fichero
+
+El spec embebido (`internal/spec/openapi.json`) se puede tomar de un fichero ya exportado, **copiándolo byte a byte**: sin normalizar ni reserializar, para que su sha256 sea el del origen.
+
+```bash
+make generate-from-file SPEC_FILE=/ruta/al/openapi.json   # cp + go run internal/gen/main.go
+sha256sum internal/spec/openapi.json                       # debe coincidir con el del origen
+factuarea version                                          # muestra los primeros 12 hex del hash embebido
+```
+
+`make generate` y `make generate-dev` sí normalizan (indentan y añaden salto final), porque su fuente es JSON compacto. Tras regenerar, adopta solo `internal/cmd/resources_gen.go`; no se edita a mano.
+
 ### Documentos de control del transporte (DeCA)
 
 Con el módulo **documentos de control** (`transport_documents`, desde el plan Profesional y junto al de albaranes), el CLI expone el documento electrónico de control administrativo (DeCA) del transporte de mercancías por carretera: 17 comandos bajo `factuarea transport-documents`. Los scopes son `transport_documents:read|write|transition|delete`; el PDF de una versión pide `pdfs:read`, y el justificante de emisión `transport_documents:read`, porque contiene el registro de emisión.
@@ -928,4 +1054,4 @@ API pública, SDKs y MCP: [docs.factuarea.com](https://docs.factuarea.com).
 
 MIT.
 
-To discover expense categories for scanner review, run `factuarea purchase-invoices expense-categories`. Use the returned `id` in the `expense_category` field.
+To discover expense categories for scanner review, run `factuarea purchase-invoices expense-categories` (active ones by default; `--status archived` or `--status all` include the archived). Use the returned `id` in the `expense_category` field. To manage them, use `factuarea purchase-invoices expense-categories create`, `update`, `archive` and `restore`; an archived category cannot be assigned to an expense.
