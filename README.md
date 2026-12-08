@@ -217,6 +217,52 @@ factuarea vat-registers export --company acme_co received --year 2026 --quarter 
 
 Una nota por pieza. Una categoría archivada se restaura con `restore`, y repetir `archive` sobre una ya archivada responde 200 sin cambiar nada. Un gasto con `lines[].fixed_asset` crea el bien al guardarse, y los 422 de dominio de ese bloque traen `line_index` (posición de la línea desde 0). Marcar un trimestre del 130 fija las cuotas de amortización de los bienes hasta ese trimestre, y solo se puede reabrir el último presentado del año. El 130 que devuelve la API (`tax-reports generate-130` y el MCP) lleva la casilla `[02]` ya sumada y sin desglose de amortizaciones: ese desglose solo está en la vista previa de la aplicación web. Con `xlsx`, el fichero de los libros trae las hojas `EXPEDIDAS`, `RECIBIDAS` y `BIENES-INVERSIÓN` (esta, omitida si está vacía) y `book` solo se valida; con `csv`, exporta únicamente el libro pedido.
 
+### TicketBAI y LROE de Batuz (Araba, Bizkaia y Gipuzkoa)
+
+Una empresa de territorio foral emite con **TicketBAI** en lugar de VeriFactu: cada factura genera su fichero firmado y encadenado, que se remite a la hacienda de Araba o de Gipuzkoa o, en Bizkaia, al **LROE** de Batuz. Son dos grupos de comandos, `ticketbai` (19 comandos, más `invoices ticketbai-get`) y `lroe` (22), con los scopes `ticketbai:read` y `ticketbai:write`. Una empresa tiene un solo sistema fiscal: activar TicketBAI apaga VeriFactu en la misma operación, y su hacienda competente (`--tax-authority`: `aeat`, `araba`, `bizkaia` o `gipuzkoa`; `navarra` está reservada y no se puede elegir) decide cuál le toca. Un territorio sin licencia o sin salida a producción en la instancia responde `422 ticketbai_not_available`.
+
+```bash
+# Hacienda competente (eje de cuenta) y requisitos de activación de la empresa.
+factuarea companies update <empresa> --account <cuenta> --tax-authority bizkaia
+factuarea ticketbai config --company acme_co --json
+
+# Activar es irreversible y actúa sobre la empresa ENTERA: su id va como argumento posicional
+# (no basta --company) y otra vez en --confirm.
+factuarea ticketbai settings update <empresa> --enabled --signing-mode own_certificate --confirm <empresa>
+
+# Modo tercero: el PDF de la autorización ya prellenado y el registro de su copia firmada
+# (multipart, PDF de hasta 10 MB).
+factuarea ticketbai authorization document --company acme_co -o autorizacion.pdf
+factuarea ticketbai authorization register --company acme_co --file-document autorizacion-firmada.pdf \
+  -d '{"kind":"bizkaia_lroe_representation","signer_name":"Ana Pérez","signer_tax_id":"12345678Z","granted_on":"2026-12-01"}'
+
+# Registros: el de una factura, el listado, el XML firmado y todos los de un periodo en un ZIP.
+factuarea invoices ticketbai-get --company acme_co <factura> --json
+factuarea ticketbai records list --company acme_co --status rejected --paginate --json
+factuarea ticketbai records xml --company acme_co <registro> -o registro.xml
+factuarea ticketbai records xml-archive --company acme_co --from 2026-01-01 --to 2026-03-31 -o registros-T1.zip
+
+# Subsanar un registro rechazado (Zuzendu) es irreversible. `changes` es un objeto: sus campos sueltos
+# tienen flag propia (`--changes.description`, `--changes.regime-keys`…); destinatarios, líneas y
+# rectificación van por -d/--data-file.
+factuarea ticketbai records corrections create --company acme_co <registro> --kind subsanacion \
+  --changes.description "Servicios de consultoría de marzo de 2026" --confirm <registro>
+
+# LROE de Bizkaia: perfil, resumen del libro, anotaciones por revisar, envío y respuesta de Batuz.
+factuarea lroe profile update --company acme_co --model 140 --taxpayer-kind natural_person --auto-send
+factuarea lroe summary --company acme_co --fiscal_year 2026 --json
+factuarea lroe entries list --company acme_co --fiscal_year 2026 --status needs_review --paginate --json
+factuarea lroe entries update --company acme_co <anotación> \
+  -d '{"model":"140","chapter":"2.1","supplement":{"invoice_type":"F1","operation_key_1":"01"}}'
+factuarea lroe entries exclude --company acme_co <anotación> --reason "Factura duplicada de otra ya anotada" --confirm <anotación>
+factuarea lroe cash-receipts-proposals accept <empresa> --confirm <empresa> \
+  -d '{"fiscal_year":2026,"lines":[{"action":"register","counterparty_key":"NIF:B48123450","total":"7250.00"}]}'
+factuarea lroe submissions send <empresa> --model 140 --chapter 1.1 --fiscal-year 2026 --confirm <empresa>
+factuarea lroe submissions file --company acme_co <envío> response -o respuesta-batuz.xml
+```
+
+Enviar, reintentar y conciliar (`lroe submissions send`, `lroe submissions retry` y `lroe reconciliations create`) no esperan a Batuz: responden `202` y el resultado se lee después en el estado de los envíos y de las anotaciones, en los eventos `lroe.batch_processed` y `lroe.entry_rejected` o en tus webhooks. Sin terminal interactiva piden `--confirm` las operaciones irreversibles: activar o desactivar TicketBAI, revocar la autorización, corregir un registro, enviar al LROE, excluir, anular o borrar una anotación y aceptar la propuesta de cobros en metálico. Lo que se confirma es el último identificador de la ruta: el del registro o el de la anotación y, en las que actúan sobre la empresa entera (`settings update`, `authorization revoke`, `submissions send` y `cash-receipts-proposals accept`), el de la empresa, que además va como argumento posicional y no basta con `--company`. Todas llevan `Idempotency-Key`: la CLI genera una por llamada y `--idempotency-key` fija la tuya para repetir la misma operación sin duplicarla. El cuerpo de una anotación manual (`lroe entries create`) y el suplemento de una proyectada (`lroe entries update`) cambian con el modelo y el subcapítulo, así que van por `-d/--data-file`. Las descargas (`xml`, `xml-archive`, `authorization document|file` y `lroe submissions file`) se guardan con `-o`.
+
 ### Control horario (workforce)
 
 El módulo de **control horario** (`control_horario`) viene incluido en el plan
@@ -354,7 +400,7 @@ pasa a viajar en la URL, donde se ve, se registra y se puede auditar; una clave
 que alcanza dos empresas ya no puede acabar escribiendo en la que no era sin que
 quede rastro de a cuál se apuntó.
 
-De las **969** operaciones del contrato, **884** cuelgan del eje de empresa y
+De las **1028** operaciones del contrato, **943** cuelgan del eje de empresa y
 **68** del eje de cuenta (`/v1/accounts/{account}/…`: la cuenta propia, con su
 equipo, sus NIF, sus plazas, sus webhooks y sus request logs). Otras **17** no son de ninguno
 de los dos: **6** son las operaciones de cuentas gestionadas, donde `{account}`
@@ -363,7 +409,7 @@ provisión e importación (`/v1/accounts`, `/v1/accounts/provisioning-preview` y
 `/v1/accounts/imports…`), sin cuenta en la ruta; y las **5** restantes son los
 catálogos y la identidad de raíz: `/v1/me`, `/v1/event-catalog`,
 `/v1/tax-catalog`, `/v1/payment-methods` y `/v1/payroll-export-formats`
-(6 + 6 + 5 = 17, y 884 + 68 + 17 = 969).
+(6 + 6 + 5 = 17, y 943 + 68 + 17 = 1028).
 
 Lo que se pasa en ese segmento es el **`id` de la empresa** —el que publica
 `factuarea account show` en `data.scope[].id`—, nunca su NIF ni su nombre. El

@@ -11,6 +11,140 @@ anteriores (hasta `v0.4.0`) no tienen entrada aquí.
 
 ## [Unreleased]
 
+`internal/spec/openapi.json` embebe el contrato v1 con TicketBAI y el LROE de
+Batuz (DEV-84): **1028 operaciones** en **823 paths** (sha256 `4e9fe527…f236`), y
+`internal/cmd/resources_gen.go` se ha regenerado entero desde él. Frente a la
+`0.14.0` (969 operaciones en 774 paths) son **59 comandos nuevos** y ninguno
+retirado, renombrado ni movido de ruta; **8 comandos existentes** ganan flags o
+valores. El árbol queda en 943 operaciones del eje de empresa, 68 del eje de
+cuenta, 6 de cuentas gestionadas, 6 rutas raíz de provisión e importación y 5
+catálogos e identidad de raíz (943 + 68 + 6 + 6 + 5 = 1028). Los comandos nuevos
+ya van en el manifiesto de `factuarea commands --json`, con su `required_scope` y
+sus marcas.
+
+De los 59, **42** son de DEV-84 (20 de TicketBAI y 22 del LROE) y **17** llegaron a
+`develop` después de la `0.14.0` sin cambio de la CLI: el logo de los contactos,
+regenerar el enlace público de un documento, el XML de VeriFactu y sus
+requerimientos.
+
+Hasta que producción sirva este contrato, `make generate` (que baja el de
+producción) retiraría del binario los comandos aún no desplegados: se regenera con
+`make generate-from-file SPEC_FILE=<contrato>`.
+
+### Añadido
+
+- **TicketBAI: 20 comandos** (Araba, Bizkaia y Gipuzkoa). Scopes `ticketbai:read` y
+  `ticketbai:write`, sobre el módulo de VeriFactu. Una empresa tiene un solo
+  sistema fiscal: activar TicketBAI apaga VeriFactu en la misma operación.
+
+  | Tema | Grupo | Comandos | Scope |
+  | --- | --- | --- | --- |
+  | Activación y estado | `ticketbai` | `config`, `software`, `stats` | `ticketbai:read` |
+  | Activación y estado | `ticketbai` | `settings update` | `ticketbai:write` |
+  | Activación y estado | `ticketbai chain` | `validate` | `ticketbai:read` |
+  | Autorización de envío | `ticketbai authorization` | `show`, `document`, `file` | `ticketbai:read` |
+  | Autorización de envío | `ticketbai authorization` | `register`, `revoke` | `ticketbai:write` |
+  | Registros | `ticketbai records` | `list`, `show`, `xml`, `xml-archive` | `ticketbai:read` |
+  | Registros | `ticketbai records` | `retry`, `retry-blocked` | `ticketbai:write` |
+  | Registros | `invoices` | `ticketbai-get` | `ticketbai:read` |
+  | Correcciones (Zuzendu) | `ticketbai records` | `correctable-data` | `ticketbai:read` |
+  | Correcciones (Zuzendu) | `ticketbai records corrections` | `list` | `ticketbai:read` |
+  | Correcciones (Zuzendu) | `ticketbai records corrections` | `create` | `ticketbai:write` |
+
+  `settings update` (activar o desactivar), `authorization revoke` y `records
+  corrections create` son irreversibles: sin terminal interactiva piden
+  `--confirm`, y en `settings update` y `authorization revoke`, que actúan sobre la
+  empresa entera, el id de la empresa va como argumento posicional (`--company` no
+  lo rellena). `authorization register` es multipart (`--file-document`, PDF de
+  hasta 10 MB, y los campos de texto por `-d`); `authorization document` genera el
+  PDF de la autorización ya prellenado. `records xml`, `records xml-archive` (ZIP de
+  un periodo con `--from` y `--to`), `authorization document` y `authorization file`
+  son descargas binarias: se guardan con `-o`. `changes` de `records corrections
+  create` es un objeto con las claves de `records correctable-data`: sus campos
+  sueltos tienen flag propia (`--changes.invoice-kind`, `--changes.replaces-simplified`,
+  `--changes.multiple-recipients`, `--changes.issued-by`, `--changes.description`,
+  `--changes.regime-keys`, `--changes.withholding` y `--changes.cost-base`) y los
+  destinatarios, las líneas, el desglose y la rectificación (`recipients`, `lines`,
+  `breakdown_details`, `rectification` y `rectified_invoices`) van por `-d/--data-file`.
+
+- **LROE de Batuz (Bizkaia): 22 comandos.** Mismo scope y módulo que TicketBAI.
+
+  | Tema | Grupo | Comandos | Scope |
+  | --- | --- | --- | --- |
+  | Perfil y libro | `lroe profile` | `show` | `ticketbai:read` |
+  | Perfil y libro | `lroe profile` | `update` | `ticketbai:write` |
+  | Perfil y libro | `lroe` | `summary` | `ticketbai:read` |
+  | Perfil y libro | `lroe chapters` | `list` | `ticketbai:read` |
+  | Perfil y libro | `lroe epigraphs` | `list` | `ticketbai:read` |
+  | Anotaciones | `lroe entries` | `list`, `show`, `find-by-source` | `ticketbai:read` |
+  | Anotaciones | `lroe entries` | `create`, `update`, `exclude`, `include`, `annul`, `delete` | `ticketbai:write` |
+  | Cobros en metálico | `lroe cash-receipts-proposals` | `preview` | `ticketbai:read` |
+  | Cobros en metálico | `lroe cash-receipts-proposals` | `accept` | `ticketbai:write` |
+  | Envíos y conciliación | `lroe submissions` | `list`, `show`, `file` | `ticketbai:read` |
+  | Envíos y conciliación | `lroe submissions` | `send`, `retry` | `ticketbai:write` |
+  | Envíos y conciliación | `lroe reconciliations` | `create` | `ticketbai:write` |
+
+  Enviar (`submissions send`), reintentar (`submissions retry`) y conciliar
+  (`reconciliations create`) no esperan a Batuz: responden `202` y el resultado se lee
+  después en el estado de los envíos y de las anotaciones, en los eventos
+  `lroe.batch_processed` y `lroe.entry_rejected` o en los webhooks. `submissions
+  send`, `entries exclude`, `entries annul`, `entries delete` y
+  `cash-receipts-proposals accept` son irreversibles, llevan `Idempotency-Key`
+  obligatoria (la CLI genera una por llamada; `--idempotency-key` fija la tuya) y
+  piden `--confirm` sin terminal interactiva: con el id de la anotación en
+  `entries exclude`, `entries annul` y `entries delete`, y con el id de la empresa en
+  `submissions send` y `cash-receipts-proposals accept`, que actúan sobre la empresa
+  entera y lo exigen además como argumento posicional (`--company` no lo rellena).
+  El cuerpo
+  de `entries create` y `entries update` cambia con el modelo y el subcapítulo
+  (`model` y `chapter`), así que va por `-d/--data-file`, igual que `profile update`
+  con `activities` y `cash-receipts-proposals accept` con `lines`. `submissions
+  file <envío> request|response` descarga lo enviado o lo respondido (`-o`).
+
+- **Otros 17 comandos nuevos del contrato.**
+
+  | Grupo | Comandos | Scope |
+  | --- | --- | --- |
+  | `contacts logo` | `upload`, `accept`, `remove`, `search` | `contacts:write` |
+  | `invoices` | `public-link-regenerate` | `invoices:write` |
+  | `quotes` | `public-link-regenerate` | `quotes:write` |
+  | `proformas` | `public-link-regenerate` | `proformas:write` |
+  | `delivery-notes` | `public-link-regenerate` | `delivery_notes:write` |
+  | `sales-orders` | `public-link-regenerate` | `sales_orders:write` |
+  | `verifactu records` | `xml`, `xml-archive` | `verifactu:read` |
+  | `verifactu events` | `xml` | `verifactu:read` |
+  | `verifactu requirement-remissions` | `list`, `show`, `lines`, `preview` | `verifactu:read` |
+  | `verifactu requirement-remissions` | `create` | `verifactu:write` |
+
+  Regenerar el enlace público de un documento invalida el anterior: es irreversible
+  y pide `--confirm` con el id del documento, igual que `requirement-remissions
+  create`. `records xml`, `records xml-archive` y `events xml` son descargas
+  binarias (`-o`); `requirement-remissions list` y `lines` paginan por cursor.
+
+- **Flags y valores nuevos de comandos que ya existían.**
+  - `companies create` y `companies update`: `--tax-authority`, la hacienda
+    competente de la empresa (`aeat`, `araba`, `bizkaia`, `gipuzkoa`; `navarra`
+    está reservada y no se puede elegir).
+  - `invoices list`: `--ticketbai_status` (`not_applicable`, `pending`,
+    `submitted`, `accepted`, `accepted_with_warnings`, `rejected`, `error`,
+    `blocked` o `corrected`). Las facturas devuelven ahora `fiscal_system` y
+    `ticketbai_status`, y las empresas `tax_authority`.
+  - `account webhooks test` y `webhook-endpoints test-event`: `--type` acepta los
+    eventos `invoice.ticketbai_submitted`, `invoice.ticketbai_failed`,
+    `lroe.batch_processed` y `lroe.entry_rejected`.
+  - `products create` y `products update`: `--barcode`.
+  - `account nif-transfers create`: `--reduce-seats-on-accept` y
+    `--accept-offer-package-loss`.
+
+### Cambiado
+
+- **El generador carga contratos con esquemas recursivos.** `internal/spec/load.go`
+  abre el documento con `IgnoreArrayCircularReferences`: un esquema cuyo hijo es un
+  array de sí mismo (`TicketBaiCorrectableField.item_fields` y
+  `LroeDescriptorField.children`, ambos obligatorios) es un círculo válido, porque
+  el array vacío lo corta, y sin la opción libopenapi lo daba por infinito y
+  `go run internal/gen/main.go` terminaba con `build v3 model` sin generar nada.
+
 ## [0.14.0] - 2026-12-02
 
 `internal/spec/openapi.json` embebe el contrato v1 final del ERP omnicanal: **969

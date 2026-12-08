@@ -53,27 +53,29 @@ make generate-dev
 >
 > El `spec drift-guard` de CI compara lo embebido con el spec vivo, pero es `continue-on-error: true` y trata "develop adelantado a prod" como resultado normal: su verde **no** demuestra paridad con producción. Si necesitas saber qué falta en prod, lee su log.
 
-### Prerrequisito vigente: la superficie del ERP omnicanal
+### Prerrequisito vigente: la superficie de TicketBAI y del LROE
 
 El spec embebido de `internal/spec/openapi.json` está fijado al **contrato
-público final** que incluye el ERP omnicanal: **969 operaciones en 774 paths**
-(sha256 del documento
-`a98bde4ca6f0655ac5881f9001486aa22561a0770818997e9416f3a7a6430ee4`, el que
+público final** que incluye el ERP omnicanal, TicketBAI y el LROE de Batuz:
+**1028 operaciones en 823 paths** (sha256 del documento
+`4e9fe52723a7222b50ba0e8d2a08154db1ff01bf6d2672feeea7beb5705df236`, el que
 muestra `factuarea version` con sus primeros 12 hex; digest canónico
-`48bc6beea682ea62900693aa13aef0569ab5e9e359d6642854ae39b741ed6c37`, el que
-declara `internal/cmd/testdata/v1-command-tree-manifest.json`). La `0.13.0` ya
-publicada embebe 751 operaciones en 596 paths: el delta es **+218** operaciones
-y +178 paths, todo el ERP más la edición de los pagos de un gasto. Frente al
-contrato de 664 operaciones anterior al ERP y al resto de lo publicado desde
-entonces, el delta total es **+305**.
+`9841959961590cfaa761d827303b97bbe0e2ae958256996ce7c41d5655ca01e8`, el que
+declara `internal/cmd/testdata/v1-command-tree-manifest.json`). La `0.14.0` ya
+publicada embebe 969 operaciones en 774 paths: el delta es **+59** operaciones
+y +49 paths (20 de TicketBAI, 22 del LROE y 17 más: el logo de los contactos,
+regenerar el enlace público de un documento, el XML de VeriFactu y sus
+requerimientos). Frente a la `0.13.0` (751 operaciones en 596 paths) el delta es
+**+277**, y frente al contrato de 664 operaciones anterior al ERP y al resto de lo
+publicado desde entonces, **+364**.
 
 **Mientras esa superficie no esté desplegada en producción, `make generate` es
 destructivo**: `https://api.factuarea.com/v1/openapi.json` seguiría sirviendo el
-contrato anterior, así que regenerar contra él retiraría del binario las 218
+contrato anterior, así que regenerar contra él retiraría del binario las 59
 operaciones nuevas. El orden correcto es:
 
-1. desplegar el ERP a producción;
-2. comprobar que el contrato publicado ya declara 969 operaciones
+1. desplegar TicketBAI y el LROE a producción;
+2. comprobar que el contrato publicado ya declara 1028 operaciones
    (`curl -fsSL https://api.factuarea.com/v1/openapi.json | jq '[.paths[] | keys[]] | length'`);
 3. sólo entonces `make generate` (o, con el contrato exportado a mano,
    `make generate-from-file SPEC_FILE=<contrato final>`), y volver a dejar en verde
@@ -85,7 +87,7 @@ operaciones nuevas. El orden correcto es:
    `FACTUAREA_FROZEN_SPEC=<ruta a backend/api.json> go test ./internal/cmd/ -run TestCanonicalDigestReproducesTheFrozenProcedure`;
 5. añadir la entrada del changelog y etiquetar la release.
 
-Si el paso 2 mide menos de 969, **para**: la release se corta con
+Si el paso 2 mide menos de 1028, **para**: la release se corta con
 `make generate-from-file SPEC_FILE=<contrato final>` y el paso 3 se pospone.
 El `spec drift-guard` de CI **no** protege de esto: es `continue-on-error` y su
 rojo es el resultado esperado mientras dure la ventana.
