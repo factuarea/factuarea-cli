@@ -1,12 +1,40 @@
 {
   "$meta": {
-    "source_digest": "48bc6beea682ea62900693aa13aef0569ab5e9e359d6642854ae39b741ed6c37",
-    "measured_commit": "bc0ab2415b",
+    "source_digest": "9841959961590cfaa761d827303b97bbe0e2ae958256996ce7c41d5655ca01e8",
+    "measured_commit": "ef05e23d93",
     "generated_by": "desde la raiz del repo (factuarea), con el documento congelado en backend/api.json:  python3 -c 'import json;O=\"backend/docs/api/v1-command-tree-manifest.json\";m=json.load(open(O))[\"$meta\"];d=json.load(open(\"backend/api.json\"));M=[\"get\",\"post\",\"put\",\"patch\",\"delete\"];ops=[{\"operation_id\":o[\"operationId\"],\"method\":x.upper(),\"path\":p,\"path_params\":[q[\"name\"] for q in o.get(\"parameters\",[]) if q.get(\"in\")==\"path\"],\"command\":\" \".join([\"factuarea\"]+[s.replace(\"_\",\"-\") for s in o[\"operationId\"].removeprefix(\"public-api.v1.\").split(\".\")])} for p,it in d[\"paths\"].items() for x in M if it.get(x) for o in [it[x]]];m[\"operations\"]=len(ops);m[\"paths\"]=len(d[\"paths\"]);json.dump({\"$meta\":m,\"operations\":ops},open(O,\"w\"),indent=2,ensure_ascii=False);open(O,\"a\").write(\"\\n\")'  -- el programa RECONSTRUYE operations[] desde backend/api.json y CONSERVA literalmente $meta.source_digest, $meta.measured_commit y $meta.generated_by del fichero existente, asi que regenerarlo es idempotente. source_digest es el sha256 CANONICO del documento (parsear -> ordenar claves recursivamente -> descartar x-codeSamples -> serializar sin espacios -> sha256; `canonicalize` de ../factuarea-node/scripts/spec-sync.mjs), NUNCA el sha256 crudo del fichero, que para el mismo contrato cambia con el sangrado. NO EDITAR A MANO: el gate ../factuarea-cli/internal/cmd/axis_tree_test.go compara este manifiesto contra el arbol de comandos de la CLI y re-deriva cada `command` desde su `operation_id`.",
-    "operations": 969,
-    "paths": 774
+    "operations": 1028,
+    "paths": 823
   },
   "operations": [
+    {
+      "operation_id": "public-api.v1.lroe.cash_receipts_proposals.preview",
+      "method": "GET",
+      "path": "/companies/{company}/lroe/cash-receipts-proposals",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea lroe cash-receipts-proposals preview"
+    },
+    {
+      "operation_id": "public-api.v1.lroe.cash_receipts_proposals.accept",
+      "method": "POST",
+      "path": "/companies/{company}/lroe/cash-receipts-proposals",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea lroe cash-receipts-proposals accept"
+    },
+    {
+      "operation_id": "public-api.v1.contacts.logo.accept",
+      "method": "POST",
+      "path": "/companies/{company}/contacts/{contact}/logo/accept",
+      "path_params": [
+        "company",
+        "contact"
+      ],
+      "command": "factuarea contacts logo accept"
+    },
     {
       "operation_id": "public-api.v1.account.nif_transfers.accept",
       "method": "POST",
@@ -269,6 +297,16 @@
         "invoice"
       ],
       "command": "factuarea invoices annul"
+    },
+    {
+      "operation_id": "public-api.v1.lroe.entries.annul",
+      "method": "POST",
+      "path": "/companies/{company}/lroe/entries/{entry}/annul",
+      "path_params": [
+        "company",
+        "entry"
+      ],
+      "command": "factuarea lroe entries annul"
     },
     {
       "operation_id": "public-api.v1.managed_accounts.imports.create",
@@ -1940,6 +1978,24 @@
       "command": "factuarea invoices verifactu-create"
     },
     {
+      "operation_id": "public-api.v1.lroe.entries.list",
+      "method": "GET",
+      "path": "/companies/{company}/lroe/entries",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea lroe entries list"
+    },
+    {
+      "operation_id": "public-api.v1.lroe.entries.create",
+      "method": "POST",
+      "path": "/companies/{company}/lroe/entries",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea lroe entries create"
+    },
+    {
       "operation_id": "public-api.v1.account.nif_transfers.list",
       "method": "GET",
       "path": "/accounts/{account}/nif-transfers",
@@ -2217,6 +2273,24 @@
       "command": "factuarea recurring-invoices create"
     },
     {
+      "operation_id": "public-api.v1.verifactu.requirement_remissions.list",
+      "method": "GET",
+      "path": "/companies/{company}/verifactu/requirement-remissions",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea verifactu requirement-remissions list"
+    },
+    {
+      "operation_id": "public-api.v1.verifactu.requirement_remissions.create",
+      "method": "POST",
+      "path": "/companies/{company}/verifactu/requirement-remissions",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea verifactu requirement-remissions create"
+    },
+    {
       "operation_id": "public-api.v1.returns.list",
       "method": "GET",
       "path": "/companies/{company}/returns",
@@ -2483,6 +2557,26 @@
         "company"
       ],
       "command": "factuarea pdf-templates create"
+    },
+    {
+      "operation_id": "public-api.v1.ticketbai.records.corrections.list",
+      "method": "GET",
+      "path": "/companies/{company}/ticketbai/records/{record}/corrections",
+      "path_params": [
+        "company",
+        "record"
+      ],
+      "command": "factuarea ticketbai records corrections list"
+    },
+    {
+      "operation_id": "public-api.v1.ticketbai.records.corrections.create",
+      "method": "POST",
+      "path": "/companies/{company}/ticketbai/records/{record}/corrections",
+      "path_params": [
+        "company",
+        "record"
+      ],
+      "command": "factuarea ticketbai records corrections create"
     },
     {
       "operation_id": "public-api.v1.transport_documents.index",
@@ -2857,6 +2951,36 @@
         "invoice"
       ],
       "command": "factuarea invoices delete"
+    },
+    {
+      "operation_id": "public-api.v1.lroe.entries.show",
+      "method": "GET",
+      "path": "/companies/{company}/lroe/entries/{entry}",
+      "path_params": [
+        "company",
+        "entry"
+      ],
+      "command": "factuarea lroe entries show"
+    },
+    {
+      "operation_id": "public-api.v1.lroe.entries.update",
+      "method": "PATCH",
+      "path": "/companies/{company}/lroe/entries/{entry}",
+      "path_params": [
+        "company",
+        "entry"
+      ],
+      "command": "factuarea lroe entries update"
+    },
+    {
+      "operation_id": "public-api.v1.lroe.entries.delete",
+      "method": "DELETE",
+      "path": "/companies/{company}/lroe/entries/{entry}",
+      "path_params": [
+        "company",
+        "entry"
+      ],
+      "command": "factuarea lroe entries delete"
     },
     {
       "operation_id": "public-api.v1.packs.show",
@@ -3753,6 +3877,15 @@
       "command": "factuarea fixed-assets dispose"
     },
     {
+      "operation_id": "public-api.v1.ticketbai.authorization.file",
+      "method": "GET",
+      "path": "/companies/{company}/ticketbai/authorization/file",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea ticketbai authorization file"
+    },
+    {
       "operation_id": "public-api.v1.contacts.imports.errors",
       "method": "GET",
       "path": "/companies/{company}/contacts/imports/{id}/errors.csv",
@@ -3896,6 +4029,17 @@
         "invoice"
       ],
       "command": "factuarea invoices pdf"
+    },
+    {
+      "operation_id": "public-api.v1.lroe.submissions.file",
+      "method": "GET",
+      "path": "/companies/{company}/lroe/submissions/{submission}/files/{kind}",
+      "path_params": [
+        "company",
+        "submission",
+        "kind"
+      ],
+      "command": "factuarea lroe submissions file"
     },
     {
       "operation_id": "public-api.v1.managed_accounts.imports.template",
@@ -4077,6 +4221,25 @@
       "command": "factuarea tax-reports download"
     },
     {
+      "operation_id": "public-api.v1.ticketbai.records.xml",
+      "method": "GET",
+      "path": "/companies/{company}/ticketbai/records/{record}/xml",
+      "path_params": [
+        "company",
+        "record"
+      ],
+      "command": "factuarea ticketbai records xml"
+    },
+    {
+      "operation_id": "public-api.v1.ticketbai.records.xml_archive",
+      "method": "GET",
+      "path": "/companies/{company}/ticketbai/records/xml-archive",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea ticketbai records xml-archive"
+    },
+    {
       "operation_id": "public-api.v1.transport_documents.issuance_proof",
       "method": "GET",
       "path": "/companies/{company}/transport-documents/{transport_document}/issuance-proof",
@@ -4095,6 +4258,35 @@
         "transport_document"
       ],
       "command": "factuarea transport-documents pdf"
+    },
+    {
+      "operation_id": "public-api.v1.verifactu.events.xml",
+      "method": "GET",
+      "path": "/companies/{company}/verifactu/events/{event}/xml",
+      "path_params": [
+        "company",
+        "event"
+      ],
+      "command": "factuarea verifactu events xml"
+    },
+    {
+      "operation_id": "public-api.v1.verifactu.records.xml",
+      "method": "GET",
+      "path": "/companies/{company}/verifactu/records/{record}/xml",
+      "path_params": [
+        "company",
+        "record"
+      ],
+      "command": "factuarea verifactu records xml"
+    },
+    {
+      "operation_id": "public-api.v1.verifactu.records.xml_archive",
+      "method": "GET",
+      "path": "/companies/{company}/verifactu/records/xml-archive",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea verifactu records xml-archive"
     },
     {
       "operation_id": "public-api.v1.automations.rules.dry_run",
@@ -4174,6 +4366,16 @@
         "account"
       ],
       "command": "factuarea managed-accounts management end"
+    },
+    {
+      "operation_id": "public-api.v1.lroe.entries.exclude",
+      "method": "POST",
+      "path": "/companies/{company}/lroe/entries/{entry}/exclude",
+      "path_params": [
+        "company",
+        "entry"
+      ],
+      "command": "factuarea lroe entries exclude"
     },
     {
       "operation_id": "public-api.v1.invoices.export_excel",
@@ -4286,6 +4488,15 @@
         "company"
       ],
       "command": "factuarea invoices find-by-number"
+    },
+    {
+      "operation_id": "public-api.v1.lroe.entries.find_by_source",
+      "method": "POST",
+      "path": "/companies/{company}/lroe/entries/find-by-source",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea lroe entries find-by-source"
     },
     {
       "operation_id": "public-api.v1.products.find_by_external_id",
@@ -4999,6 +5210,16 @@
       "command": "factuarea invoices stats"
     },
     {
+      "operation_id": "public-api.v1.invoices.ticketbai_get",
+      "method": "GET",
+      "path": "/companies/{company}/invoices/{invoice}/ticketbai",
+      "path_params": [
+        "company",
+        "invoice"
+      ],
+      "command": "factuarea invoices ticketbai-get"
+    },
+    {
       "operation_id": "public-api.v1.companies.issuing_readiness",
       "method": "GET",
       "path": "/accounts/{account}/companies/{company}/issuing-readiness",
@@ -5025,6 +5246,43 @@
         "company"
       ],
       "command": "factuarea products low-stock-report"
+    },
+    {
+      "operation_id": "public-api.v1.lroe.profile.show",
+      "method": "GET",
+      "path": "/companies/{company}/lroe/profile",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea lroe profile show"
+    },
+    {
+      "operation_id": "public-api.v1.lroe.profile.update",
+      "method": "PATCH",
+      "path": "/companies/{company}/lroe/profile",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea lroe profile update"
+    },
+    {
+      "operation_id": "public-api.v1.lroe.submissions.show",
+      "method": "GET",
+      "path": "/companies/{company}/lroe/submissions/{submission}",
+      "path_params": [
+        "company",
+        "submission"
+      ],
+      "command": "factuarea lroe submissions show"
+    },
+    {
+      "operation_id": "public-api.v1.lroe.summary",
+      "method": "GET",
+      "path": "/companies/{company}/lroe/summary",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea lroe summary"
     },
     {
       "operation_id": "public-api.v1.account.show",
@@ -5401,6 +5659,33 @@
       "command": "factuarea stripe-autoinvoicing config update"
     },
     {
+      "operation_id": "public-api.v1.ticketbai.authorization.show",
+      "method": "GET",
+      "path": "/companies/{company}/ticketbai/authorization",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea ticketbai authorization show"
+    },
+    {
+      "operation_id": "public-api.v1.ticketbai.authorization.register",
+      "method": "POST",
+      "path": "/companies/{company}/ticketbai/authorization",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea ticketbai authorization register"
+    },
+    {
+      "operation_id": "public-api.v1.ticketbai.authorization.revoke",
+      "method": "DELETE",
+      "path": "/companies/{company}/ticketbai/authorization",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea ticketbai authorization revoke"
+    },
+    {
       "operation_id": "public-api.v1.tasks.activities.list",
       "method": "GET",
       "path": "/companies/{company}/tasks/{task}/activities",
@@ -5520,6 +5805,43 @@
         "revision"
       ],
       "command": "factuarea pdf-templates revision"
+    },
+    {
+      "operation_id": "public-api.v1.ticketbai.config",
+      "method": "GET",
+      "path": "/companies/{company}/ticketbai/config",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea ticketbai config"
+    },
+    {
+      "operation_id": "public-api.v1.ticketbai.records.correctable_data",
+      "method": "GET",
+      "path": "/companies/{company}/ticketbai/records/{record}/correctable-data",
+      "path_params": [
+        "company",
+        "record"
+      ],
+      "command": "factuarea ticketbai records correctable-data"
+    },
+    {
+      "operation_id": "public-api.v1.ticketbai.software",
+      "method": "GET",
+      "path": "/companies/{company}/ticketbai/software",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea ticketbai software"
+    },
+    {
+      "operation_id": "public-api.v1.ticketbai.stats",
+      "method": "GET",
+      "path": "/companies/{company}/ticketbai/stats",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea ticketbai stats"
     },
     {
       "operation_id": "public-api.v1.time_tracking_settings.show",
@@ -5678,6 +6000,16 @@
         "company"
       ],
       "command": "factuarea warehouses import"
+    },
+    {
+      "operation_id": "public-api.v1.lroe.entries.include",
+      "method": "POST",
+      "path": "/companies/{company}/lroe/entries/{entry}/include",
+      "path_params": [
+        "company",
+        "entry"
+      ],
+      "command": "factuarea lroe entries include"
     },
     {
       "operation_id": "public-api.v1.account.invitations.list",
@@ -6236,6 +6568,24 @@
       "command": "factuarea invoices statuses"
     },
     {
+      "operation_id": "public-api.v1.lroe.chapters.list",
+      "method": "GET",
+      "path": "/companies/{company}/lroe/chapters",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea lroe chapters list"
+    },
+    {
+      "operation_id": "public-api.v1.lroe.submissions.list",
+      "method": "GET",
+      "path": "/companies/{company}/lroe/submissions",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea lroe submissions list"
+    },
+    {
       "operation_id": "public-api.v1.managed_accounts.list",
       "method": "GET",
       "path": "/accounts",
@@ -6510,6 +6860,16 @@
         "recurring_invoice"
       ],
       "command": "factuarea recurring-invoices logs"
+    },
+    {
+      "operation_id": "public-api.v1.verifactu.requirement_remissions.lines",
+      "method": "GET",
+      "path": "/companies/{company}/verifactu/requirement-remissions/{remission}/lines",
+      "path_params": [
+        "company",
+        "remission"
+      ],
+      "command": "factuarea verifactu requirement-remissions lines"
     },
     {
       "operation_id": "public-api.v1.returns.corrective_candidates.list",
@@ -6804,6 +7164,15 @@
       "command": "factuarea tax-reports history"
     },
     {
+      "operation_id": "public-api.v1.ticketbai.records.list",
+      "method": "GET",
+      "path": "/companies/{company}/ticketbai/records",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea ticketbai records list"
+    },
+    {
       "operation_id": "public-api.v1.time_corrections.list",
       "method": "GET",
       "path": "/companies/{company}/time-corrections",
@@ -7096,6 +7465,15 @@
       "command": "factuarea goods-receipts post"
     },
     {
+      "operation_id": "public-api.v1.ticketbai.authorization.document",
+      "method": "POST",
+      "path": "/companies/{company}/ticketbai/authorization/document",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea ticketbai authorization document"
+    },
+    {
       "operation_id": "public-api.v1.pdf_artifacts.prepare",
       "method": "POST",
       "path": "/companies/{company}/pdf-artifacts",
@@ -7222,6 +7600,15 @@
         "recurring_invoice"
       ],
       "command": "factuarea recurring-invoices preview"
+    },
+    {
+      "operation_id": "public-api.v1.verifactu.requirement_remissions.preview",
+      "method": "POST",
+      "path": "/companies/{company}/verifactu/requirement-remissions/preview",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea verifactu requirement-remissions preview"
     },
     {
       "operation_id": "public-api.v1.returns.refund_preview",
@@ -7370,6 +7757,15 @@
       "command": "factuarea stock-transfers receive"
     },
     {
+      "operation_id": "public-api.v1.lroe.reconciliations.create",
+      "method": "POST",
+      "path": "/companies/{company}/lroe/reconciliations",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea lroe reconciliations create"
+    },
+    {
       "operation_id": "public-api.v1.time_entries.manual",
       "method": "POST",
       "path": "/companies/{company}/time-entries/manual",
@@ -7417,6 +7813,56 @@
         "return"
       ],
       "command": "factuarea returns refund"
+    },
+    {
+      "operation_id": "public-api.v1.delivery_notes.public_link_regenerate",
+      "method": "POST",
+      "path": "/companies/{company}/delivery-notes/{delivery_note}/public-link/regenerate",
+      "path_params": [
+        "company",
+        "delivery_note"
+      ],
+      "command": "factuarea delivery-notes public-link-regenerate"
+    },
+    {
+      "operation_id": "public-api.v1.invoices.public_link_regenerate",
+      "method": "POST",
+      "path": "/companies/{company}/invoices/{invoice}/public-link/regenerate",
+      "path_params": [
+        "company",
+        "invoice"
+      ],
+      "command": "factuarea invoices public-link-regenerate"
+    },
+    {
+      "operation_id": "public-api.v1.proformas.public_link_regenerate",
+      "method": "POST",
+      "path": "/companies/{company}/proformas/{proforma}/public-link/regenerate",
+      "path_params": [
+        "company",
+        "proforma"
+      ],
+      "command": "factuarea proformas public-link-regenerate"
+    },
+    {
+      "operation_id": "public-api.v1.quotes.public_link_regenerate",
+      "method": "POST",
+      "path": "/companies/{company}/quotes/{quote}/public-link/regenerate",
+      "path_params": [
+        "company",
+        "quote"
+      ],
+      "command": "factuarea quotes public-link-regenerate"
+    },
+    {
+      "operation_id": "public-api.v1.sales_orders.public_link_regenerate",
+      "method": "POST",
+      "path": "/companies/{company}/sales-orders/{sales_order}/public-link/regenerate",
+      "path_params": [
+        "company",
+        "sales_order"
+      ],
+      "command": "factuarea sales-orders public-link-regenerate"
     },
     {
       "operation_id": "public-api.v1.managed_accounts.claim_tokens.create",
@@ -7515,6 +7961,26 @@
         "return_domain"
       ],
       "command": "factuarea account connect-return-domains delete"
+    },
+    {
+      "operation_id": "public-api.v1.contacts.logo.upload",
+      "method": "POST",
+      "path": "/companies/{company}/contacts/{contact}/logo",
+      "path_params": [
+        "company",
+        "contact"
+      ],
+      "command": "factuarea contacts logo upload"
+    },
+    {
+      "operation_id": "public-api.v1.contacts.logo.remove",
+      "method": "DELETE",
+      "path": "/companies/{company}/contacts/{contact}/logo",
+      "path_params": [
+        "company",
+        "contact"
+      ],
+      "command": "factuarea contacts logo remove"
     },
     {
       "operation_id": "public-api.v1.purchase_orders.lines.update",
@@ -7890,6 +8356,15 @@
       "command": "factuarea account webhooks deliveries retry"
     },
     {
+      "operation_id": "public-api.v1.ticketbai.records.retry_blocked",
+      "method": "POST",
+      "path": "/companies/{company}/ticketbai/records/retry-blocked",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea ticketbai records retry-blocked"
+    },
+    {
       "operation_id": "public-api.v1.verifactu.records.retry_blocked",
       "method": "POST",
       "path": "/companies/{company}/verifactu/records/retry-blocked",
@@ -7897,6 +8372,16 @@
         "company"
       ],
       "command": "factuarea verifactu records retry-blocked"
+    },
+    {
+      "operation_id": "public-api.v1.lroe.submissions.retry",
+      "method": "POST",
+      "path": "/companies/{company}/lroe/submissions/{submission}/retry",
+      "path_params": [
+        "company",
+        "submission"
+      ],
+      "command": "factuarea lroe submissions retry"
     },
     {
       "operation_id": "public-api.v1.purchase_scans.retry",
@@ -7907,6 +8392,16 @@
         "purchase_scan"
       ],
       "command": "factuarea purchase-scans retry"
+    },
+    {
+      "operation_id": "public-api.v1.ticketbai.records.retry",
+      "method": "POST",
+      "path": "/companies/{company}/ticketbai/records/{record}/retry",
+      "path_params": [
+        "company",
+        "record"
+      ],
+      "command": "factuarea ticketbai records retry"
     },
     {
       "operation_id": "public-api.v1.verifactu.events.retry",
@@ -8202,6 +8697,25 @@
       "command": "factuarea contacts search"
     },
     {
+      "operation_id": "public-api.v1.contacts.logo.search",
+      "method": "POST",
+      "path": "/companies/{company}/contacts/{contact}/logo/search",
+      "path_params": [
+        "company",
+        "contact"
+      ],
+      "command": "factuarea contacts logo search"
+    },
+    {
+      "operation_id": "public-api.v1.lroe.epigraphs.list",
+      "method": "GET",
+      "path": "/companies/{company}/lroe/epigraphs",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea lroe epigraphs list"
+    },
+    {
       "operation_id": "public-api.v1.products.search",
       "method": "GET",
       "path": "/companies/{company}/products/search",
@@ -8285,6 +8799,15 @@
         "invoice"
       ],
       "command": "factuarea invoices send-reminder"
+    },
+    {
+      "operation_id": "public-api.v1.lroe.submissions.send",
+      "method": "POST",
+      "path": "/companies/{company}/lroe/submissions/send",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea lroe submissions send"
     },
     {
       "operation_id": "public-api.v1.proformas.send",
@@ -8651,6 +9174,16 @@
       "command": "factuarea monthly-time-record-closes show"
     },
     {
+      "operation_id": "public-api.v1.verifactu.requirement_remissions.show",
+      "method": "GET",
+      "path": "/companies/{company}/verifactu/requirement-remissions/{remission}",
+      "path_params": [
+        "company",
+        "remission"
+      ],
+      "command": "factuarea verifactu requirement-remissions show"
+    },
+    {
       "operation_id": "public-api.v1.employee-seat-offer-redemptions.show",
       "method": "GET",
       "path": "/companies/{company}/employee-seat-offer-redemptions/{id}",
@@ -8799,6 +9332,16 @@
         "session"
       ],
       "command": "factuarea storefront sessions update"
+    },
+    {
+      "operation_id": "public-api.v1.ticketbai.records.show",
+      "method": "GET",
+      "path": "/companies/{company}/ticketbai/records/{record}",
+      "path_params": [
+        "company",
+        "record"
+      ],
+      "command": "factuarea ticketbai records show"
     },
     {
       "operation_id": "public-api.v1.time_corrections.show",
@@ -9279,6 +9822,15 @@
       "command": "factuarea contacts update-supplier-profile"
     },
     {
+      "operation_id": "public-api.v1.ticketbai.settings.update",
+      "method": "PATCH",
+      "path": "/companies/{company}/ticketbai/settings",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea ticketbai settings update"
+    },
+    {
       "operation_id": "public-api.v1.verifactu.settings.update",
       "method": "PATCH",
       "path": "/companies/{company}/verifactu/settings",
@@ -9315,6 +9867,15 @@
         "company"
       ],
       "command": "factuarea pdf-templates asset-upload"
+    },
+    {
+      "operation_id": "public-api.v1.ticketbai.chain.validate",
+      "method": "POST",
+      "path": "/companies/{company}/ticketbai/chain/validate",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea ticketbai chain validate"
     },
     {
       "operation_id": "public-api.v1.time_entries.chain.validate",

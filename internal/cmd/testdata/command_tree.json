@@ -3187,6 +3187,70 @@
       "contact"
     ],
     "binary": false,
+    "command": "factuarea contacts logo remove",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "public-api.v1.contacts.logo.remove",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "contact"
+    ],
+    "binary": false,
+    "command": "factuarea contacts logo upload",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "public-api.v1.contacts.logo.upload",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "contact"
+    ],
+    "binary": false,
+    "command": "factuarea contacts logo accept",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "public-api.v1.contacts.logo.accept",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "contact"
+    ],
+    "binary": false,
+    "command": "factuarea contacts logo search",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "public-api.v1.contacts.logo.search",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "contact"
+    ],
+    "binary": false,
     "command": "factuarea contacts restore",
     "flags": [],
     "irreversible": false,
@@ -4069,6 +4133,22 @@
     "irreversible": false,
     "mutating": true,
     "operation_id": "public-api.v1.delivery_notes.public_link.update",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "delivery_note"
+    ],
+    "binary": false,
+    "command": "factuarea delivery-notes public-link-regenerate",
+    "flags": [],
+    "irreversible": true,
+    "mutating": true,
+    "operation_id": "public-api.v1.delivery_notes.public_link_regenerate",
     "optional_args": {
       "company": "--company"
     },
@@ -5503,6 +5583,10 @@
         "type": "string"
       },
       {
+        "name": "ticketbai_status",
+        "type": "string"
+      },
+      {
         "name": "is_sent",
         "type": "string"
       },
@@ -6448,6 +6532,22 @@
       "invoice"
     ],
     "binary": false,
+    "command": "factuarea invoices public-link-regenerate",
+    "flags": [],
+    "irreversible": true,
+    "mutating": true,
+    "operation_id": "public-api.v1.invoices.public_link_regenerate",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "invoice"
+    ],
+    "binary": false,
     "command": "factuarea invoices reminder-preview",
     "flags": [],
     "irreversible": false,
@@ -6528,6 +6628,22 @@
       "invoice"
     ],
     "binary": false,
+    "command": "factuarea invoices ticketbai-get",
+    "flags": [],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.invoices.ticketbai_get",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "invoice"
+    ],
+    "binary": false,
     "command": "factuarea invoices unschedule",
     "flags": [],
     "irreversible": false,
@@ -6597,6 +6713,452 @@
     "irreversible": true,
     "mutating": true,
     "operation_id": "public-api.v1.invoices.void",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea lroe cash-receipts-proposals preview",
+    "flags": [
+      {
+        "name": "fiscal_year",
+        "type": "integer"
+      }
+    ],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.lroe.cash_receipts_proposals.preview",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea lroe cash-receipts-proposals accept",
+    "flags": [],
+    "irreversible": true,
+    "mutating": true,
+    "operation_id": "public-api.v1.lroe.cash_receipts_proposals.accept",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea lroe chapters list",
+    "flags": [
+      {
+        "name": "model",
+        "type": "string"
+      }
+    ],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.lroe.chapters.list",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea lroe entries list",
+    "flags": [
+      {
+        "name": "model",
+        "type": "string"
+      },
+      {
+        "name": "fiscal_year",
+        "type": "integer"
+      },
+      {
+        "name": "chapter",
+        "type": "string"
+      },
+      {
+        "name": "status",
+        "type": "string"
+      },
+      {
+        "name": "source_type",
+        "type": "string"
+      },
+      {
+        "name": "source_id",
+        "type": "string"
+      },
+      {
+        "name": "submission_id",
+        "type": "string"
+      },
+      {
+        "name": "search",
+        "type": "string"
+      },
+      {
+        "name": "sort",
+        "type": "string"
+      },
+      {
+        "name": "limit",
+        "type": "integer"
+      },
+      {
+        "name": "starting_after",
+        "type": "string"
+      }
+    ],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.lroe.entries.list",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": true
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea lroe entries create",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "public-api.v1.lroe.entries.create",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea lroe entries find-by-source",
+    "flags": [],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.lroe.entries.find_by_source",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "entry"
+    ],
+    "binary": false,
+    "command": "factuarea lroe entries delete",
+    "flags": [],
+    "irreversible": true,
+    "mutating": true,
+    "operation_id": "public-api.v1.lroe.entries.delete",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "entry"
+    ],
+    "binary": false,
+    "command": "factuarea lroe entries show",
+    "flags": [],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.lroe.entries.show",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "entry"
+    ],
+    "binary": false,
+    "command": "factuarea lroe entries update",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "public-api.v1.lroe.entries.update",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "entry"
+    ],
+    "binary": false,
+    "command": "factuarea lroe entries annul",
+    "flags": [],
+    "irreversible": true,
+    "mutating": true,
+    "operation_id": "public-api.v1.lroe.entries.annul",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "entry"
+    ],
+    "binary": false,
+    "command": "factuarea lroe entries exclude",
+    "flags": [],
+    "irreversible": true,
+    "mutating": true,
+    "operation_id": "public-api.v1.lroe.entries.exclude",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "entry"
+    ],
+    "binary": false,
+    "command": "factuarea lroe entries include",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "public-api.v1.lroe.entries.include",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea lroe epigraphs list",
+    "flags": [
+      {
+        "name": "q",
+        "type": "string"
+      },
+      {
+        "name": "model",
+        "type": "string"
+      },
+      {
+        "name": "taxpayer_kind",
+        "type": "string"
+      },
+      {
+        "name": "limit",
+        "type": "integer"
+      }
+    ],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.lroe.epigraphs.list",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea lroe profile show",
+    "flags": [],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.lroe.profile.show",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea lroe profile update",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "public-api.v1.lroe.profile.update",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea lroe reconciliations create",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "public-api.v1.lroe.reconciliations.create",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea lroe submissions list",
+    "flags": [
+      {
+        "name": "model",
+        "type": "string"
+      },
+      {
+        "name": "fiscal_year",
+        "type": "integer"
+      },
+      {
+        "name": "chapter",
+        "type": "string"
+      },
+      {
+        "name": "status",
+        "type": "string"
+      },
+      {
+        "name": "search",
+        "type": "string"
+      },
+      {
+        "name": "limit",
+        "type": "integer"
+      },
+      {
+        "name": "starting_after",
+        "type": "string"
+      }
+    ],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.lroe.submissions.list",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": true
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea lroe submissions send",
+    "flags": [],
+    "irreversible": true,
+    "mutating": true,
+    "operation_id": "public-api.v1.lroe.submissions.send",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "submission"
+    ],
+    "binary": false,
+    "command": "factuarea lroe submissions show",
+    "flags": [],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.lroe.submissions.show",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "submission",
+      "kind"
+    ],
+    "binary": true,
+    "command": "factuarea lroe submissions file",
+    "flags": [],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.lroe.submissions.file",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "submission"
+    ],
+    "binary": false,
+    "command": "factuarea lroe submissions retry",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "public-api.v1.lroe.submissions.retry",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea lroe summary",
+    "flags": [
+      {
+        "name": "fiscal_year",
+        "type": "integer"
+      }
+    ],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.lroe.summary",
     "optional_args": {
       "company": "--company"
     },
@@ -9508,6 +10070,22 @@
       "proforma"
     ],
     "binary": false,
+    "command": "factuarea proformas public-link-regenerate",
+    "flags": [],
+    "irreversible": true,
+    "mutating": true,
+    "operation_id": "public-api.v1.proformas.public_link_regenerate",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "proforma"
+    ],
+    "binary": false,
     "command": "factuarea proformas reject",
     "flags": [],
     "irreversible": false,
@@ -12302,6 +12880,22 @@
       "quote"
     ],
     "binary": false,
+    "command": "factuarea quotes public-link-regenerate",
+    "flags": [],
+    "irreversible": true,
+    "mutating": true,
+    "operation_id": "public-api.v1.quotes.public_link_regenerate",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "quote"
+    ],
+    "binary": false,
     "command": "factuarea quotes reject",
     "flags": [],
     "irreversible": false,
@@ -13997,6 +14591,22 @@
     "irreversible": false,
     "mutating": true,
     "operation_id": "public-api.v1.sales_orders.public_link.update",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "sales_order"
+    ],
+    "binary": false,
+    "command": "factuarea sales-orders public-link-regenerate",
+    "flags": [],
+    "irreversible": true,
+    "mutating": true,
+    "operation_id": "public-api.v1.sales_orders.public_link_regenerate",
     "optional_args": {
       "company": "--company"
     },
@@ -17393,6 +18003,352 @@
   },
   {
     "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea ticketbai authorization revoke",
+    "flags": [
+      {
+        "name": "reason",
+        "type": "string"
+      }
+    ],
+    "irreversible": true,
+    "mutating": true,
+    "operation_id": "public-api.v1.ticketbai.authorization.revoke",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea ticketbai authorization show",
+    "flags": [],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.ticketbai.authorization.show",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea ticketbai authorization register",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "public-api.v1.ticketbai.authorization.register",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": true,
+    "command": "factuarea ticketbai authorization document",
+    "flags": [],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.ticketbai.authorization.document",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": true,
+    "command": "factuarea ticketbai authorization file",
+    "flags": [],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.ticketbai.authorization.file",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea ticketbai chain validate",
+    "flags": [],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.ticketbai.chain.validate",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea ticketbai config",
+    "flags": [],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.ticketbai.config",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea ticketbai records list",
+    "flags": [
+      {
+        "name": "status",
+        "type": "string"
+      },
+      {
+        "name": "kind",
+        "type": "string"
+      },
+      {
+        "name": "territory",
+        "type": "string"
+      },
+      {
+        "name": "invoice_id",
+        "type": "string"
+      },
+      {
+        "name": "from",
+        "type": "string"
+      },
+      {
+        "name": "to",
+        "type": "string"
+      },
+      {
+        "name": "search",
+        "type": "string"
+      },
+      {
+        "name": "limit",
+        "type": "integer"
+      },
+      {
+        "name": "starting_after",
+        "type": "string"
+      },
+      {
+        "name": "ending_before",
+        "type": "string"
+      }
+    ],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.ticketbai.records.list",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": true
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea ticketbai records retry-blocked",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "public-api.v1.ticketbai.records.retry_blocked",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": true,
+    "command": "factuarea ticketbai records xml-archive",
+    "flags": [
+      {
+        "name": "from",
+        "type": "string"
+      },
+      {
+        "name": "to",
+        "type": "string"
+      }
+    ],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.ticketbai.records.xml_archive",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "record"
+    ],
+    "binary": false,
+    "command": "factuarea ticketbai records show",
+    "flags": [],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.ticketbai.records.show",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "record"
+    ],
+    "binary": false,
+    "command": "factuarea ticketbai records correctable-data",
+    "flags": [],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.ticketbai.records.correctable_data",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "record"
+    ],
+    "binary": false,
+    "command": "factuarea ticketbai records corrections list",
+    "flags": [],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.ticketbai.records.corrections.list",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "record"
+    ],
+    "binary": false,
+    "command": "factuarea ticketbai records corrections create",
+    "flags": [],
+    "irreversible": true,
+    "mutating": true,
+    "operation_id": "public-api.v1.ticketbai.records.corrections.create",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "record"
+    ],
+    "binary": false,
+    "command": "factuarea ticketbai records retry",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "public-api.v1.ticketbai.records.retry",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "record"
+    ],
+    "binary": true,
+    "command": "factuarea ticketbai records xml",
+    "flags": [],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.ticketbai.records.xml",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea ticketbai settings update",
+    "flags": [],
+    "irreversible": true,
+    "mutating": true,
+    "operation_id": "public-api.v1.ticketbai.settings.update",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea ticketbai software",
+    "flags": [],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.ticketbai.software",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea ticketbai stats",
+    "flags": [],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.ticketbai.stats",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
       "company",
       "employee"
     ],
@@ -18479,6 +19435,22 @@
   },
   {
     "args": [
+      "company",
+      "event"
+    ],
+    "binary": true,
+    "command": "factuarea verifactu events xml",
+    "flags": [],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.verifactu.events.xml",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
       "company"
     ],
     "binary": false,
@@ -18591,6 +19563,30 @@
   },
   {
     "args": [
+      "company"
+    ],
+    "binary": true,
+    "command": "factuarea verifactu records xml-archive",
+    "flags": [
+      {
+        "name": "from",
+        "type": "string"
+      },
+      {
+        "name": "to",
+        "type": "string"
+      }
+    ],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.verifactu.records.xml_archive",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
       "company",
       "record"
     ],
@@ -18668,6 +19664,22 @@
   },
   {
     "args": [
+      "company",
+      "record"
+    ],
+    "binary": true,
+    "command": "factuarea verifactu records xml",
+    "flags": [],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.verifactu.records.xml",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
       "company"
     ],
     "binary": false,
@@ -18715,6 +19727,113 @@
       "company": "--company"
     },
     "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea verifactu requirement-remissions list",
+    "flags": [
+      {
+        "name": "limit",
+        "type": "integer"
+      },
+      {
+        "name": "starting_after",
+        "type": "string"
+      },
+      {
+        "name": "reference",
+        "type": "string"
+      },
+      {
+        "name": "status",
+        "type": "string"
+      }
+    ],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.verifactu.requirement_remissions.list",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": true
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea verifactu requirement-remissions create",
+    "flags": [],
+    "irreversible": true,
+    "mutating": true,
+    "operation_id": "public-api.v1.verifactu.requirement_remissions.create",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea verifactu requirement-remissions preview",
+    "flags": [],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.verifactu.requirement_remissions.preview",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "remission"
+    ],
+    "binary": false,
+    "command": "factuarea verifactu requirement-remissions show",
+    "flags": [],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.verifactu.requirement_remissions.show",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "remission"
+    ],
+    "binary": false,
+    "command": "factuarea verifactu requirement-remissions lines",
+    "flags": [
+      {
+        "name": "limit",
+        "type": "integer"
+      },
+      {
+        "name": "starting_after",
+        "type": "string"
+      },
+      {
+        "name": "status",
+        "type": "string"
+      }
+    ],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.verifactu.requirement_remissions.lines",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": true
   },
   {
     "args": [

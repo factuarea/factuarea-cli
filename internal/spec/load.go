@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/pb33f/libopenapi"
+	"github.com/pb33f/libopenapi/datamodel"
 	"github.com/pb33f/libopenapi/datamodel/high/base"
 	v3 "github.com/pb33f/libopenapi/datamodel/high/v3"
 	"github.com/pb33f/libopenapi/orderedmap"
@@ -19,7 +20,14 @@ func Load() (ops []Operation, nonConforming []string, err error) {
 
 // LoadFrom extrae las operaciones de un spec dado (Load usa el embebido).
 func LoadFrom(raw []byte) (ops []Operation, nonConforming []string, err error) {
-	doc, err := libopenapi.NewDocument(raw)
+	// Un esquema recursivo cuyo hijo es un ARRAY de sí mismo (`item_fields` de
+	// `TicketBaiCorrectableField`, `children` de `LroeDescriptorField`) es un
+	// círculo válido aunque la propiedad sea obligatoria: el array vacío corta
+	// el bucle. Sin esta opción libopenapi lo da por «infinito» y no construye
+	// el modelo, así que el contrato no se puede cargar ni generar.
+	doc, err := libopenapi.NewDocumentWithConfiguration(raw, &datamodel.DocumentConfiguration{
+		IgnoreArrayCircularReferences: true,
+	})
 	if err != nil {
 		return nil, nil, fmt.Errorf("parse spec: %w", err)
 	}
