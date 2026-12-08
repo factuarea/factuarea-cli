@@ -72,8 +72,19 @@ type genOp struct {
 	ReturnsETag, NoRetry                       bool
 }
 
+// generatedOps devuelve la tabla de operaciones. Se llama muchas veces (al
+// construir el árbol, al resolver la identidad, en las búsquedas de docs...), así
+// que la tabla NO se construye en la función: es una variable de paquete cuyos
+// datos son constantes, y el compilador la deja como datos estáticos en el
+// binario, sin código de inicialización. Un literal dentro de la función se
+// reconstruía entero en cada llamada y, con más de mil operaciones, tardaba
+// minutos en compilar con -race. Cada llamada devuelve una copia superficial de
+// la tabla, para que quien la reordene o reasigne elementos no afecte a las demás.
 func generatedOps() []genOp {
-	return []genOp{
+	return append([]genOp(nil), generatedOpTable...)
+}
+
+var generatedOpTable = []genOp{
 {{- range .}}
 		{
 			OperationID: {{q .OperationID}}, Method: {{q .Method}}, Path: {{q .Path}},
@@ -91,7 +102,6 @@ func generatedOps() []genOp {
 {{end}}
 		},
 {{- end}}
-	}
 }
 {{define "fields"}}{{range .}}{Name: {{q .Name}}, Type: {{q .Type}}, Kind: {{q .Kind}}, Required: {{.Required}}, Nullable: {{.Nullable}}, Enum: []string{ {{range .Enum}}{{q .}}, {{end}} }, Children: []genBodyField{ {{template "fields" .Children}} }}, {{end}}{{end}}
 `))

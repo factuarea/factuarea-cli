@@ -113,10 +113,7 @@ func parseOperationIDs(raw []byte) (map[string]struct{}, error) {
 
 func embeddedOperationIDs(t *testing.T) map[string]struct{} {
 	t.Helper()
-	ops, nonConforming, err := Load()
-	if err != nil {
-		t.Fatalf("Load() del spec embebido falló: %v", err)
-	}
+	ops, nonConforming := loadEmbedded(t)
 	ids := map[string]struct{}{}
 	for _, op := range ops {
 		ids[op.OperationID] = struct{}{}
@@ -132,10 +129,7 @@ const embeddedOperationFloor = 400
 
 // TestEmbeddedSpecHasNoNonConformingOperationIDs mide el censo de operaciones.
 func TestEmbeddedSpecHasNoNonConformingOperationIDs(t *testing.T) {
-	ops, nonConforming, err := Load()
-	if err != nil {
-		t.Fatalf("Load() del spec embebido falló: %v", err)
-	}
+	ops, nonConforming := loadEmbedded(t)
 	if len(nonConforming) != 0 {
 		t.Fatalf("el spec embebido declara %d operationId(s) fuera del espacio de nombres %q: %v. "+
 			"El generador aborta con código distinto de cero ante cualquiera de ellos y no hay lista de "+

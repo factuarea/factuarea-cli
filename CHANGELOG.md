@@ -145,6 +145,19 @@ producción) retiraría del binario los comandos aún no desplegados: se regener
   el array vacío lo corta, y sin la opción libopenapi lo daba por infinito y
   `go run internal/gen/main.go` terminaba con `build v3 model` sin generar nada.
 
+- **La tabla de operaciones generada es un dato estático y la suite de tests parsea
+  el contrato una sola vez.** `internal/cmd/resources_gen.go` declaraba las
+  operaciones como un literal dentro de `generatedOps()`: una función de ~10.000
+  líneas que `go test -race` tardaba unos 12 minutos de CPU en compilar y que se
+  reconstruía entera en cada llamada. El generador (`internal/gen/gen.go`) la emite
+  ahora como la variable de paquete `generatedOpTable` (el compilador la deja como
+  datos estáticos, sin código de inicialización) y `generatedOps()` devuelve una
+  copia superficial de ella; la compilación con `-race` de `internal/cmd` pasa de
+  minutos a 2 s y el manifiesto de `factuarea commands --json` no cambia ni un byte.
+  Los tests de `internal/spec` y de `internal/gen` que solo leen el contrato
+  embebido comparten un único parseo en lugar de uno por prueba (19 parseos de ~11 s
+  cada uno bajo `-race`, que agotaban el límite de 10 minutos del CI de macOS).
+
 ## [0.14.0] - 2026-12-02
 
 `internal/spec/openapi.json` embebe el contrato v1 final del ERP omnicanal: **969
