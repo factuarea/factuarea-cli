@@ -73,7 +73,10 @@ type genOp struct {
 }
 
 func generatedOps() []genOp {
-	return []genOp{
+	return append([]genOp(nil), generatedOpTable...)
+}
+
+var generatedOpTable = []genOp{
 {{- range .}}
 		{
 			OperationID: {{q .OperationID}}, Method: {{q .Method}}, Path: {{q .Path}},
@@ -91,7 +94,6 @@ func generatedOps() []genOp {
 {{end}}
 		},
 {{- end}}
-	}
 }
 {{define "fields"}}{{range .}}{Name: {{q .Name}}, Type: {{q .Type}}, Kind: {{q .Kind}}, Required: {{.Required}}, Nullable: {{.Nullable}}, Enum: []string{ {{range .Enum}}{{q .}}, {{end}} }, Children: []genBodyField{ {{template "fields" .Children}} }}, {{end}}{{end}}
 `))

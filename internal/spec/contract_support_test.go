@@ -163,10 +163,7 @@ func TestNoRetrySignals(t *testing.T) {
 }
 
 func TestRealSpecMarksFaceOperationsNoRetry(t *testing.T) {
-	ops, _, err := Load()
-	if err != nil {
-		t.Fatal(err)
-	}
+	ops, _ := loadEmbedded(t)
 	for _, o := range ops {
 		want := o.OperationID == "public-api.v1.invoices.face_submissions.submit" || o.OperationID == "public-api.v1.face_submissions.cancel"
 		if o.NoRetry != want {

@@ -1123,6 +1123,10 @@
         "type": "string"
       },
       {
+        "name": "source",
+        "type": "string"
+      },
+      {
         "name": "limit",
         "type": "integer"
       },
@@ -3187,6 +3191,70 @@
       "contact"
     ],
     "binary": false,
+    "command": "factuarea contacts logo remove",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "public-api.v1.contacts.logo.remove",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "contact"
+    ],
+    "binary": false,
+    "command": "factuarea contacts logo upload",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "public-api.v1.contacts.logo.upload",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "contact"
+    ],
+    "binary": false,
+    "command": "factuarea contacts logo accept",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "public-api.v1.contacts.logo.accept",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "contact"
+    ],
+    "binary": false,
+    "command": "factuarea contacts logo search",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "public-api.v1.contacts.logo.search",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "contact"
+    ],
+    "binary": false,
     "command": "factuarea contacts restore",
     "flags": [],
     "irreversible": false,
@@ -4069,6 +4137,22 @@
     "irreversible": false,
     "mutating": true,
     "operation_id": "public-api.v1.delivery_notes.public_link.update",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "delivery_note"
+    ],
+    "binary": false,
+    "command": "factuarea delivery-notes public-link-regenerate",
+    "flags": [],
+    "irreversible": true,
+    "mutating": true,
+    "operation_id": "public-api.v1.delivery_notes.public_link_regenerate",
     "optional_args": {
       "company": "--company"
     },
@@ -5627,6 +5711,14 @@
         "type": "string"
       },
       {
+        "name": "is_advance",
+        "type": "boolean"
+      },
+      {
+        "name": "has_pending_advance",
+        "type": "boolean"
+      },
+      {
         "name": "sort",
         "type": "string"
       },
@@ -6063,7 +6155,12 @@
     ],
     "binary": false,
     "command": "factuarea invoices correctives",
-    "flags": [],
+    "flags": [
+      {
+        "name": "include_drafts",
+        "type": "boolean"
+      }
+    ],
     "irreversible": false,
     "mutating": false,
     "operation_id": "public-api.v1.invoices.correctives",
@@ -6437,6 +6534,38 @@
     "irreversible": false,
     "mutating": true,
     "operation_id": "public-api.v1.invoices.public_link_update",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "invoice"
+    ],
+    "binary": false,
+    "command": "factuarea invoices public-link-regenerate",
+    "flags": [],
+    "irreversible": true,
+    "mutating": true,
+    "operation_id": "public-api.v1.invoices.public_link_regenerate",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "invoice"
+    ],
+    "binary": false,
+    "command": "factuarea invoices refunds-create",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "public-api.v1.invoices.refunds_create",
     "optional_args": {
       "company": "--company"
     },
@@ -9508,6 +9637,22 @@
       "proforma"
     ],
     "binary": false,
+    "command": "factuarea proformas public-link-regenerate",
+    "flags": [],
+    "irreversible": true,
+    "mutating": true,
+    "operation_id": "public-api.v1.proformas.public_link_regenerate",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "proforma"
+    ],
+    "binary": false,
     "command": "factuarea proformas reject",
     "flags": [],
     "irreversible": false,
@@ -10687,6 +10832,22 @@
   },
   {
     "args": [
+      "company",
+      "purchase_invoice"
+    ],
+    "binary": false,
+    "command": "factuarea purchase-invoices register-refund",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "public-api.v1.purchase_invoices.register_refund",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
       "company"
     ],
     "binary": false,
@@ -11415,6 +11576,221 @@
     "irreversible": true,
     "mutating": true,
     "operation_id": "public-api.v1.purchase_orders.send",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea purchase-receipts list",
+    "flags": [
+      {
+        "name": "status",
+        "type": "string"
+      },
+      {
+        "name": "issued_from",
+        "type": "string"
+      },
+      {
+        "name": "issued_to",
+        "type": "string"
+      },
+      {
+        "name": "seller_name",
+        "type": "string"
+      },
+      {
+        "name": "external_id",
+        "type": "string"
+      },
+      {
+        "name": "limit",
+        "type": "integer"
+      },
+      {
+        "name": "starting_after",
+        "type": "string"
+      },
+      {
+        "name": "ending_before",
+        "type": "string"
+      }
+    ],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.purchase_receipts.list",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": true
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea purchase-receipts create",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "public-api.v1.purchase_receipts.create",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea purchase-receipts find-by-external-id",
+    "flags": [],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.purchase_receipts.find_by_external_id",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea purchase-receipts itp-summary",
+    "flags": [
+      {
+        "name": "month",
+        "type": "string"
+      }
+    ],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.purchase_receipts.itp_summary",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "purchase_receipt"
+    ],
+    "binary": false,
+    "command": "factuarea purchase-receipts delete",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "public-api.v1.purchase_receipts.delete",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "purchase_receipt"
+    ],
+    "binary": false,
+    "command": "factuarea purchase-receipts show",
+    "flags": [],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.purchase_receipts.show",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "purchase_receipt"
+    ],
+    "binary": false,
+    "command": "factuarea purchase-receipts update",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "public-api.v1.purchase_receipts.update",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "purchase_receipt"
+    ],
+    "binary": false,
+    "command": "factuarea purchase-receipts issue",
+    "flags": [],
+    "irreversible": true,
+    "mutating": true,
+    "operation_id": "public-api.v1.purchase_receipts.issue",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "purchase_receipt"
+    ],
+    "binary": true,
+    "command": "factuarea purchase-receipts pdf",
+    "flags": [
+      {
+        "name": "download",
+        "type": "string"
+      }
+    ],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.purchase_receipts.pdf",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "purchase_receipt"
+    ],
+    "binary": false,
+    "command": "factuarea purchase-receipts sign",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "public-api.v1.purchase_receipts.sign",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "purchase_receipt"
+    ],
+    "binary": false,
+    "command": "factuarea purchase-receipts void",
+    "flags": [],
+    "irreversible": true,
+    "mutating": true,
+    "operation_id": "public-api.v1.purchase_receipts.void",
     "optional_args": {
       "company": "--company"
     },
@@ -12302,6 +12678,22 @@
       "quote"
     ],
     "binary": false,
+    "command": "factuarea quotes public-link-regenerate",
+    "flags": [],
+    "irreversible": true,
+    "mutating": true,
+    "operation_id": "public-api.v1.quotes.public_link_regenerate",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "quote"
+    ],
+    "binary": false,
     "command": "factuarea quotes reject",
     "flags": [],
     "irreversible": false,
@@ -12779,6 +13171,10 @@
       },
       {
         "name": "environment",
+        "type": "string"
+      },
+      {
+        "name": "source",
         "type": "string"
       },
       {
@@ -14008,6 +14404,22 @@
       "sales_order"
     ],
     "binary": false,
+    "command": "factuarea sales-orders public-link-regenerate",
+    "flags": [],
+    "irreversible": true,
+    "mutating": true,
+    "operation_id": "public-api.v1.sales_orders.public_link_regenerate",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "sales_order"
+    ],
+    "binary": false,
     "command": "factuarea sales-orders send",
     "flags": [],
     "irreversible": true,
@@ -14062,6 +14474,471 @@
     "irreversible": false,
     "mutating": true,
     "operation_id": "public-api.v1.sales_orders.shipping_address.update",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea self-billed-invoices list",
+    "flags": [
+      {
+        "name": "limit",
+        "type": "integer"
+      },
+      {
+        "name": "starting_after",
+        "type": "string"
+      },
+      {
+        "name": "ending_before",
+        "type": "string"
+      },
+      {
+        "name": "status",
+        "type": "string"
+      },
+      {
+        "name": "supplier_id",
+        "type": "string"
+      },
+      {
+        "name": "agreement_id",
+        "type": "string"
+      },
+      {
+        "name": "vat_treatment",
+        "type": "string"
+      },
+      {
+        "name": "issued_from",
+        "type": "string"
+      },
+      {
+        "name": "issued_to",
+        "type": "string"
+      },
+      {
+        "name": "number",
+        "type": "string"
+      },
+      {
+        "name": "sort",
+        "type": "string"
+      },
+      {
+        "name": "search",
+        "type": "string"
+      }
+    ],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.self_billed_invoices.list",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": true
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea self-billed-invoices create",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "public-api.v1.self_billed_invoices.create",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea self-billed-invoices find-by-external-id",
+    "flags": [],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.self_billed_invoices.find_by_external_id",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "self_billed_invoice"
+    ],
+    "binary": false,
+    "command": "factuarea self-billed-invoices delete",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "public-api.v1.self_billed_invoices.delete",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "self_billed_invoice"
+    ],
+    "binary": false,
+    "command": "factuarea self-billed-invoices show",
+    "flags": [],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.self_billed_invoices.show",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "self_billed_invoice"
+    ],
+    "binary": false,
+    "command": "factuarea self-billed-invoices update",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "public-api.v1.self_billed_invoices.update",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "self_billed_invoice"
+    ],
+    "binary": false,
+    "command": "factuarea self-billed-invoices acceptance",
+    "flags": [],
+    "irreversible": true,
+    "mutating": true,
+    "operation_id": "public-api.v1.self_billed_invoices.acceptance",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "self_billed_invoice"
+    ],
+    "binary": false,
+    "command": "factuarea self-billed-invoices annul",
+    "flags": [],
+    "irreversible": true,
+    "mutating": true,
+    "operation_id": "public-api.v1.self_billed_invoices.annul",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "self_billed_invoice"
+    ],
+    "binary": false,
+    "command": "factuarea self-billed-invoices issue",
+    "flags": [],
+    "irreversible": true,
+    "mutating": true,
+    "operation_id": "public-api.v1.self_billed_invoices.issue",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "self_billed_invoice"
+    ],
+    "binary": true,
+    "command": "factuarea self-billed-invoices pdf",
+    "flags": [
+      {
+        "name": "download",
+        "type": "string"
+      }
+    ],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.self_billed_invoices.pdf",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "self_billed_invoice"
+    ],
+    "binary": false,
+    "command": "factuarea self-billed-invoices send",
+    "flags": [],
+    "irreversible": true,
+    "mutating": true,
+    "operation_id": "public-api.v1.self_billed_invoices.send",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "self_billed_invoice"
+    ],
+    "binary": false,
+    "command": "factuarea self-billed-invoices verifactu-get",
+    "flags": [],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.self_billed_invoices.verifactu_get",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea self-billing-agreements list",
+    "flags": [
+      {
+        "name": "limit",
+        "type": "integer"
+      },
+      {
+        "name": "starting_after",
+        "type": "string"
+      },
+      {
+        "name": "ending_before",
+        "type": "string"
+      },
+      {
+        "name": "status",
+        "type": "string"
+      },
+      {
+        "name": "supplier_id",
+        "type": "string"
+      },
+      {
+        "name": "effective_on",
+        "type": "string"
+      },
+      {
+        "name": "sort",
+        "type": "string"
+      },
+      {
+        "name": "search",
+        "type": "string"
+      }
+    ],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.self_billing_agreements.list",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": true
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea self-billing-agreements create",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "public-api.v1.self_billing_agreements.create",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "self_billing_agreement"
+    ],
+    "binary": false,
+    "command": "factuarea self-billing-agreements show",
+    "flags": [],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.self_billing_agreements.show",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "self_billing_agreement"
+    ],
+    "binary": false,
+    "command": "factuarea self-billing-agreements update",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "public-api.v1.self_billing_agreements.update",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "self_billing_agreement"
+    ],
+    "binary": true,
+    "command": "factuarea self-billing-agreements document download",
+    "flags": [],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.self_billing_agreements.document.download",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "self_billing_agreement"
+    ],
+    "binary": false,
+    "command": "factuarea self-billing-agreements document upload",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "public-api.v1.self_billing_agreements.document.upload",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "self_billing_agreement"
+    ],
+    "binary": true,
+    "command": "factuarea self-billing-agreements pdf",
+    "flags": [
+      {
+        "name": "download",
+        "type": "boolean"
+      }
+    ],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.self_billing_agreements.pdf",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "self_billing_agreement"
+    ],
+    "binary": false,
+    "command": "factuarea self-billing-agreements revoke",
+    "flags": [],
+    "irreversible": true,
+    "mutating": true,
+    "operation_id": "public-api.v1.self_billing_agreements.revoke",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": true,
+    "command": "factuarea self-billing police-register",
+    "flags": [
+      {
+        "name": "from",
+        "type": "string"
+      },
+      {
+        "name": "to",
+        "type": "string"
+      },
+      {
+        "name": "series_id",
+        "type": "string"
+      }
+    ],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.self_billing.police_register",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea self-billing-settings show",
+    "flags": [],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.self_billing_settings.show",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea self-billing-settings update",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "public-api.v1.self_billing_settings.update",
     "optional_args": {
       "company": "--company"
     },
@@ -18479,6 +19356,22 @@
   },
   {
     "args": [
+      "company",
+      "event"
+    ],
+    "binary": true,
+    "command": "factuarea verifactu events xml",
+    "flags": [],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.verifactu.events.xml",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
       "company"
     ],
     "binary": false,
@@ -18591,6 +19484,30 @@
   },
   {
     "args": [
+      "company"
+    ],
+    "binary": true,
+    "command": "factuarea verifactu records xml-archive",
+    "flags": [
+      {
+        "name": "from",
+        "type": "string"
+      },
+      {
+        "name": "to",
+        "type": "string"
+      }
+    ],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.verifactu.records.xml_archive",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
       "company",
       "record"
     ],
@@ -18668,6 +19585,22 @@
   },
   {
     "args": [
+      "company",
+      "record"
+    ],
+    "binary": true,
+    "command": "factuarea verifactu records xml",
+    "flags": [],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.verifactu.records.xml",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
       "company"
     ],
     "binary": false,
@@ -18715,6 +19648,113 @@
       "company": "--company"
     },
     "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea verifactu requirement-remissions list",
+    "flags": [
+      {
+        "name": "limit",
+        "type": "integer"
+      },
+      {
+        "name": "starting_after",
+        "type": "string"
+      },
+      {
+        "name": "reference",
+        "type": "string"
+      },
+      {
+        "name": "status",
+        "type": "string"
+      }
+    ],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.verifactu.requirement_remissions.list",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": true
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea verifactu requirement-remissions create",
+    "flags": [],
+    "irreversible": true,
+    "mutating": true,
+    "operation_id": "public-api.v1.verifactu.requirement_remissions.create",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea verifactu requirement-remissions preview",
+    "flags": [],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.verifactu.requirement_remissions.preview",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "remission"
+    ],
+    "binary": false,
+    "command": "factuarea verifactu requirement-remissions show",
+    "flags": [],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.verifactu.requirement_remissions.show",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "remission"
+    ],
+    "binary": false,
+    "command": "factuarea verifactu requirement-remissions lines",
+    "flags": [
+      {
+        "name": "limit",
+        "type": "integer"
+      },
+      {
+        "name": "starting_after",
+        "type": "string"
+      },
+      {
+        "name": "status",
+        "type": "string"
+      }
+    ],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.verifactu.requirement_remissions.lines",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": true
   },
   {
     "args": [

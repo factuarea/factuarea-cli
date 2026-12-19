@@ -11,10 +11,7 @@ import (
 )
 
 func TestLoadParsesRealSpec(t *testing.T) {
-	ops, _, err := Load()
-	if err != nil {
-		t.Fatalf("Load: %v", err)
-	}
+	ops, _ := loadEmbedded(t)
 	if len(ops) < 200 {
 		t.Fatalf("expected >=200 operations, got %d", len(ops))
 	}
@@ -69,10 +66,7 @@ func TestLoadParsesRealSpec(t *testing.T) {
 // llegan bien. Si una de estas vuelve a `nil`, el spec ha dejado de declararla
 // (y el comando generado trataría los bytes como JSON).
 func TestBinaryDownloadsComeFromTheSpec(t *testing.T) {
-	ops, _, err := Load()
-	if err != nil {
-		t.Fatalf("Load: %v", err)
-	}
+	ops, _ := loadEmbedded(t)
 	by := map[string]Operation{}
 	for _, o := range ops {
 		by[o.OperationID] = o
@@ -105,10 +99,7 @@ func TestBinaryDownloadsComeFromTheSpec(t *testing.T) {
 }
 
 func TestOverridesFixSeriesDefault(t *testing.T) {
-	ops, _, err := Load()
-	if err != nil {
-		t.Fatalf("Load: %v", err)
-	}
+	ops, _ := loadEmbedded(t)
 	by := map[string]Operation{}
 	for _, o := range ops {
 		by[o.OperationID] = o
@@ -130,10 +121,7 @@ func TestOverridesFixSeriesDefault(t *testing.T) {
 }
 
 func TestNonConformingOperationsAreBaseline(t *testing.T) {
-	_, nonConforming, err := Load()
-	if err != nil {
-		t.Fatalf("Load: %v", err)
-	}
+	_, nonConforming := loadEmbedded(t)
 	var want []string
 	if len(nonConforming) != len(want) || (len(want) > 0 && !reflect.DeepEqual(nonConforming, want)) {
 		t.Fatalf("baseline de no-conformes cambió: got %v, want %v (¿drift? decide conscientemente)", nonConforming, want)
@@ -150,10 +138,7 @@ func TestNonConformingOperationsAreBaseline(t *testing.T) {
 // siendo D5-compatible (multipart de N ficheros bajo el mismo campo): no lo
 // reescribe a la forma literal del diseño.
 func TestPurchaseScanUploadDeclaresFileArray(t *testing.T) {
-	ops, _, err := Load()
-	if err != nil {
-		t.Fatalf("Load: %v", err)
-	}
+	ops, _ := loadEmbedded(t)
 	by := map[string]Operation{}
 	for _, o := range ops {
 		by[o.OperationID] = o
@@ -174,10 +159,7 @@ func TestPurchaseScanUploadDeclaresFileArray(t *testing.T) {
 // cabecera en todo verbo mutador — pero debe reflejar fielmente lo que
 // declara el spec, congelado en `anchors/contract.md` §1.5.
 func TestIdempotencyRequiredFromSpec(t *testing.T) {
-	ops, _, err := Load()
-	if err != nil {
-		t.Fatalf("Load: %v", err)
-	}
+	ops, _ := loadEmbedded(t)
 	by := map[string]Operation{}
 	for _, o := range ops {
 		by[o.OperationID] = o
@@ -210,10 +192,7 @@ func TestIdempotencyRequiredFromSpec(t *testing.T) {
 // escáner resuelven a los grupos y a la acción de la tabla CLI de
 // `design.md` (misma regla que `internal/spec/namespace.go`).
 func TestPurchaseScanOperationsResolve(t *testing.T) {
-	ops, _, err := Load()
-	if err != nil {
-		t.Fatalf("Load: %v", err)
-	}
+	ops, _ := loadEmbedded(t)
 	by := map[string]Operation{}
 	for _, o := range ops {
 		by[o.OperationID] = o
@@ -257,10 +236,7 @@ func TestPurchaseScanOperationsResolve(t *testing.T) {
 }
 
 func TestLoadParsesOperationMetadata(t *testing.T) {
-	ops, _, err := Load()
-	if err != nil {
-		t.Fatalf("Load: %v", err)
-	}
+	ops, _ := loadEmbedded(t)
 	by := map[string]Operation{}
 	for _, o := range ops {
 		by[o.OperationID] = o
@@ -318,10 +294,7 @@ func TestStringExtAndBoolExt(t *testing.T) {
 }
 
 func TestBodyFieldsScalarEnumNested(t *testing.T) {
-	ops, _, err := Load()
-	if err != nil {
-		t.Fatalf("Load: %v", err)
-	}
+	ops, _ := loadEmbedded(t)
 	by := map[string]Operation{}
 	for _, o := range ops {
 		by[o.OperationID] = o
@@ -384,10 +357,7 @@ func TestBodyFieldsScalarEnumNested(t *testing.T) {
 }
 
 func TestBodyFieldsArraysAndMap(t *testing.T) {
-	ops, _, err := Load()
-	if err != nil {
-		t.Fatalf("Load: %v", err)
-	}
+	ops, _ := loadEmbedded(t)
 	by := map[string]Operation{}
 	for _, o := range ops {
 		by[o.OperationID] = o
@@ -434,10 +404,7 @@ func TestBodyFieldsArraysAndMap(t *testing.T) {
 }
 
 func TestBodyFieldsEmptyForNonTypedBody(t *testing.T) {
-	ops, _, err := Load()
-	if err != nil {
-		t.Fatalf("Load: %v", err)
-	}
+	ops, _ := loadEmbedded(t)
 	by := map[string]Operation{}
 	for _, o := range ops {
 		by[o.OperationID] = o
@@ -563,10 +530,7 @@ func TestClassifyFieldUnionIsAFreeTypedScalar(t *testing.T) {
 // TestCustomFieldValuesAreUnionTyped — `value` y `default_value` de los campos
 // personalizados admiten texto, número, booleano, lista o null: su tipo no es "".
 func TestCustomFieldValuesAreUnionTyped(t *testing.T) {
-	ops, _, err := Load()
-	if err != nil {
-		t.Fatalf("Load: %v", err)
-	}
+	ops, _ := loadEmbedded(t)
 	by := map[string]Operation{}
 	for _, o := range ops {
 		by[o.OperationID] = o
@@ -604,10 +568,7 @@ func TestCustomFieldValuesAreUnionTyped(t *testing.T) {
 // `remission_mode` de los ajustes de VERI*FACTU salía sin tipo ni valores
 // permitidos.
 func TestBodyFieldFollowsRefWithSiblingKeywords(t *testing.T) {
-	ops, _, err := Load()
-	if err != nil {
-		t.Fatalf("Load: %v", err)
-	}
+	ops, _ := loadEmbedded(t)
 	by := map[string]Operation{}
 	for _, o := range ops {
 		by[o.OperationID] = o
@@ -632,10 +593,7 @@ func TestBodyFieldFollowsRefWithSiblingKeywords(t *testing.T) {
 // un `enum` sin `type` (el `confirm` de la baja definitiva de tarifas), que no es
 // una unión de tipos.
 func TestBodyFieldTypesAreNeverEmptyExceptUntypedEnums(t *testing.T) {
-	ops, _, err := Load()
-	if err != nil {
-		t.Fatalf("Load: %v", err)
-	}
+	ops, _ := loadEmbedded(t)
 	var walk func(op string, fields []BodyField)
 	walk = func(op string, fields []BodyField) {
 		for _, f := range fields {
