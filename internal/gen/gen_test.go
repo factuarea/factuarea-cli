@@ -2,16 +2,32 @@ package gen
 
 import (
 	"strings"
+	"sync"
 	"testing"
 
 	"github.com/factuarea/factuarea-cli/internal/spec"
 )
 
-func TestGenerateProducesCompilableTable(t *testing.T) {
-	out, _, err := Generate()
-	if err != nil {
-		t.Fatalf("Generate: %v", err)
+var (
+	embeddedGenOnce          sync.Once
+	embeddedGenSrc           []byte
+	embeddedGenNonConforming []string
+	embeddedGenErr           error
+)
+
+func generateEmbedded(t *testing.T) ([]byte, []string) {
+	t.Helper()
+	embeddedGenOnce.Do(func() {
+		embeddedGenSrc, embeddedGenNonConforming, embeddedGenErr = Generate()
+	})
+	if embeddedGenErr != nil {
+		t.Fatalf("Generate: %v", embeddedGenErr)
 	}
+	return embeddedGenSrc, embeddedGenNonConforming
+}
+
+func TestGenerateProducesCompilableTable(t *testing.T) {
+	out, _ := generateEmbedded(t)
 	s := string(out)
 	if !strings.Contains(s, "func generatedOps() []genOp") {
 		t.Fatal("falta generatedOps()")
@@ -126,10 +142,7 @@ func opBlock(t *testing.T, src, id string) string {
 // método, cabeceras condicionales, descarga binaria o dual, multipart, noRetry y
 // campo requerido y nullable. No es un snapshot de la tabla entera.
 func TestGeneratedMetadataOfRepresentativeDocumentTemplateOperations(t *testing.T) {
-	out, nonConforming, err := Generate()
-	if err != nil {
-		t.Fatalf("Generate: %v", err)
-	}
+	out, nonConforming := generateEmbedded(t)
 	if len(nonConforming) > 0 {
 		t.Fatalf("operationId sin namespacear: %v", nonConforming)
 	}

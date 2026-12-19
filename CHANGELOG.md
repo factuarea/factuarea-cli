@@ -11,6 +11,85 @@ anteriores (hasta `v0.4.0`) no tienen entrada aquí.
 
 ## [Unreleased]
 
+## [0.15.0] - 2026-12-19
+
+`internal/spec/openapi.json` embebe el contrato v1 que sirve producción: **1022
+operaciones** en **815 paths** (sha256 `e4705dd7…3b4f`), y
+`internal/cmd/resources_gen.go` se ha regenerado entero desde él. Frente a la
+`0.14.0` (969 operaciones en 774 paths) son **53 comandos nuevos** y ninguno
+retirado, renombrado ni movido de ruta; **17 comandos existentes** ganan flags o
+campos. Los 53 cuelgan del eje de empresa, y el árbol queda en 937 operaciones de
+ese eje, 68 del eje de cuenta, 6 de cuentas gestionadas, 6 rutas raíz de
+provisión e importación y 5 catálogos e identidad de raíz (937 + 68 + 6 + 6 + 5 =
+1022). Los comandos nuevos ya van en el manifiesto de `factuarea commands --json`,
+con su `required_scope` y sus marcas.
+
+### Añadido
+
+- **Autofacturación: 23 comandos.** Facturas que tu empresa emite en nombre de un
+  proveedor, con scopes `self_billing:read` y `self_billing:write`.
+  - `self-billed-invoices` (12): `create`, `update`, `issue`, `send`, `annul`,
+    `delete`, `acceptance` (la decisión del proveedor), `find-by-external-id`,
+    `list`, `show`, `pdf` y `verifactu-get`.
+  - `self-billing-agreements` (8): el acuerdo con cada proveedor, con `create`,
+    `update`, `revoke`, `list`, `show`, `pdf` y `document upload` / `document
+    download` para la copia firmada.
+  - `self-billing-settings show` y `update`, y `self-billing police-register`, que
+    descarga el libro registro de un periodo.
+- **Justificantes de compra: 11 comandos** en `purchase-receipts`, para compras a
+  particulares sin factura: `create`, `update`, `sign`, `issue`, `void`, `delete`,
+  `find-by-external-id`, `list`, `show`, `pdf` e `itp-summary` (el resumen mensual
+  del ITP). Scopes `self_billing:read` y `self_billing:write`.
+- **VeriFactu: 8 comandos.** `verifactu records xml`, `verifactu events xml` y
+  `verifactu records xml-archive` descargan el XML de un registro, el de un evento
+  y el archivo firmado de un periodo. `verifactu requirement-remissions`
+  (`create`, `preview`, `list`, `show` y `lines`) remite a la AEAT los registros NO
+  VERI*FACTU que pide un requerimiento.
+- **Logo de los contactos**: `contacts logo upload`, `search`, `accept` y `remove`
+  (scope `contacts:write`).
+- **Regenerar el enlace público**: `public-link-regenerate` en `invoices`,
+  `quotes`, `proformas`, `delivery-notes` y `sales-orders` sustituye el secreto de
+  un enlace activo; la URL anterior deja de abrir el documento en el acto.
+- **Reembolsos**: `invoices refunds-create` registra la devolución de lo cobrado de
+  más en una factura, y `purchase-invoices register-refund` la de un proveedor
+  sobre un gasto.
+
+Hay 13 operaciones irreversibles nuevas, que sin terminal interactiva piden
+`--confirm <id del recurso>`, y 8 descargas binarias, que se guardan con `-o`:
+los PDF de justificantes, facturas autoemitidas y acuerdos, la copia firmada de un
+acuerdo, el libro registro y los tres XML de VeriFactu.
+
+### Cambiado
+
+- Facturas de anticipo: `invoices create` y `update` ganan `--is-advance` y
+  `--operation-regime` (`general`, `intracomunitaria`, `importacion_exportacion` o
+  `isp`), e `invoices list`, `--is_advance` y `--has_pending_advance`. `invoices
+  update` gana también los campos de rectificación (`--correction-code`,
+  `--correction-nature`, `--correction-reason`, `--correction-type` y
+  `--justification`); `invoices corrective`, `--draft`, e `invoices correctives`,
+  `--include_drafts`.
+- `account request-logs list` y `developers request-logs list` ganan `--source`
+  (`api` o `mcp`).
+- `products create` y `update` ganan `--barcode`, y `account nif-transfers create`,
+  `--accept-offer-package-loss` y `--reduce-seats-on-accept`.
+- `series create` y `series find-by-code` aceptan el tipo de documento
+  `purchase_receipt`, y `pdf-templates create` y `duplicate`, el `--document-kind`
+  `self-billing`. `account webhooks test` y `webhook-endpoints test-event` aceptan
+  los eventos de justificantes (`purchase_receipt.issued`, `.voided`) y de
+  facturas autoemitidas (`self_billed_invoice.issued`, `.accepted`, `.rejected`,
+  `.annulled`).
+- `delivery-notes send` ya no exige `--email`.
+
+### Interno
+
+- **La tabla de operaciones generada es un dato estático y la suite de tests parsea
+  el contrato una sola vez.** `go test ./... -race` agotaba los 10 minutos de
+  `internal/spec` en el CI de macOS. `internal/gen/gen.go` emite ahora la tabla
+  como la variable de paquete `generatedOpTable`, sin código de inicialización, y
+  `generatedOps()` devuelve una copia superficial; los tests de `internal/spec` y
+  de `internal/gen` que solo leen el contrato embebido comparten un único parseo.
+  El manifiesto de `factuarea commands --json` no cambia por ello.
+
 ## [0.14.0] - 2026-12-02
 
 `internal/spec/openapi.json` embebe el contrato v1 final del ERP omnicanal: **969

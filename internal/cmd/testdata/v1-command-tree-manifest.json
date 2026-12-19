@@ -1,12 +1,22 @@
 {
   "$meta": {
-    "source_digest": "48bc6beea682ea62900693aa13aef0569ab5e9e359d6642854ae39b741ed6c37",
-    "measured_commit": "bc0ab2415b",
+    "source_digest": "af90e4a07d3402cf677df11c50fd54c46d779a8ce5cc7422fd0e57e4a9fc33e0",
+    "measured_commit": "eefefcb2e3",
     "generated_by": "desde la raiz del repo (factuarea), con el documento congelado en backend/api.json:  python3 -c 'import json;O=\"backend/docs/api/v1-command-tree-manifest.json\";m=json.load(open(O))[\"$meta\"];d=json.load(open(\"backend/api.json\"));M=[\"get\",\"post\",\"put\",\"patch\",\"delete\"];ops=[{\"operation_id\":o[\"operationId\"],\"method\":x.upper(),\"path\":p,\"path_params\":[q[\"name\"] for q in o.get(\"parameters\",[]) if q.get(\"in\")==\"path\"],\"command\":\" \".join([\"factuarea\"]+[s.replace(\"_\",\"-\") for s in o[\"operationId\"].removeprefix(\"public-api.v1.\").split(\".\")])} for p,it in d[\"paths\"].items() for x in M if it.get(x) for o in [it[x]]];m[\"operations\"]=len(ops);m[\"paths\"]=len(d[\"paths\"]);json.dump({\"$meta\":m,\"operations\":ops},open(O,\"w\"),indent=2,ensure_ascii=False);open(O,\"a\").write(\"\\n\")'  -- el programa RECONSTRUYE operations[] desde backend/api.json y CONSERVA literalmente $meta.source_digest, $meta.measured_commit y $meta.generated_by del fichero existente, asi que regenerarlo es idempotente. source_digest es el sha256 CANONICO del documento (parsear -> ordenar claves recursivamente -> descartar x-codeSamples -> serializar sin espacios -> sha256; `canonicalize` de ../factuarea-node/scripts/spec-sync.mjs), NUNCA el sha256 crudo del fichero, que para el mismo contrato cambia con el sangrado. NO EDITAR A MANO: el gate ../factuarea-cli/internal/cmd/axis_tree_test.go compara este manifiesto contra el arbol de comandos de la CLI y re-deriva cada `command` desde su `operation_id`.",
-    "operations": 969,
-    "paths": 774
+    "operations": 1022,
+    "paths": 815
   },
   "operations": [
+    {
+      "operation_id": "public-api.v1.contacts.logo.accept",
+      "method": "POST",
+      "path": "/companies/{company}/contacts/{contact}/logo/accept",
+      "path_params": [
+        "company",
+        "contact"
+      ],
+      "command": "factuarea contacts logo accept"
+    },
     {
       "operation_id": "public-api.v1.account.nif_transfers.accept",
       "method": "POST",
@@ -269,6 +279,16 @@
         "invoice"
       ],
       "command": "factuarea invoices annul"
+    },
+    {
+      "operation_id": "public-api.v1.self_billed_invoices.annul",
+      "method": "POST",
+      "path": "/companies/{company}/self-billed-invoices/{self_billed_invoice}/annul",
+      "path_params": [
+        "company",
+        "self_billed_invoice"
+      ],
+      "command": "factuarea self-billed-invoices annul"
     },
     {
       "operation_id": "public-api.v1.managed_accounts.imports.create",
@@ -2171,6 +2191,24 @@
       "command": "factuarea purchase-orders create"
     },
     {
+      "operation_id": "public-api.v1.purchase_receipts.list",
+      "method": "GET",
+      "path": "/companies/{company}/purchase-receipts",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea purchase-receipts list"
+    },
+    {
+      "operation_id": "public-api.v1.purchase_receipts.create",
+      "method": "POST",
+      "path": "/companies/{company}/purchase-receipts",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea purchase-receipts create"
+    },
+    {
       "operation_id": "public-api.v1.quotes.list",
       "method": "GET",
       "path": "/companies/{company}/quotes",
@@ -2217,6 +2255,24 @@
       "command": "factuarea recurring-invoices create"
     },
     {
+      "operation_id": "public-api.v1.verifactu.requirement_remissions.list",
+      "method": "GET",
+      "path": "/companies/{company}/verifactu/requirement-remissions",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea verifactu requirement-remissions list"
+    },
+    {
+      "operation_id": "public-api.v1.verifactu.requirement_remissions.create",
+      "method": "POST",
+      "path": "/companies/{company}/verifactu/requirement-remissions",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea verifactu requirement-remissions create"
+    },
+    {
       "operation_id": "public-api.v1.returns.list",
       "method": "GET",
       "path": "/companies/{company}/returns",
@@ -2251,6 +2307,42 @@
         "company"
       ],
       "command": "factuarea sales-orders create"
+    },
+    {
+      "operation_id": "public-api.v1.self_billed_invoices.list",
+      "method": "GET",
+      "path": "/companies/{company}/self-billed-invoices",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea self-billed-invoices list"
+    },
+    {
+      "operation_id": "public-api.v1.self_billed_invoices.create",
+      "method": "POST",
+      "path": "/companies/{company}/self-billed-invoices",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea self-billed-invoices create"
+    },
+    {
+      "operation_id": "public-api.v1.self_billing_agreements.list",
+      "method": "GET",
+      "path": "/companies/{company}/self-billing-agreements",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea self-billing-agreements list"
+    },
+    {
+      "operation_id": "public-api.v1.self_billing_agreements.create",
+      "method": "POST",
+      "path": "/companies/{company}/self-billing-agreements",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea self-billing-agreements create"
     },
     {
       "operation_id": "public-api.v1.series.list",
@@ -3249,6 +3341,36 @@
       "command": "factuarea purchase-orders delete"
     },
     {
+      "operation_id": "public-api.v1.purchase_receipts.show",
+      "method": "GET",
+      "path": "/companies/{company}/purchase-receipts/{purchase_receipt}",
+      "path_params": [
+        "company",
+        "purchase_receipt"
+      ],
+      "command": "factuarea purchase-receipts show"
+    },
+    {
+      "operation_id": "public-api.v1.purchase_receipts.update",
+      "method": "PATCH",
+      "path": "/companies/{company}/purchase-receipts/{purchase_receipt}",
+      "path_params": [
+        "company",
+        "purchase_receipt"
+      ],
+      "command": "factuarea purchase-receipts update"
+    },
+    {
+      "operation_id": "public-api.v1.purchase_receipts.delete",
+      "method": "DELETE",
+      "path": "/companies/{company}/purchase-receipts/{purchase_receipt}",
+      "path_params": [
+        "company",
+        "purchase_receipt"
+      ],
+      "command": "factuarea purchase-receipts delete"
+    },
+    {
       "operation_id": "public-api.v1.quotes.show",
       "method": "GET",
       "path": "/companies/{company}/quotes/{quote}",
@@ -3367,6 +3489,36 @@
         "sales_order"
       ],
       "command": "factuarea sales-orders delete"
+    },
+    {
+      "operation_id": "public-api.v1.self_billed_invoices.show",
+      "method": "GET",
+      "path": "/companies/{company}/self-billed-invoices/{self_billed_invoice}",
+      "path_params": [
+        "company",
+        "self_billed_invoice"
+      ],
+      "command": "factuarea self-billed-invoices show"
+    },
+    {
+      "operation_id": "public-api.v1.self_billed_invoices.update",
+      "method": "PATCH",
+      "path": "/companies/{company}/self-billed-invoices/{self_billed_invoice}",
+      "path_params": [
+        "company",
+        "self_billed_invoice"
+      ],
+      "command": "factuarea self-billed-invoices update"
+    },
+    {
+      "operation_id": "public-api.v1.self_billed_invoices.delete",
+      "method": "DELETE",
+      "path": "/companies/{company}/self-billed-invoices/{self_billed_invoice}",
+      "path_params": [
+        "company",
+        "self_billed_invoice"
+      ],
+      "command": "factuarea self-billed-invoices delete"
     },
     {
       "operation_id": "public-api.v1.delivery_notes.packages.update",
@@ -3996,6 +4148,16 @@
       "command": "factuarea purchase-orders pdf"
     },
     {
+      "operation_id": "public-api.v1.purchase_receipts.pdf",
+      "method": "GET",
+      "path": "/companies/{company}/purchase-receipts/{purchase_receipt}/pdf",
+      "path_params": [
+        "company",
+        "purchase_receipt"
+      ],
+      "command": "factuarea purchase-receipts pdf"
+    },
+    {
       "operation_id": "public-api.v1.purchase_scans.source",
       "method": "GET",
       "path": "/companies/{company}/purchase-scans/{purchase_scan}/source",
@@ -4034,6 +4196,46 @@
         "sales_order"
       ],
       "command": "factuarea sales-orders pdf"
+    },
+    {
+      "operation_id": "public-api.v1.self_billed_invoices.pdf",
+      "method": "GET",
+      "path": "/companies/{company}/self-billed-invoices/{self_billed_invoice}/pdf",
+      "path_params": [
+        "company",
+        "self_billed_invoice"
+      ],
+      "command": "factuarea self-billed-invoices pdf"
+    },
+    {
+      "operation_id": "public-api.v1.self_billing_agreements.document.download",
+      "method": "GET",
+      "path": "/companies/{company}/self-billing-agreements/{self_billing_agreement}/document",
+      "path_params": [
+        "company",
+        "self_billing_agreement"
+      ],
+      "command": "factuarea self-billing-agreements document download"
+    },
+    {
+      "operation_id": "public-api.v1.self_billing_agreements.document.upload",
+      "method": "POST",
+      "path": "/companies/{company}/self-billing-agreements/{self_billing_agreement}/document",
+      "path_params": [
+        "company",
+        "self_billing_agreement"
+      ],
+      "command": "factuarea self-billing-agreements document upload"
+    },
+    {
+      "operation_id": "public-api.v1.self_billing_agreements.pdf",
+      "method": "GET",
+      "path": "/companies/{company}/self-billing-agreements/{self_billing_agreement}/pdf",
+      "path_params": [
+        "company",
+        "self_billing_agreement"
+      ],
+      "command": "factuarea self-billing-agreements pdf"
     },
     {
       "operation_id": "public-api.v1.delivery_notes.shipping_label",
@@ -4095,6 +4297,35 @@
         "transport_document"
       ],
       "command": "factuarea transport-documents pdf"
+    },
+    {
+      "operation_id": "public-api.v1.verifactu.events.xml",
+      "method": "GET",
+      "path": "/companies/{company}/verifactu/events/{event}/xml",
+      "path_params": [
+        "company",
+        "event"
+      ],
+      "command": "factuarea verifactu events xml"
+    },
+    {
+      "operation_id": "public-api.v1.verifactu.records.xml",
+      "method": "GET",
+      "path": "/companies/{company}/verifactu/records/{record}/xml",
+      "path_params": [
+        "company",
+        "record"
+      ],
+      "command": "factuarea verifactu records xml"
+    },
+    {
+      "operation_id": "public-api.v1.verifactu.records.xml_archive",
+      "method": "GET",
+      "path": "/companies/{company}/verifactu/records/xml-archive",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea verifactu records xml-archive"
     },
     {
       "operation_id": "public-api.v1.automations.rules.dry_run",
@@ -4183,6 +4414,15 @@
         "company"
       ],
       "command": "factuarea invoices export-excel"
+    },
+    {
+      "operation_id": "public-api.v1.self_billing.police_register",
+      "method": "GET",
+      "path": "/companies/{company}/self-billing/police-register",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea self-billing police-register"
     },
     {
       "operation_id": "public-api.v1.projects.tasks.export",
@@ -4342,6 +4582,15 @@
       "command": "factuarea purchase-orders find-by-supplier-reference"
     },
     {
+      "operation_id": "public-api.v1.purchase_receipts.find_by_external_id",
+      "method": "POST",
+      "path": "/companies/{company}/purchase-receipts/find-by-external-id",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea purchase-receipts find-by-external-id"
+    },
+    {
       "operation_id": "public-api.v1.quotes.find_by_external_id",
       "method": "POST",
       "path": "/companies/{company}/quotes/find-by-external-id",
@@ -4394,6 +4643,15 @@
         "company"
       ],
       "command": "factuarea sales-orders find-by-external-id"
+    },
+    {
+      "operation_id": "public-api.v1.self_billed_invoices.find_by_external_id",
+      "method": "POST",
+      "path": "/companies/{company}/self-billed-invoices/find-by-external-id",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea self-billed-invoices find-by-external-id"
     },
     {
       "operation_id": "public-api.v1.series.find_by_code",
@@ -5260,6 +5518,15 @@
       "command": "factuarea purchase-orders stats"
     },
     {
+      "operation_id": "public-api.v1.purchase_receipts.itp_summary",
+      "method": "GET",
+      "path": "/companies/{company}/purchase-receipts/itp-summary",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea purchase-receipts itp-summary"
+    },
+    {
       "operation_id": "public-api.v1.purchase_scans.stats",
       "method": "GET",
       "path": "/companies/{company}/purchase-scans/stats",
@@ -5362,6 +5629,34 @@
         "account"
       ],
       "command": "factuarea companies seat-charge-preview"
+    },
+    {
+      "operation_id": "public-api.v1.self_billed_invoices.verifactu_get",
+      "method": "GET",
+      "path": "/companies/{company}/self-billed-invoices/{self_billed_invoice}/verifactu",
+      "path_params": [
+        "company",
+        "self_billed_invoice"
+      ],
+      "command": "factuarea self-billed-invoices verifactu-get"
+    },
+    {
+      "operation_id": "public-api.v1.self_billing_settings.show",
+      "method": "GET",
+      "path": "/companies/{company}/self-billing/settings",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea self-billing-settings show"
+    },
+    {
+      "operation_id": "public-api.v1.self_billing_settings.update",
+      "method": "PATCH",
+      "path": "/companies/{company}/self-billing/settings",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea self-billing-settings update"
     },
     {
       "operation_id": "public-api.v1.series.activities",
@@ -5716,6 +6011,26 @@
         "invoice"
       ],
       "command": "factuarea invoices issue"
+    },
+    {
+      "operation_id": "public-api.v1.purchase_receipts.issue",
+      "method": "POST",
+      "path": "/companies/{company}/purchase-receipts/{purchase_receipt}/issue",
+      "path_params": [
+        "company",
+        "purchase_receipt"
+      ],
+      "command": "factuarea purchase-receipts issue"
+    },
+    {
+      "operation_id": "public-api.v1.self_billed_invoices.issue",
+      "method": "POST",
+      "path": "/companies/{company}/self-billed-invoices/{self_billed_invoice}/issue",
+      "path_params": [
+        "company",
+        "self_billed_invoice"
+      ],
+      "command": "factuarea self-billed-invoices issue"
     },
     {
       "operation_id": "public-api.v1.transport_documents.issue",
@@ -6512,6 +6827,16 @@
       "command": "factuarea recurring-invoices logs"
     },
     {
+      "operation_id": "public-api.v1.verifactu.requirement_remissions.lines",
+      "method": "GET",
+      "path": "/companies/{company}/verifactu/requirement-remissions/{remission}/lines",
+      "path_params": [
+        "company",
+        "remission"
+      ],
+      "command": "factuarea verifactu requirement-remissions lines"
+    },
+    {
       "operation_id": "public-api.v1.returns.corrective_candidates.list",
       "method": "GET",
       "path": "/companies/{company}/returns/{return}/corrective-candidates",
@@ -7224,6 +7549,15 @@
       "command": "factuarea recurring-invoices preview"
     },
     {
+      "operation_id": "public-api.v1.verifactu.requirement_remissions.preview",
+      "method": "POST",
+      "path": "/companies/{company}/verifactu/requirement-remissions/preview",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea verifactu requirement-remissions preview"
+    },
+    {
       "operation_id": "public-api.v1.returns.refund_preview",
       "method": "GET",
       "path": "/companies/{company}/returns/{return}/refund-preview",
@@ -7379,6 +7713,16 @@
       "command": "factuarea time-entries manual"
     },
     {
+      "operation_id": "public-api.v1.self_billed_invoices.acceptance",
+      "method": "POST",
+      "path": "/companies/{company}/self-billed-invoices/{self_billed_invoice}/acceptance",
+      "path_params": [
+        "company",
+        "self_billed_invoice"
+      ],
+      "command": "factuarea self-billed-invoices acceptance"
+    },
+    {
       "operation_id": "public-api.v1.employee-batches.refresh_quote",
       "method": "POST",
       "path": "/companies/{company}/employee-batches/{id}/quote",
@@ -7417,6 +7761,76 @@
         "return"
       ],
       "command": "factuarea returns refund"
+    },
+    {
+      "operation_id": "public-api.v1.delivery_notes.public_link_regenerate",
+      "method": "POST",
+      "path": "/companies/{company}/delivery-notes/{delivery_note}/public-link/regenerate",
+      "path_params": [
+        "company",
+        "delivery_note"
+      ],
+      "command": "factuarea delivery-notes public-link-regenerate"
+    },
+    {
+      "operation_id": "public-api.v1.invoices.public_link_regenerate",
+      "method": "POST",
+      "path": "/companies/{company}/invoices/{invoice}/public-link/regenerate",
+      "path_params": [
+        "company",
+        "invoice"
+      ],
+      "command": "factuarea invoices public-link-regenerate"
+    },
+    {
+      "operation_id": "public-api.v1.proformas.public_link_regenerate",
+      "method": "POST",
+      "path": "/companies/{company}/proformas/{proforma}/public-link/regenerate",
+      "path_params": [
+        "company",
+        "proforma"
+      ],
+      "command": "factuarea proformas public-link-regenerate"
+    },
+    {
+      "operation_id": "public-api.v1.quotes.public_link_regenerate",
+      "method": "POST",
+      "path": "/companies/{company}/quotes/{quote}/public-link/regenerate",
+      "path_params": [
+        "company",
+        "quote"
+      ],
+      "command": "factuarea quotes public-link-regenerate"
+    },
+    {
+      "operation_id": "public-api.v1.sales_orders.public_link_regenerate",
+      "method": "POST",
+      "path": "/companies/{company}/sales-orders/{sales_order}/public-link/regenerate",
+      "path_params": [
+        "company",
+        "sales_order"
+      ],
+      "command": "factuarea sales-orders public-link-regenerate"
+    },
+    {
+      "operation_id": "public-api.v1.invoices.refunds_create",
+      "method": "POST",
+      "path": "/companies/{company}/invoices/{invoice}/refunds",
+      "path_params": [
+        "company",
+        "invoice"
+      ],
+      "command": "factuarea invoices refunds-create"
+    },
+    {
+      "operation_id": "public-api.v1.purchase_invoices.register_refund",
+      "method": "POST",
+      "path": "/companies/{company}/purchase-invoices/{purchase_invoice}/refunds",
+      "path_params": [
+        "company",
+        "purchase_invoice"
+      ],
+      "command": "factuarea purchase-invoices register-refund"
     },
     {
       "operation_id": "public-api.v1.managed_accounts.claim_tokens.create",
@@ -7515,6 +7929,26 @@
         "return_domain"
       ],
       "command": "factuarea account connect-return-domains delete"
+    },
+    {
+      "operation_id": "public-api.v1.contacts.logo.upload",
+      "method": "POST",
+      "path": "/companies/{company}/contacts/{contact}/logo",
+      "path_params": [
+        "company",
+        "contact"
+      ],
+      "command": "factuarea contacts logo upload"
+    },
+    {
+      "operation_id": "public-api.v1.contacts.logo.remove",
+      "method": "DELETE",
+      "path": "/companies/{company}/contacts/{contact}/logo",
+      "path_params": [
+        "company",
+        "contact"
+      ],
+      "command": "factuarea contacts logo remove"
     },
     {
       "operation_id": "public-api.v1.purchase_orders.lines.update",
@@ -8093,6 +8527,16 @@
       "command": "factuarea account nif-transfers revoke"
     },
     {
+      "operation_id": "public-api.v1.self_billing_agreements.revoke",
+      "method": "POST",
+      "path": "/companies/{company}/self-billing-agreements/{self_billing_agreement}/revoke",
+      "path_params": [
+        "company",
+        "self_billing_agreement"
+      ],
+      "command": "factuarea self-billing-agreements revoke"
+    },
+    {
       "operation_id": "public-api.v1.storefront_keys.revoke",
       "method": "POST",
       "path": "/companies/{company}/storefront-keys/{storefront_key}/revoke",
@@ -8200,6 +8644,16 @@
         "company"
       ],
       "command": "factuarea contacts search"
+    },
+    {
+      "operation_id": "public-api.v1.contacts.logo.search",
+      "method": "POST",
+      "path": "/companies/{company}/contacts/{contact}/logo/search",
+      "path_params": [
+        "company",
+        "contact"
+      ],
+      "command": "factuarea contacts logo search"
     },
     {
       "operation_id": "public-api.v1.products.search",
@@ -8335,6 +8789,16 @@
         "sales_order"
       ],
       "command": "factuarea sales-orders send"
+    },
+    {
+      "operation_id": "public-api.v1.self_billed_invoices.send",
+      "method": "POST",
+      "path": "/companies/{company}/self-billed-invoices/{self_billed_invoice}/send",
+      "path_params": [
+        "company",
+        "self_billed_invoice"
+      ],
+      "command": "factuarea self-billed-invoices send"
     },
     {
       "operation_id": "public-api.v1.stock_transfers.send",
@@ -8651,6 +9115,16 @@
       "command": "factuarea monthly-time-record-closes show"
     },
     {
+      "operation_id": "public-api.v1.verifactu.requirement_remissions.show",
+      "method": "GET",
+      "path": "/companies/{company}/verifactu/requirement-remissions/{remission}",
+      "path_params": [
+        "company",
+        "remission"
+      ],
+      "command": "factuarea verifactu requirement-remissions show"
+    },
+    {
       "operation_id": "public-api.v1.employee-seat-offer-redemptions.show",
       "method": "GET",
       "path": "/companies/{company}/employee-seat-offer-redemptions/{id}",
@@ -8669,6 +9143,26 @@
         "id"
       ],
       "command": "factuarea gestoria-seat-offer-redemptions show"
+    },
+    {
+      "operation_id": "public-api.v1.self_billing_agreements.show",
+      "method": "GET",
+      "path": "/companies/{company}/self-billing-agreements/{self_billing_agreement}",
+      "path_params": [
+        "company",
+        "self_billing_agreement"
+      ],
+      "command": "factuarea self-billing-agreements show"
+    },
+    {
+      "operation_id": "public-api.v1.self_billing_agreements.update",
+      "method": "PATCH",
+      "path": "/companies/{company}/self-billing-agreements/{self_billing_agreement}",
+      "path_params": [
+        "company",
+        "self_billing_agreement"
+      ],
+      "command": "factuarea self-billing-agreements update"
     },
     {
       "operation_id": "public-api.v1.stock_availability.show",
@@ -8880,6 +9374,16 @@
         "delivery_note"
       ],
       "command": "factuarea delivery-notes sign"
+    },
+    {
+      "operation_id": "public-api.v1.purchase_receipts.sign",
+      "method": "POST",
+      "path": "/companies/{company}/purchase-receipts/{purchase_receipt}/sign",
+      "path_params": [
+        "company",
+        "purchase_receipt"
+      ],
+      "command": "factuarea purchase-receipts sign"
     },
     {
       "operation_id": "public-api.v1.recurring_invoices.skip",
@@ -9371,6 +9875,16 @@
         "invoice"
       ],
       "command": "factuarea invoices void"
+    },
+    {
+      "operation_id": "public-api.v1.purchase_receipts.void",
+      "method": "POST",
+      "path": "/companies/{company}/purchase-receipts/{purchase_receipt}/void",
+      "path_params": [
+        "company",
+        "purchase_receipt"
+      ],
+      "command": "factuarea purchase-receipts void"
     }
   ]
 }

@@ -53,42 +53,37 @@ make generate-dev
 >
 > El `spec drift-guard` de CI compara lo embebido con el spec vivo, pero es `continue-on-error: true` y trata "develop adelantado a prod" como resultado normal: su verde **no** demuestra paridad con producción. Si necesitas saber qué falta en prod, lee su log.
 
-### Prerrequisito vigente: la superficie del ERP omnicanal
+### Contrato embebido
 
-El spec embebido de `internal/spec/openapi.json` está fijado al **contrato
-público final** que incluye el ERP omnicanal: **969 operaciones en 774 paths**
-(sha256 del documento
-`a98bde4ca6f0655ac5881f9001486aa22561a0770818997e9416f3a7a6430ee4`, el que
+El spec embebido de `internal/spec/openapi.json` está fijado al contrato que
+sirve producción: **1022 operaciones en 815 paths** (sha256 del documento
+`e4705dd7bdba21380a3fbcb8c31bee8cca86a1916e228a84f97b818c49923b4f`, el que
 muestra `factuarea version` con sus primeros 12 hex; digest canónico
-`48bc6beea682ea62900693aa13aef0569ab5e9e359d6642854ae39b741ed6c37`, el que
-declara `internal/cmd/testdata/v1-command-tree-manifest.json`). La `0.13.0` ya
-publicada embebe 751 operaciones en 596 paths: el delta es **+218** operaciones
-y +178 paths, todo el ERP más la edición de los pagos de un gasto. Frente al
-contrato de 664 operaciones anterior al ERP y al resto de lo publicado desde
-entonces, el delta total es **+305**.
+`af90e4a07d3402cf677df11c50fd54c46d779a8ce5cc7422fd0e57e4a9fc33e0`, el que
+declara `internal/cmd/testdata/v1-command-tree-manifest.json`). La `0.14.0`
+embebe 969 operaciones en 774 paths: el delta es **+53** operaciones y ninguna
+retirada.
 
-**Mientras esa superficie no esté desplegada en producción, `make generate` es
-destructivo**: `https://api.factuarea.com/v1/openapi.json` seguiría sirviendo el
-contrato anterior, así que regenerar contra él retiraría del binario las 218
-operaciones nuevas. El orden correcto es:
+`make generate` baja el contrato de producción: si producción sirve menos de lo
+que ya embebe el binario, regenerar contra él retira comandos. El orden es:
 
-1. desplegar el ERP a producción;
-2. comprobar que el contrato publicado ya declara 969 operaciones
-   (`curl -fsSL https://api.factuarea.com/v1/openapi.json | jq '[.paths[] | keys[]] | length'`);
-3. sólo entonces `make generate` (o, con el contrato exportado a mano,
-   `make generate-from-file SPEC_FILE=<contrato final>`), y volver a dejar en verde
-   el contraste del árbol con
+1. comprobar el recuento del contrato publicado
+   (`curl -fsSL https://api.factuarea.com/v1/openapi.json | jq '[.paths[] | keys[]] | length'`)
+   y que no baja del embebido;
+2. `make generate` (o, con el contrato exportado a mano,
+   `make generate-from-file SPEC_FILE=<contrato>`), y volver a dejar en verde el
+   contraste del árbol con
    `go test ./internal/cmd/ -run TestCommandTreeMatchesGolden -update-command-tree`;
-4. copiar tal cual `backend/docs/api/v1-command-tree-manifest.json` del repo del
-   backend a `internal/cmd/testdata/v1-command-tree-manifest.json` y, con el
-   contrato final a mano, medir su digest:
-   `FACTUAREA_FROZEN_SPEC=<ruta a backend/api.json> go test ./internal/cmd/ -run TestCanonicalDigestReproducesTheFrozenProcedure`;
+3. copiar tal cual `backend/docs/api/v1-command-tree-manifest.json` de `main` del
+   repo del backend a `internal/cmd/testdata/v1-command-tree-manifest.json` y,
+   con el contrato a mano, medir su digest:
+   `FACTUAREA_FROZEN_SPEC=<ruta al contrato> go test ./internal/cmd/ -run TestCanonicalDigestReproducesTheFrozenProcedure`;
+4. ajustar los recuentos fijados (`erpWaveOperations`,
+   `commandTreeOperationsFrozen` y las cifras de ejes del README);
 5. añadir la entrada del changelog y etiquetar la release.
 
-Si el paso 2 mide menos de 969, **para**: la release se corta con
-`make generate-from-file SPEC_FILE=<contrato final>` y el paso 3 se pospone.
-El `spec drift-guard` de CI **no** protege de esto: es `continue-on-error` y su
-rojo es el resultado esperado mientras dure la ventana.
+El `spec drift-guard` de CI es `continue-on-error`: su verde no demuestra
+paridad con producción.
 
 ## Fase 2 (pendiente)
 
