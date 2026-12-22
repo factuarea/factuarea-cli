@@ -50,7 +50,7 @@ func buildGeneratedCommand(op genOp) *cobra.Command {
 	long += bodyFieldsHelp(op)
 	if op.Body != nil && op.Body.Kind == "multipart" {
 		long += "\n\nSubida multipart: pasa el fichero con --file-<campo> y los" +
-			" campos de texto con --data como objeto JSON plano. En lotes, repite --file-<campo> por archivo."
+			" campos de texto con --data como objeto JSON. En lotes, repite --file-<campo> por archivo."
 	}
 
 	posField, hasPosField := singlePositionalField(op)
@@ -397,7 +397,7 @@ func buildGeneratedCommand(op genOp) *cobra.Command {
 		}
 	}
 	if op.Body != nil && op.Body.Kind == "multipart" {
-		c.Flags().StringVarP(&data, "data", "d", "", "campos de texto del multipart como objeto JSON plano")
+		c.Flags().StringVarP(&data, "data", "d", "", "campos de texto del multipart como objeto JSON")
 		for _, ff := range op.Body.FileFields {
 			v := c.Flags().String("file-"+ff, "", "ruta al fichero para el campo "+ff)
 			fileFlags[ff] = v

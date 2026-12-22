@@ -443,21 +443,69 @@ func (op genOp) buildBody(data, dataFile string, files map[string]*string, fileA
 	if len(fileMap) == 0 && len(arrayMap) == 0 {
 		return nil, nil, apierr.Usagef("falta --file-<campo> para el upload (%s)", strings.Join(append(append([]string{}, op.Body.FileFields...), op.Body.FileArrayFields...), ", "))
 	}
-	fields := map[string]string{}
-	if data != "" {
-		var m map[string]any
-		if err := json.Unmarshal([]byte(data), &m); err != nil {
-			return nil, nil, fmt.Errorf("--data debe ser un objeto JSON plano de campos de texto: %w", err)
-		}
-		for k, v := range m {
-			fields[k] = fmt.Sprint(v)
-		}
+	fields, err := multipartFields(data)
+	if err != nil {
+		return nil, nil, err
 	}
 	body, ct, err := client.MultipartBody(fields, fileMap, arrayMap)
 	if err != nil {
 		return nil, nil, err
 	}
 	return body, map[string]string{"Content-Type": ct}, nil
+}
+
+// multipartFields lee los números con su literal: un float64 convertiría un
+// importe en `1e+06`.
+func multipartFields(data string) (map[string]string, error) {
+	fields := map[string]string{}
+	if data == "" {
+		return fields, nil
+	}
+	canonical, err := validateRawJSONBody([]byte(data), true)
+	if err != nil {
+		return nil, err
+	}
+	var object map[string]any
+	dec := json.NewDecoder(bytes.NewReader(canonical))
+	dec.UseNumber()
+	if err := dec.Decode(&object); err != nil {
+		return nil, apierr.Usagef("JSON inválido en --data: %v", err)
+	}
+	for name, value := range object {
+		addFormField(fields, name, value)
+	}
+	return fields, nil
+}
+
+// Los null se omiten (los multipart son altas: equivale a no enviarlos) y los
+// booleanos van como 1/0, porque la regla `boolean` del servidor no admite
+// «true». PHP corta una clave de corchetes en «]»: ese objeto viaja como JSON.
+func addFormField(fields map[string]string, name string, value any) {
+	switch v := value.(type) {
+	case nil:
+	case bool:
+		fields[name] = "0"
+		if v {
+			fields[name] = "1"
+		}
+	case []any:
+		for i, item := range v {
+			addFormField(fields, fmt.Sprintf("%s[%d]", name, i), item)
+		}
+	case map[string]any:
+		for key := range v {
+			if strings.ContainsAny(key, "]\r\n") {
+				encoded, _ := marshalNoEscape(v, false)
+				fields[name] = string(encoded)
+				return
+			}
+		}
+		for key, item := range v {
+			addFormField(fields, name+"["+key+"]", item)
+		}
+	default:
+		fields[name] = fmt.Sprint(v)
+	}
 }
 
 // Preserve a separately declared scalar parameter instead of shadowing its flag
