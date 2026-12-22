@@ -67,7 +67,7 @@ export FACTUAREA_API_KEY=fact_test_xxxxxxxxxxxxxxxxxxxxxxxx
 factuarea whoami                # muestra la cuenta y el entorno (TEST/LIVE)
 ```
 
-La key se guarda en el **keyring del sistema** (con fallback a `~/.config/factuarea/config.toml`, permisos 600). Soporta múltiples **perfiles** (`--profile`).
+La key se guarda en el **keyring del sistema** (con fallback a `~/.config/factuarea/config.toml`, permisos 600). Soporta múltiples **perfiles** (`--profile`). Con `FACTUAREA_API_KEY` la CLI no consulta el llavero; si hace falta consultarlo y no responde, avisa y abandona a los 2 minutos.
 
 ## Uso
 

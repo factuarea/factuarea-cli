@@ -11,6 +11,20 @@ anteriores (hasta `v0.4.0`) no tienen entrada aquí.
 
 ## [Unreleased]
 
+## [0.15.2] - 2026-12-22
+
+### Arreglado
+
+- **La CLI ya no toca el llavero del sistema si no lo necesita.** Cada orden que
+  llamaba a la API escribía y borraba en él una entrada de prueba, también con la
+  key en `FACTUAREA_API_KEY`; con el llavero bloqueado, o en un proceso sin él,
+  la orden se quedaba colgada. Ahora solo se consulta para leer, guardar o borrar
+  una credencial guardada.
+- **Un llavero que no responde ya no cuelga la CLI.** A los 5 segundos avisa de
+  que está esperando y a los 2 minutos abandona con el aviso de usar
+  `FACTUAREA_API_KEY`, sin dejar procesos `security` abiertos. No cambia dónde se
+  guardan las credenciales: no hace falta volver a entrar.
+
 ## [0.15.1] - 2026-12-22
 
 ### Arreglado

@@ -35,7 +35,11 @@ func ResolveAPIKey(stdinKey, profile string, getenv func(string) string, store S
 		return mk(v, "env", profile), nil
 	}
 	if store != nil {
-		if k, err := store.GetKey(profile); err == nil && k != "" {
+		k, err := store.GetKey(profile)
+		if errors.Is(err, ErrKeyringTimeout) {
+			return Resolution{}, err
+		}
+		if err == nil && k != "" {
 			return mk(k, "profile", profile), nil
 		}
 	}
