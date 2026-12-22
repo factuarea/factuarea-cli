@@ -472,6 +472,15 @@ func multipartFields(data string) (map[string]string, error) {
 		return nil, apierr.Usagef("JSON inválido en --data: %v", err)
 	}
 	for name, value := range object {
+		// La API nombra las listas `campo[]`: los índices van sobre `campo`.
+		if base, bracketed := strings.CutSuffix(name, "[]"); bracketed {
+			if _, both := object[base]; both {
+				return nil, apierr.Usagef("usa %q o %q en --data, no los dos", base, name)
+			}
+			if _, list := value.([]any); list {
+				name = base
+			}
+		}
 		addFormField(fields, name, value)
 	}
 	return fields, nil

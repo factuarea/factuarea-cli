@@ -28,6 +28,9 @@ anteriores (hasta `v0.4.0`) no tienen entrada aquí.
     pasar `mapping`, `target_roles` ni `options`; ahora van con notación de
     corchetes (`target_roles[0]`, `mapping[Cabecera]`), y un objeto con `]` o un
     salto de línea en una clave viaja como JSON.
+- **`target_roles[]` vale en `-d` igual que `target_roles`** en `contacts
+  import` y en su vista previa, y sus roles llegan al servidor; con los dos
+  nombres a la vez es un error de uso.
 - **Un `-d` que no es un objeto JSON es un error de uso (código 2)** en las
   subidas, y no se envía nada; antes `-d null` llegaba a enviar la petición.
 
