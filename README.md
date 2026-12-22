@@ -599,10 +599,11 @@ sustituyó por el traspaso de NIF (`factuarea account nif-transfers
 
 `managed-accounts imports` es multipart: cada fichero va con `--file-<campo>`
 (`--file-accounts_file` y `--file-customers_file`) y las
-opciones, por `-d` como objeto JSON plano cuyas claves son los nombres de campo
-del formulario. Solo se aceptan `options[send_email]`,
-`options[apply_customers_to_own_company]` y `options[confirm_plan_changes]`
-(booleanas, `false` por defecto). La CLI solo comprueba que haya algún fichero;
+opciones, por `-d` como objeto JSON (`{"options":{"send_email":true}}`; valen
+también los nombres de campo del formulario). Solo se aceptan
+`options[send_email]`, `options[apply_customers_to_own_company]` y
+`options[confirm_plan_changes]` (booleanas, `false` por defecto). La CLI solo
+comprueba que haya algún fichero;
 quien exige `accounts_file` es el BACKEND (`customers_file` es opcional). Si
 falta, el contrato declara para estas operaciones un 422 de validación, con el
 campo inválido en `error.param`, y la CLI lo muestra tal cual.
