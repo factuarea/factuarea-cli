@@ -119,6 +119,26 @@ func TestMultipartListsAndObjectsUseBrackets(t *testing.T) {
 		map[string]string{"mapping[Cód. almacén [2024]": "code"})
 }
 
+// La documentación de la API nombra la lista `target_roles[]`: en `-d` valen los
+// dos nombres. `target_roles[][0]` lo descarta el servidor sin error.
+func TestMultipartBracketedListNames(t *testing.T) {
+	file := formFile(t)
+	for _, operation := range []string{"contacts.import", "contacts.preview_import"} {
+		for _, name := range []string{"target_roles", "target_roles[]"} {
+			assertForm(t, sentForm(t, operation, `{"`+name+`":["customer","supplier"]}`, formCompany, "--file-file", file),
+				map[string]string{"target_roles[0]": "customer", "target_roles[1]": "supplier"})
+		}
+		assertForm(t, sentForm(t, operation, `{"target_roles[]":"customer"}`, formCompany, "--file-file", file),
+			map[string]string{"target_roles[]": "customer"})
+	}
+	_, _, err := runWithoutScopeCheck(t, realOp(t, "public-api.v1.contacts.import"), "http://127.0.0.1:1",
+		formCompany, "--file-file", file, "--data", `{"target_roles":["customer"],"target_roles[]":["supplier"]}`)
+	var usage *apierr.UsageError
+	if !errors.As(err, &usage) {
+		t.Errorf("los dos nombres a la vez se pisarían: error = %v, quiero un error de uso", err)
+	}
+}
+
 func TestMultipartKeysPHPWouldCutTravelAsJSON(t *testing.T) {
 	file := formFile(t)
 	for header, want := range map[string]string{
