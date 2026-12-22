@@ -81,8 +81,7 @@ func validateBaseURLTransport(base string, allowInsecure bool) error {
 }
 
 func newCLIContext(g *GlobalFlags, stdinKey string) (*cliContext, error) {
-	store, _ := config.NewStore()
-	res, err := config.ResolveAPIKey(stdinKey, g.Profile, os.Getenv, store)
+	res, err := config.ResolveAPIKey(stdinKey, g.Profile, os.Getenv, config.NewLazyStore())
 	if err != nil {
 		return nil, err
 	}

@@ -14,20 +14,45 @@ const keyringService = "factuarea-cli"
 
 var ErrNotFound = errors.New("credencial no encontrada")
 
+// Keyring es el llavero del sistema; las pruebas lo sustituyen.
+var Keyring interface {
+	Get(service, user string) (string, error)
+	Set(service, user, password string) error
+	Delete(service, user string) error
+} = systemKeyring{}
+
+type systemKeyring struct{}
+
+func (systemKeyring) Get(service, user string) (string, error) { return keyring.Get(service, user) }
+func (systemKeyring) Set(service, user, password string) error {
+	return keyring.Set(service, user, password)
+}
+func (systemKeyring) Delete(service, user string) error { return keyring.Delete(service, user) }
+
 type keyringStore struct{}
 
 func (keyringStore) GetKey(profile string) (string, error) {
-	k, err := keyring.Get(keyringService, profile)
-	if errors.Is(err, keyring.ErrNotFound) {
+	var key string
+	backend := Keyring
+	err := withKeyringDeadline(func() (err error) {
+		key, err = backend.Get(keyringService, profile)
+		return err
+	})
+	switch {
+	case errors.Is(err, ErrKeyringTimeout):
+		return "", err
+	case errors.Is(err, keyring.ErrNotFound):
 		return "", ErrNotFound
 	}
-	return k, err
+	return key, err
 }
 func (keyringStore) SetKey(profile, key string) error {
-	return keyring.Set(keyringService, profile, key)
+	backend := Keyring
+	return withKeyringDeadline(func() error { return backend.Set(keyringService, profile, key) })
 }
 func (keyringStore) DeleteKey(profile string) error {
-	err := keyring.Delete(keyringService, profile)
+	backend := Keyring
+	err := withKeyringDeadline(func() error { return backend.Delete(keyringService, profile) })
 	if errors.Is(err, keyring.ErrNotFound) {
 		return nil
 	}
@@ -149,9 +174,16 @@ func (s *fileStore) DeleteKey(profile string) error {
 
 func NewStore() (Store, bool) {
 	const probe = "__factuarea_probe__"
-	if err := keyring.Set(keyringService, probe, "1"); err == nil {
-		_ = keyring.Delete(keyringService, probe)
-		return keyringStore{}, false
+	backend := Keyring
+	err := withKeyringDeadline(func() error { return backend.Set(keyringService, probe, "1") })
+	if err == nil {
+		err = withKeyringDeadline(func() error { return backend.Delete(keyringService, probe) })
+		if !errors.Is(err, ErrKeyringTimeout) {
+			return keyringStore{}, false
+		}
+	}
+	if errors.Is(err, ErrKeyringTimeout) {
+		return unavailableStore{err}, false
 	}
 	path, err := ConfigFile()
 	if err != nil {
