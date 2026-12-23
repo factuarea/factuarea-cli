@@ -14,6 +14,20 @@ const keyringService = "factuarea-cli"
 
 var ErrNotFound = errors.New("credencial no encontrada")
 
+// ErrNoConfigDir: sin llavero del sistema y sin carpeta de configuración propia
+// no hay dónde guardar ni de dónde leer la credencial. No se recurre a un
+// directorio compartido como el temporal del sistema, donde otra cuenta de la
+// máquina podría leerla o dejar la suya.
+var ErrNoConfigDir = errors.New("no hay dónde guardar ni leer la credencial: el llavero del sistema no está disponible y no se encuentra tu carpeta de configuración. Define HOME (o XDG_CONFIG_HOME en Linux), o pasa la key con la variable de entorno FACTUAREA_API_KEY")
+
+// noDirStore responde a todo con ErrNoConfigDir. La key pasada por entorno o
+// stdin no llega a consultarlo.
+type noDirStore struct{}
+
+func (noDirStore) GetKey(string) (string, error) { return "", ErrNoConfigDir }
+func (noDirStore) SetKey(string, string) error   { return ErrNoConfigDir }
+func (noDirStore) DeleteKey(string) error        { return ErrNoConfigDir }
+
 type keyringStore struct{}
 
 func (keyringStore) GetKey(profile string) (string, error) {
@@ -155,7 +169,7 @@ func NewStore() (Store, bool) {
 	}
 	path, err := ConfigFile()
 	if err != nil {
-		path = filepath.Join(os.TempDir(), "factuarea-config.toml")
+		return noDirStore{}, true
 	}
 	return NewFileStore(path), true
 }

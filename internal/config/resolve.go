@@ -35,8 +35,12 @@ func ResolveAPIKey(stdinKey, profile string, getenv func(string) string, store S
 		return mk(v, "env", profile), nil
 	}
 	if store != nil {
-		if k, err := store.GetKey(profile); err == nil && k != "" {
+		k, err := store.GetKey(profile)
+		if err == nil && k != "" {
 			return mk(k, "profile", profile), nil
+		}
+		if errors.Is(err, ErrNoConfigDir) {
+			return Resolution{}, err
 		}
 	}
 	return Resolution{}, errors.New("no hay credenciales: ejecuta `factuarea login` o define FACTUAREA_API_KEY")

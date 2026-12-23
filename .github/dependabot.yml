@@ -1,0 +1,29 @@
+version: 2
+
+# Cada versión nueva espera 7 días antes de proponerse. Las actualizaciones de
+# seguridad no esperan.
+updates:
+  - package-ecosystem: gomod
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+
+  - package-ecosystem: npm
+    directory: /npm
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    ignore:
+      # Paquetes de plataforma propios: npm/scripts/build-packages.mjs les pone la
+      # versión al publicar.
+      - dependency-name: "@factuarea/cli-*"

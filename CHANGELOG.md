@@ -11,6 +11,19 @@ anteriores (hasta `v0.4.0`) no tienen entrada aquí.
 
 ## [Unreleased]
 
+### Cambiado
+
+- **El instalador comprueba la firma de la publicación.** Con `cosign`
+  instalado verifica que `checksums.txt` lo firmó el flujo de publicación de la
+  versión que se instala, y no sigue si la firma o el certificado faltan o no
+  cuadran. Sin `cosign` comprueba la suma sha256, como hasta ahora, y lo avisa;
+  `FACTUAREA_REQUIRE_SIGNATURE=1` lo convierte en un requisito. Las descargas van
+  con `curl` solo por https.
+- **La credencial se guarda y se lee solo en sitios propios del usuario.** Sin
+  llavero del sistema y sin carpeta de usuario (`HOME` o `XDG_CONFIG_HOME`), las
+  órdenes que necesitan la key guardada lo dicen y piden definir una de las dos
+  o usar `FACTUAREA_API_KEY`.
+
 ## [0.15.0] - 2026-12-19
 
 `internal/spec/openapi.json` embebe el contrato v1 que sirve producción: **1022
