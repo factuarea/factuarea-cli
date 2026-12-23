@@ -5,8 +5,12 @@
 #   - HOMEBREW_TAP_TOKEN PAT (classic o fine-grained) con `contents:write` en factuarea/homebrew-tap.
 #                        Necesario porque el GITHUB_TOKEN no puede empujar al tap (otro repo).
 #                        Referenciado en .goreleaser.yaml (homebrew_casks[].repository.token).
-#   - NPM_TOKEN          Automation token de npm con permiso de publish en el scope @factuarea.
-#                        Usado como NODE_AUTH_TOKEN por `npm publish`.
+#
+# npm no necesita secret: publica con Trusted Publishing (OIDC). Cada paquete declara en npmjs.com este repositorio y
+# este workflow (`release.yml`); ver docs/RELEASING.md.
+#
+# `workflow_dispatch` publica en npm una versión cuyo release ya existe, sin volver a compilar: para cuando solo falla
+# el job de npm.
 
 name: Release
 
@@ -14,10 +18,17 @@ on:
   push:
     tags:
       - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag de un release ya publicado (p. ej. v1.2.3) que falta en npm"
+        required: true
+        type: string
 
 jobs:
   goreleaser:
     name: goreleaser
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     permissions:
       contents: write # crear el release y subir assets
@@ -57,19 +68,39 @@ jobs:
   npm-publish:
     name: npm publish
     needs: goreleaser
+    # En el dispatch el release ya existe y goreleaser se salta.
+    if: ${{ !cancelled() && (needs.goreleaser.result == 'success' || github.event_name == 'workflow_dispatch') }}
     runs-on: ubuntu-latest
     permissions:
-      id-token: write # provenance (Sigstore) en npm publish
-      contents: read # checkout
+      id-token: write # Trusted Publishing y provenance (Sigstore) en npm publish
+      contents: read # checkout y descarga del release
+    env:
+      TAG: ${{ inputs.tag || github.ref_name }}
     steps:
       - uses: actions/checkout@v5
 
       - uses: actions/setup-node@v5
         with:
-          node-version: "20"
+          node-version: "22"
           registry-url: "https://registry.npmjs.org"
 
+      # Trusted Publishing pide npm >= 11.5.1 y setup-node trae uno anterior.
+      - name: Ensure npm supports Trusted Publishing (OIDC)
+        run: npm install -g npm@^11.5.1
+
+      - name: Rebuild dist from the published release
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::Tag no válido: $TAG"; exit 1; }
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir dist \
+            --pattern '*.tar.gz' --pattern '*.zip' --pattern checksums.txt
+          node npm/scripts/dist-from-release.mjs "${TAG#v}"
+
       - name: Download dist from goreleaser
+        if: github.event_name == 'push'
         uses: actions/download-artifact@v4
         with:
           name: goreleaser-dist
@@ -78,19 +109,23 @@ jobs:
       - name: Build npm packages
         # Quita el prefijo `v` del tag (v1.2.3 -> 1.2.3) y genera npm/dist-packages/*
         # + reescribe npm/package.json a esa versión.
-        run: node npm/scripts/build-packages.mjs "${GITHUB_REF_NAME#v}"
+        run: node npm/scripts/build-packages.mjs "${TAG#v}"
 
       - name: Publish platform packages
-        # Primero los paquetes por plataforma (optionalDependencies del principal),
-        # luego el paquete principal @factuarea/cli. --provenance firma con Sigstore
-        # (requiere id-token: write + NPM_TOKEN automation token).
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        # Primero los paquetes por plataforma (optionalDependencies del principal) y luego @factuarea/cli. Sin token:
+        # npm cambia el OIDC de este job por un permiso de un solo uso. Lo ya publicado se salta, así que repetir el
+        # job tras un fallo a medias termina lo que falte.
         run: |
           set -euo pipefail
-          for pkg in npm/dist-packages/*/; do
-            echo "publishing $pkg"
-            npm publish "$pkg" --provenance --access public
-          done
-          echo "publishing main package npm/"
-          npm publish ./npm --provenance --access public
+          publish() {
+            local spec
+            spec="$(node -p "const p = require('$PWD/$1/package.json'); p.name + '@' + p.version")"
+            if npm view "$spec" version >/dev/null 2>&1; then
+              echo "$spec ya está en npm"
+              return
+            fi
+            echo "publishing $spec"
+            npm publish "./$1" --provenance --access public
+          }
+          for pkg in npm/dist-packages/*/; do publish "${pkg%/}"; done
+          publish npm
