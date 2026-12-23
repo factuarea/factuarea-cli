@@ -29,8 +29,8 @@ type manifestEntry struct {
 	// porque una flag persistente aporta su valor, mapeando cada uno a la flag
 	// que lo rellena (`company` → `--company`, `account` → `--account`). Va
 	// aparte de `Args` para que el orden y los nombres de los posicionales que
-	// un agente ya consume no cambien; un comando sin eje de empresa ni slot de
-	// cuenta rellenable no lleva la clave.
+	// un agente ya consume no cambien; un comando sin empresa ni cuenta
+	// rellenables no lleva la clave.
 	OptionalArgs   map[string]string `json:"optional_args,omitempty"`
 	Flags          []flagInfo        `json:"flags"`
 	Mutating       bool              `json:"mutating"`
@@ -70,7 +70,7 @@ func newCommandsCmd() *cobra.Command {
 				for _, p := range op.PathParams {
 					e.Args = append(e.Args, p.Name)
 				}
-				if idx := op.companyPathParamIndex(); idx >= 0 {
+				if idx := op.companyFillIndex(); idx >= 0 {
 					e.OptionalArgs = map[string]string{op.PathParams[idx].Name: "--company"}
 				} else if idx := op.accountFillIndex(); idx >= 0 {
 					e.OptionalArgs = map[string]string{op.PathParams[idx].Name: "--account"}

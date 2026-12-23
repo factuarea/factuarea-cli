@@ -21,7 +21,7 @@ import (
 // `erp_imports_test.go`.
 
 // erpWaveOperations es el número de operaciones del contrato final que embebe el
-// binario (1022 operaciones en 815 paths): el binario publica un comando por
+// binario (1168 operaciones en 924 paths): el binario publica un comando por
 // operación. Con el ERP, el contrato público pasa de 664 a 969 operaciones: las 87
 // que llegaron de la base (plantillas PDF y presentación de documentos, bienes de
 // inversión, categorías de gasto, packs, promociones, plazas, marca del 130 y
@@ -30,7 +30,10 @@ import (
 // publicado desde la 0.14.0 suma 53: 23 de la autofacturación, 11 de los
 // justificantes de compra, 8 de VeriFactu (XML y requerimientos), 5 de regenerar
 // el enlace público de un documento, 4 del logo de los contactos y 2 reembolsos.
-const erpWaveOperations = 1022
+// Banca y tesorería suman 146: 30 de cuentas, extractos y movimientos, 11 de
+// conexiones, 8 de conciliación, 13 de reglas y captura, 19 de detección y
+// préstamos, 29 de tesorería, 30 de remesas y mandatos y 6 de pagos.
+const erpWaveOperations = 1168
 
 // TestERPStockMovementsListIsACompanyCommand — el listado de movimientos de stock
 // de la empresa es un grupo propio, con scope fino de lectura de productos y los

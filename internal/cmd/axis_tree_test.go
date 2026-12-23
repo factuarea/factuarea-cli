@@ -461,8 +461,9 @@ func TestCommandTreeCoversEveryFrozenOperation(t *testing.T) {
 			"los primeros: %s", len(extra), strings.Join(shown, ", "))
 	}
 
-	// Cada operación del EJE publica su slot de empresa en el manifiesto.
-	axis := 0
+	// Cada operación del EJE publica su slot de empresa en el manifiesto, salvo la
+	// irreversible sobre la empresa entera, donde la empresa se escribe.
+	axis, written := 0, 0
 	for _, op := range m.Operations {
 		param, ok := op.companyAxisParam()
 		if !ok {
@@ -474,6 +475,14 @@ func TestCommandTreeCoversEveryFrozenOperation(t *testing.T) {
 			continue // ya lo denuncia la aserción de no-decrecimiento
 		}
 		optional, _ := entry["optional_args"].(map[string]any)
+		if irreversible, _ := entry["irreversible"].(bool); irreversible && op.PathParams[len(op.PathParams)-1] == param {
+			written++
+			if len(optional) != 0 {
+				t.Errorf("%s (%s) es irreversible sobre la empresa entera y publica optional_args=%v: "+
+					"`--company` no la rellena", op.Command, op.OperationID, optional)
+			}
+			continue
+		}
 		if optional == nil {
 			t.Errorf("%s (%s) cuelga del eje de empresa (%s) y el manifiesto de comandos no publica "+
 				"`optional_args`: un agente no puede saber que el posicional de empresa es omitible",
@@ -486,8 +495,9 @@ func TestCommandTreeCoversEveryFrozenOperation(t *testing.T) {
 				"en vez de {%q: \"--company\"}", op.Command, op.OperationID, param, optional, param)
 		}
 	}
-	if axis == 0 {
-		t.Fatal("ninguna operación del manifiesto cuelga del eje de empresa: la aserción 8.6 sería vacua")
+	if axis == 0 || written == 0 {
+		t.Fatalf("el manifiesto no ejercita las dos clases del eje de empresa (total=%d, escritas=%d): "+
+			"la aserción 8.6 sería vacua", axis, written)
 	}
 	// Cada operación del EJE DE CUENTA con slot rellenable publica `--account`
 	// en su entrada; el grupo `managed-accounts` (la cuenta es un RECURSO), las
@@ -602,6 +612,35 @@ func TestCompanyFlagIsAGlobalOptionOfTheCommandTree(t *testing.T) {
 	}
 	t.Logf("--%s es opción global; %d entradas del árbol la publican como relleno del eje (hoja comprobada: %s)",
 		companyPathParam, withAxis, leaf)
+}
+
+// El manifiesto anuncia `--company` exactamente donde la flag rellena: en una
+// irreversible sobre la empresa entera no lo hace y la petición no sale.
+func TestManifestAnnouncesTheCompanyFlagOnlyWhereItFills(t *testing.T) {
+	manifest := erpManifestByCommand(t)
+	srv := silentServer(t)
+	written := 0
+	for _, op := range generatedOps() {
+		if op.companyPathParamIndex() < 0 {
+			continue
+		}
+		_, announced := manifest[commandPath(op)]["optional_args"]
+		if fills := op.companyFillIndex() >= 0; announced != fills {
+			t.Errorf("%s: anuncia --company = %v y la flag la rellena = %v", commandPath(op), announced, fills)
+		}
+		if !op.requiresExplicitCompany() {
+			continue
+		}
+		written++
+		_, _, err := runOp(t, op, srv.URL, "--company", frozenCompanyID, "--confirm", frozenCompanyID, "--no-input", "--skip-scope-check")
+		if err == nil || !strings.Contains(err.Error(), "empresa ENTERA") {
+			t.Errorf("%s con --company: error = %v", commandPath(op), err)
+		}
+	}
+	if written == 0 {
+		t.Fatal("ninguna irreversible sobre la empresa entera: la aserción sería vacua")
+	}
+	t.Logf("irreversibles sobre la empresa entera: %d", written)
 }
 
 // TestAccountFlagIsAGlobalOptionOfTheCommandTree comprueba que `--account`, el

@@ -354,7 +354,7 @@ pasa a viajar en la URL, donde se ve, se registra y se puede auditar; una clave
 que alcanza dos empresas ya no puede acabar escribiendo en la que no era sin que
 quede rastro de a cuál se apuntó.
 
-De las **1022** operaciones del contrato, **937** cuelgan del eje de empresa y
+De las **1168** operaciones del contrato, **1083** cuelgan del eje de empresa y
 **68** del eje de cuenta (`/v1/accounts/{account}/…`: la cuenta propia, con su
 equipo, sus NIF, sus plazas, sus webhooks y sus request logs). Otras **17** no son de ninguno
 de los dos: **6** son las operaciones de cuentas gestionadas, donde `{account}`
@@ -363,7 +363,7 @@ provisión e importación (`/v1/accounts`, `/v1/accounts/provisioning-preview` y
 `/v1/accounts/imports…`), sin cuenta en la ruta; y las **5** restantes son los
 catálogos y la identidad de raíz: `/v1/me`, `/v1/event-catalog`,
 `/v1/tax-catalog`, `/v1/payment-methods` y `/v1/payroll-export-formats`
-(6 + 6 + 5 = 17, y 937 + 68 + 17 = 1022).
+(6 + 6 + 5 = 17, y 1083 + 68 + 17 = 1168).
 
 Lo que se pasa en ese segmento es el **`id` de la empresa** —el que publica
 `factuarea account show` en `data.scope[].id`—, nunca su NIF ni su nombre. El
@@ -405,12 +405,14 @@ Si tu credencial alcanza una sola empresa, ni siquiera hace falta --company: se 
 ```
 
 El manifiesto para agentes publica el hueco aparte, en `optional_args`
-(`{"company": "--company"}`), sin mover el orden ni los nombres de `args`:
+(`{"company": "--company"}`), sin mover el orden ni los nombres de `args`. Las
+irreversibles que actúan sobre la empresa entera no lo llevan: ahí la empresa se
+escribe como posicional.
 
 ```bash
-# Cuántas operaciones llevan la empresa en la ruta, según el contrato que
-# embebe TU binario (no según este README).
-factuarea commands --json | jq '[.[] | select(.optional_args)] | length'
+# En cuántos comandos puede omitirse la empresa, según el contrato que embebe
+# TU binario (no según este README).
+factuarea commands --json | jq '[.[] | select(.optional_args.company)] | length'
 ```
 
 #### La cadena de precedencia: cuatro eslabones
@@ -496,13 +498,18 @@ equivocas de valor, que es cuando importa.
 
 #### Las que exigen la empresa escrita
 
-**11** operaciones son irreversibles y actúan sobre la empresa **entera** —su
+**26** operaciones son irreversibles y actúan sobre la empresa **entera** —su
 último parámetro de ruta es el propio eje—: los `bulk-delete` de facturas,
-presupuestos, proformas, albaranes, facturas de compra, productos, recurrentes y
-contactos, el `bulk-archive` de contactos, la sustitución de una simplificada y
-el cambio de ajustes de VeriFactu. En ellas `--company` **no rellena nada** y la
-ayuda escribe el posicional sin corchetes (`<company>`), porque confirmar un
-borrado masivo contra un identificador que no has tecleado no confirma nada:
+presupuestos, proformas, albaranes, facturas de compra, productos, recurrentes,
+contactos, tareas, pedidos de venta y pedidos de compra; el `bulk-archive` de
+contactos; el `bulk-status` de pedidos de venta, pedidos de compra y recepciones;
+las importaciones de pedidos de venta, pedidos de compra, almacenes y stock; la
+sustitución de una simplificada; la liberación de reservas por titular; los
+ajustes de VeriFactu, la revocación de su representación y sus requerimientos de
+remisión; y la creación de un pago bancario o de un lote de conciliación. En
+ellas `--company` **no rellena nada** y la ayuda escribe el posicional sin
+corchetes (`<company>`), porque confirmar un borrado masivo contra un
+identificador que no has tecleado no confirma nada:
 
 ```console
 $ factuarea invoices bulk-delete --company acme_co
@@ -1022,6 +1029,116 @@ exacta, con su scope y sus marcas, sale del propio binario:
 ```bash
 factuarea commands --json | jq '.[] | select(.irreversible) | {command, required_scope}'
 factuarea commands --json | jq '.[] | select(.binary)       | .command'
+```
+
+### Banca, tesorería y pagos PSD2
+
+**146 comandos en 31 grupos** para las cuentas bancarias de la empresa, sus
+extractos y movimientos, la conciliación, las reglas, la detección y los
+préstamos, las remesas SEPA, la previsión de tesorería, las conexiones con el
+banco y los pagos. Usan el eje de empresa y salen del contrato que embebe el
+binario.
+
+> Conectar con el banco y ordenar pagos desde él todavía no están disponibles:
+> `bank-institutions list` y `bank-connection-authorizations create` responden
+> `422` con el subcódigo `provider_not_released`; `bank-payments verify-payees` y
+> `create`, `422` `bank_payment_not_released`. Los movimientos entran importando el
+> extracto y los pagos salen con una remesa SEPA.
+>
+> Banca no responde con una clave de pruebas (`fact_test_`), así que los ejemplos
+> que escriben llevan `--live`.
+
+| Área | Grupos | Scopes |
+| --- | --- | --- |
+| Cuentas | `bank-accounts`, `bank-position`, `collection-account-assignments` | `bank_accounts:read`, `bank_accounts:write`, `bank_balances:read` |
+| Extractos | `bank-statements` | `bank_transactions:read`, `bank_transactions:write` |
+| Movimientos | `bank-transactions`, `bank-transaction-attachments` | `bank_transactions:read`, `bank_transactions:write`, `bank_transactions:export` |
+| Conciliación | `bank-reconciliations`, `bank-reconciliation-batches` | `bank_transactions:read`, `bank_transactions:write` |
+| Reglas | `bank-rules`, `bank-rule-proposals` | `bank_transactions:read`, `bank_transactions:write` |
+| Detección y préstamos | `bank-detection-findings`, `bank-internal-transfers`, `bank-settlement-groups`, `bank-loans`, `tax-report-payments` | `bank_transactions:read`, `bank_transactions:write` |
+| Remesas SEPA | `sepa-mandates`, `sepa-creditor-identifiers`, `sepa-batches` | `sepa_mandates:read`, `sepa_mandates:write`, `sepa_batches:read`, `sepa_batches:write` |
+| Tesorería | `treasury-overview`, `treasury-forecast`, `treasury-reports`, `treasury-scenarios`, `treasury-budgets`, `treasury-scheduled-items`, `treasury-alert-rules`, `treasury-detected-recurrences` | `treasury:read`, `treasury:write`, `bank_balances:read` |
+| Conexiones | `bank-institutions`, `bank-connections`, `bank-connection-authorizations`, `bank-connection-accounts` | `bank_connections:read`, `bank_connections:write`, `bank_connections:connect` |
+| Pagos | `bank-payments` | `bank_payments:read`, `bank_payments:write` |
+
+```bash
+# Movimientos pendientes de conciliar, todas las páginas (un JSON por línea).
+factuarea bank-transactions list --company acme_co --status pending --paginate
+
+# Vista previa de un extracto: sube el fichero y no guarda nada.
+factuarea bank-statements import-preview --company acme_co --file-file extracto.n43 --live
+
+# Exportar movimientos es una lectura: no pide --live.
+factuarea bank-transactions export --company acme_co -o movimientos.csv \
+  -d '{"format":"csv","date_from":"2026-01-01","date_to":"2026-01-31"}'
+
+# Conciliar un movimiento con una factura. --dry-run enseña el cuerpo sin llamar a la API.
+factuarea bank-transactions reconcile --company acme_co 0199bb00-0000-7000-8000-0000000000a1 --dry-run \
+  -d '{"payment_date":"2026-01-15","payment_method":"bank_transfer","allocations":[{"destination":{"type":"sales_invoice","id":"0199bb00-0000-7000-8000-0000000000b1"},"amount":"112.28"}]}'
+
+# Una remesa de adeudos: crearla, añadir una factura, emitirla (irreversible) y bajar el fichero.
+factuarea sepa-batches create --company acme_co --kind direct_debit --scheme core \
+  --company-bank-account-id 0199bb00-0000-7000-8000-0000000000c1 --requested-date 2027-01-18 --dry-run
+factuarea sepa-batches add-items --company acme_co 0199bb00-0000-7000-8000-0000000000d1 --dry-run \
+  -d '{"items":[{"invoice_id":"0199bb00-0000-7000-8000-0000000000b1"}]}'
+factuarea sepa-batches issue --company acme_co 0199bb00-0000-7000-8000-0000000000d1 \
+  --confirm 0199bb00-0000-7000-8000-0000000000d1 --live
+factuarea sepa-batches download-file --company acme_co 0199bb00-0000-7000-8000-0000000000d1 -o remesa.xml
+```
+
+Sin `--dry-run`, y con `--live` si la operación escribe, el cuerpo se envía.
+
+Las subidas van con `--file-<campo>` (`--file-file`; el cuadro en CSV de un
+préstamo, `--file-schedule_file`, es opcional) y las descargas, con `-o`.
+
+#### Reglas de seguridad
+
+**Pagar y conectar un banco piden un scope privilegiado.** `bank_payments:read`,
+`bank_payments:write` y `bank_connections:connect` se conceden de forma explícita
+a una API key: el comodín `*` no los incluye y ningún cliente OAuth de terceros
+los obtiene. La CLI deja pasar un `*` en su comprobación local, así que el
+rechazo (`403`) llega de la API.
+
+```bash
+factuarea bank-payments list --company acme_co                                   # bank_payments:read
+factuarea bank-connections revoke --company acme_co 0199bb00-0000-7000-8000-0000000000e1 \
+  --confirm 0199bb00-0000-7000-8000-0000000000e1 --live                          # bank_connections:connect
+```
+
+**Un pago lleva siempre `Idempotency-Key`.** Crear y aprobar la envían; si no
+pasas `--idempotency-key`, la CLI genera una distinta en cada llamada. Para
+repetir un pago que se cortó hay que reutilizar **siempre la misma clave**: con
+otra sería una orden nueva.
+
+**La dirección del banco llega una sola vez.** `bank-connection-authorizations
+create` y `bank-connections reauthorize` traen `url` solo en la respuesta que
+crea la autorización. Si la petición se repite con la misma clave (tu
+`--idempotency-key`, o el reintento que hace la CLI tras un corte), `url` llega
+como `null`: empieza otra autorización con una clave nueva.
+
+**Una remesa que ya no cuadra con lo que se debe no se emite.** Con `--json`, el
+error `sepa_batch_item_invalid` de `sepa-batches issue` trae en
+`error.details.row_errors` los elementos que fallan.
+
+**Las irreversibles piden `--confirm`** sin terminal interactiva. Las que actúan
+sobre la empresa entera (`bank-payments create` y
+`bank-reconciliation-batches create`) exigen además la empresa como argumento
+posicional: `--company` no la rellena.
+
+```bash
+factuarea bank-payments create acme_co --idempotency-key pago-2026-01-0001 --confirm acme_co --live \
+  -d '{"debtor_account_id":"0199bb00-0000-7000-8000-0000000000c1","expense_id":"0199bb00-0000-7000-8000-0000000000f1"}'
+```
+
+**Con una key `fact_live_`, lo que escribe pide `--live`;** las lecturas, la
+exportación incluida, no. **Los importes van siempre como cadena decimal**
+(`"112.28"`), nunca como número. **Los IBAN de ejemplo son sintéticos:**
+`ES9121000418450200051332`.
+
+```bash
+# Verificar al beneficiario es una lectura, aunque sea un POST.
+factuarea bank-payments verify-payees --company acme_co \
+  -d '{"debtor_account_id":"0199bb00-0000-7000-8000-0000000000c1","creditor_iban":"ES9121000418450200051332","amount":"112.28"}'
 ```
 
 ## Devloop (webhooks)

@@ -127,7 +127,7 @@ var tasksSurface = []tasksCommand{
 	{command: "factuarea tasks create", scope: "tasks:write"},
 	{command: "factuarea tasks find-by-key", scope: "tasks:read"},
 	{command: "factuarea tasks linked", scope: "tasks:read", flags: []string{"entity_type", "entity_id"}, paginated: true},
-	{command: "factuarea tasks bulk-delete", scope: "tasks:delete", irreversible: true},
+	{command: "factuarea tasks bulk-delete", scope: "tasks:delete", irreversible: true, args: []string{"company"}},
 	{command: "factuarea tasks bulk-status", scope: "tasks:write"},
 	{command: "factuarea tasks bulk-update", scope: "tasks:write"},
 	{command: "factuarea tasks show", scope: "tasks:read", args: []string{"task"}},
@@ -473,7 +473,7 @@ func TestTasksCreateDeclaresTheEntityLink(t *testing.T) {
 		t.Fatal("factuarea tasks create: el cuerpo ya no declara `entity_link.type`")
 	}
 	wantTypes := []string{"invoice", "quote", "proforma", "delivery_note", "purchase_invoice", "recurring_invoice", "contact", "product", "employee",
-		"sales_order", "purchase_order", "return_order", "goods_receipt", "stock_transfer"}
+		"sales_order", "purchase_order", "return_order", "goods_receipt", "stock_transfer", "bank_movement"}
 	if enum := stringSliceOf(linkType["enum"]); strings.Join(enum, ",") != strings.Join(wantTypes, ",") {
 		t.Errorf("entity_link.type.enum = %v, quiero %v", enum, wantTypes)
 	}
@@ -482,7 +482,7 @@ func TestTasksCreateDeclaresTheEntityLink(t *testing.T) {
 	}
 
 	// El vínculo de una tarea con un documento del ERP también se crea después,
-	// con `tasks entity-links create`: su `entity_type` publica los mismos 14
+	// con `tasks entity-links create`: su `entity_type` publica los mismos 15
 	// valores y acepta `return_order` como tipo de vínculo.
 	links, ok := got["factuarea tasks entity-links create"]
 	if !ok {

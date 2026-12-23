@@ -1,12 +1,22 @@
 {
   "$meta": {
-    "source_digest": "af90e4a07d3402cf677df11c50fd54c46d779a8ce5cc7422fd0e57e4a9fc33e0",
-    "measured_commit": "eefefcb2e3",
+    "source_digest": "b2e1882ee6f8a8e4e7ddc9b6c52d8d0872dba167a3f382438e5ec13c0c2b2f16",
+    "measured_commit": "2f656db4d5",
     "generated_by": "desde la raiz del repo (factuarea), con el documento congelado en backend/api.json:  python3 -c 'import json;O=\"backend/docs/api/v1-command-tree-manifest.json\";m=json.load(open(O))[\"$meta\"];d=json.load(open(\"backend/api.json\"));M=[\"get\",\"post\",\"put\",\"patch\",\"delete\"];ops=[{\"operation_id\":o[\"operationId\"],\"method\":x.upper(),\"path\":p,\"path_params\":[q[\"name\"] for q in o.get(\"parameters\",[]) if q.get(\"in\")==\"path\"],\"command\":\" \".join([\"factuarea\"]+[s.replace(\"_\",\"-\") for s in o[\"operationId\"].removeprefix(\"public-api.v1.\").split(\".\")])} for p,it in d[\"paths\"].items() for x in M if it.get(x) for o in [it[x]]];m[\"operations\"]=len(ops);m[\"paths\"]=len(d[\"paths\"]);json.dump({\"$meta\":m,\"operations\":ops},open(O,\"w\"),indent=2,ensure_ascii=False);open(O,\"a\").write(\"\\n\")'  -- el programa RECONSTRUYE operations[] desde backend/api.json y CONSERVA literalmente $meta.source_digest, $meta.measured_commit y $meta.generated_by del fichero existente, asi que regenerarlo es idempotente. source_digest es el sha256 CANONICO del documento (parsear -> ordenar claves recursivamente -> descartar x-codeSamples -> serializar sin espacios -> sha256; `canonicalize` de ../factuarea-node/scripts/spec-sync.mjs), NUNCA el sha256 crudo del fichero, que para el mismo contrato cambia con el sangrado. NO EDITAR A MANO: el gate ../factuarea-cli/internal/cmd/axis_tree_test.go compara este manifiesto contra el arbol de comandos de la CLI y re-deriva cada `command` desde su `operation_id`.",
-    "operations": 1022,
-    "paths": 815
+    "operations": 1168,
+    "paths": 924
   },
   "operations": [
+    {
+      "operation_id": "public-api.v1.bank_rule_proposals.accept",
+      "method": "POST",
+      "path": "/companies/{company}/bank-rule-proposals/{bank_rule_proposal}/accept",
+      "path_params": [
+        "company",
+        "bank_rule_proposal"
+      ],
+      "command": "factuarea bank-rule-proposals accept"
+    },
     {
       "operation_id": "public-api.v1.contacts.logo.accept",
       "method": "POST",
@@ -191,6 +201,16 @@
       "command": "factuarea sales-orders lines create"
     },
     {
+      "operation_id": "public-api.v1.sepa_batches.add_items",
+      "method": "POST",
+      "path": "/companies/{company}/sepa-batches/{sepa_batch}/items",
+      "path_params": [
+        "company",
+        "sepa_batch"
+      ],
+      "command": "factuarea sepa-batches add-items"
+    },
+    {
       "operation_id": "public-api.v1.delivery_notes.packages.list",
       "method": "GET",
       "path": "/companies/{company}/delivery-notes/{delivery_note}/packages",
@@ -291,6 +311,16 @@
       "command": "factuarea self-billed-invoices annul"
     },
     {
+      "operation_id": "public-api.v1.bank_loans.early_repayment",
+      "method": "POST",
+      "path": "/companies/{company}/bank-loans/{loan}/early-repayment",
+      "path_params": [
+        "company",
+        "loan"
+      ],
+      "command": "factuarea bank-loans early-repayment"
+    },
+    {
       "operation_id": "public-api.v1.managed_accounts.imports.create",
       "method": "POST",
       "path": "/accounts/imports",
@@ -306,6 +336,16 @@
         "absence_request"
       ],
       "command": "factuarea absence-requests approve"
+    },
+    {
+      "operation_id": "public-api.v1.bank_payments.approve",
+      "method": "POST",
+      "path": "/companies/{company}/bank-payments/{bank_payment}/approve",
+      "path_params": [
+        "company",
+        "bank_payment"
+      ],
+      "command": "factuarea bank-payments approve"
     },
     {
       "operation_id": "public-api.v1.returns.approve",
@@ -346,6 +386,26 @@
         "absence_type"
       ],
       "command": "factuarea absence-types archive"
+    },
+    {
+      "operation_id": "public-api.v1.bank_accounts.archive",
+      "method": "POST",
+      "path": "/companies/{company}/bank-accounts/{bank_account}/archive",
+      "path_params": [
+        "company",
+        "bank_account"
+      ],
+      "command": "factuarea bank-accounts archive"
+    },
+    {
+      "operation_id": "public-api.v1.bank_loans.archive",
+      "method": "POST",
+      "path": "/companies/{company}/bank-loans/{loan}/archive",
+      "path_params": [
+        "company",
+        "loan"
+      ],
+      "command": "factuarea bank-loans archive"
     },
     {
       "operation_id": "public-api.v1.contacts.archive",
@@ -416,6 +476,16 @@
         "purchase_scan"
       ],
       "command": "factuarea purchase-scans archive"
+    },
+    {
+      "operation_id": "public-api.v1.sepa_creditor_identifiers.archive",
+      "method": "POST",
+      "path": "/companies/{company}/sepa-creditor-identifiers/{sepa_creditor_identifier}/archive",
+      "path_params": [
+        "company",
+        "sepa_creditor_identifier"
+      ],
+      "command": "factuarea sepa-creditor-identifiers archive"
     },
     {
       "operation_id": "public-api.v1.series.archive",
@@ -663,6 +733,26 @@
       "command": "factuarea sales-orders assign-presentation"
     },
     {
+      "operation_id": "public-api.v1.collection_account_assignments.invoice_assign",
+      "method": "PATCH",
+      "path": "/companies/{company}/invoices/{invoice}/collection-account",
+      "path_params": [
+        "company",
+        "invoice"
+      ],
+      "command": "factuarea collection-account-assignments invoice-assign"
+    },
+    {
+      "operation_id": "public-api.v1.collection_account_assignments.invoice_remove",
+      "method": "DELETE",
+      "path": "/companies/{company}/invoices/{invoice}/collection-account",
+      "path_params": [
+        "company",
+        "invoice"
+      ],
+      "command": "factuarea collection-account-assignments invoice-remove"
+    },
+    {
       "operation_id": "public-api.v1.invoices.assign_real_number",
       "method": "POST",
       "path": "/companies/{company}/invoices/{invoice}/assign-real-number",
@@ -681,6 +771,26 @@
         "schedule"
       ],
       "command": "factuarea work-schedules assign"
+    },
+    {
+      "operation_id": "public-api.v1.collection_account_assignments.series_assign",
+      "method": "PATCH",
+      "path": "/companies/{company}/series/{series}/collection-account",
+      "path_params": [
+        "company",
+        "series"
+      ],
+      "command": "factuarea collection-account-assignments series-assign"
+    },
+    {
+      "operation_id": "public-api.v1.collection_account_assignments.series_remove",
+      "method": "DELETE",
+      "path": "/companies/{company}/series/{series}/collection-account",
+      "path_params": [
+        "company",
+        "series"
+      ],
+      "command": "factuarea collection-account-assignments series-remove"
     },
     {
       "operation_id": "public-api.v1.series.get_pdf_template",
@@ -1178,6 +1288,16 @@
       "command": "factuarea account invitations cancel"
     },
     {
+      "operation_id": "public-api.v1.bank_payments.cancel",
+      "method": "POST",
+      "path": "/companies/{company}/bank-payments/{bank_payment}/cancel",
+      "path_params": [
+        "company",
+        "bank_payment"
+      ],
+      "command": "factuarea bank-payments cancel"
+    },
+    {
       "operation_id": "public-api.v1.delivery_notes.cancel",
       "method": "POST",
       "path": "/companies/{company}/delivery-notes/{delivery_note}/cancel",
@@ -1297,6 +1417,16 @@
       "command": "factuarea gestoria-seat-offer-redemptions cancel"
     },
     {
+      "operation_id": "public-api.v1.sepa_batches.cancel",
+      "method": "POST",
+      "path": "/companies/{company}/sepa-batches/{sepa_batch}/cancel",
+      "path_params": [
+        "company",
+        "sepa_batch"
+      ],
+      "command": "factuarea sepa-batches cancel"
+    },
+    {
       "operation_id": "public-api.v1.stock_transfers.cancel",
       "method": "POST",
       "path": "/companies/{company}/stock-transfers/{stock_transfer}/cancel",
@@ -1315,6 +1445,16 @@
         "transport_document"
       ],
       "command": "factuarea transport-documents cancel"
+    },
+    {
+      "operation_id": "public-api.v1.bank_transactions.categorize",
+      "method": "POST",
+      "path": "/companies/{company}/bank-transactions/{bank_transaction}/categorize",
+      "path_params": [
+        "company",
+        "bank_transaction"
+      ],
+      "command": "factuarea bank-transactions categorize"
     },
     {
       "operation_id": "public-api.v1.account.members.show",
@@ -1470,6 +1610,16 @@
       "command": "factuarea sales-orders close"
     },
     {
+      "operation_id": "public-api.v1.sepa_batches.close",
+      "method": "POST",
+      "path": "/companies/{company}/sepa-batches/{sepa_batch}/close",
+      "path_params": [
+        "company",
+        "sepa_batch"
+      ],
+      "command": "factuarea sepa-batches close"
+    },
+    {
       "operation_id": "public-api.v1.transport_documents.close",
       "method": "POST",
       "path": "/companies/{company}/transport-documents/{transport_document}/close",
@@ -1488,6 +1638,25 @@
         "absence_policy"
       ],
       "command": "factuarea absence-policies carryover"
+    },
+    {
+      "operation_id": "public-api.v1.bank_detection_findings.confirm",
+      "method": "POST",
+      "path": "/companies/{company}/bank-detection-findings/{finding}/confirm",
+      "path_params": [
+        "company",
+        "finding"
+      ],
+      "command": "factuarea bank-detection-findings confirm"
+    },
+    {
+      "operation_id": "public-api.v1.bank_statements.import_confirm",
+      "method": "POST",
+      "path": "/companies/{company}/bank-statements/import",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea bank-statements import-confirm"
     },
     {
       "operation_id": "public-api.v1.employee-batches.confirm",
@@ -1538,6 +1707,16 @@
         "id"
       ],
       "command": "factuarea gestoria-seat-offer-redemptions confirm"
+    },
+    {
+      "operation_id": "public-api.v1.sepa_mandates.confirm_b2b",
+      "method": "POST",
+      "path": "/companies/{company}/sepa-mandates/{sepa_mandate}/confirm-b2b",
+      "path_params": [
+        "company",
+        "sepa_mandate"
+      ],
+      "command": "factuarea sepa-mandates confirm-b2b"
     },
     {
       "operation_id": "public-api.v1.storefront.orders.confirm_payment",
@@ -1766,6 +1945,87 @@
       "command": "factuarea automations rules create"
     },
     {
+      "operation_id": "public-api.v1.bank_accounts.list",
+      "method": "GET",
+      "path": "/companies/{company}/bank-accounts",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea bank-accounts list"
+    },
+    {
+      "operation_id": "public-api.v1.bank_accounts.create",
+      "method": "POST",
+      "path": "/companies/{company}/bank-accounts",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea bank-accounts create"
+    },
+    {
+      "operation_id": "public-api.v1.bank_loans.list",
+      "method": "GET",
+      "path": "/companies/{company}/bank-loans",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea bank-loans list"
+    },
+    {
+      "operation_id": "public-api.v1.bank_loans.create",
+      "method": "POST",
+      "path": "/companies/{company}/bank-loans",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea bank-loans create"
+    },
+    {
+      "operation_id": "public-api.v1.bank_payments.list",
+      "method": "GET",
+      "path": "/companies/{company}/bank-payments",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea bank-payments list"
+    },
+    {
+      "operation_id": "public-api.v1.bank_payments.create",
+      "method": "POST",
+      "path": "/companies/{company}/bank-payments",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea bank-payments create"
+    },
+    {
+      "operation_id": "public-api.v1.bank_reconciliation_batches.create",
+      "method": "POST",
+      "path": "/companies/{company}/bank-reconciliation-batches",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea bank-reconciliation-batches create"
+    },
+    {
+      "operation_id": "public-api.v1.bank_rules.list",
+      "method": "GET",
+      "path": "/companies/{company}/bank-rules",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea bank-rules list"
+    },
+    {
+      "operation_id": "public-api.v1.bank_rules.create",
+      "method": "POST",
+      "path": "/companies/{company}/bank-rules",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea bank-rules create"
+    },
+    {
       "operation_id": "public-api.v1.contacts.list",
       "method": "GET",
       "path": "/companies/{company}/contacts",
@@ -1904,6 +2164,16 @@
       "command": "factuarea purchase-invoices expense-categories create"
     },
     {
+      "operation_id": "public-api.v1.bank_transactions.create_expense",
+      "method": "POST",
+      "path": "/companies/{company}/bank-transactions/{bank_transaction}/create-expense",
+      "path_params": [
+        "company",
+        "bank_transaction"
+      ],
+      "command": "factuarea bank-transactions create-expense"
+    },
+    {
       "operation_id": "public-api.v1.fixed_assets.list",
       "method": "GET",
       "path": "/companies/{company}/fixed-assets",
@@ -1958,6 +2228,24 @@
         "invoice"
       ],
       "command": "factuarea invoices verifactu-create"
+    },
+    {
+      "operation_id": "public-api.v1.bank_transactions.list",
+      "method": "GET",
+      "path": "/companies/{company}/bank-transactions",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea bank-transactions list"
+    },
+    {
+      "operation_id": "public-api.v1.bank_transactions.create_manual",
+      "method": "POST",
+      "path": "/companies/{company}/bank-transactions",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea bank-transactions create-manual"
     },
     {
       "operation_id": "public-api.v1.account.nif_transfers.list",
@@ -2345,6 +2633,60 @@
       "command": "factuarea self-billing-agreements create"
     },
     {
+      "operation_id": "public-api.v1.sepa_batches.list",
+      "method": "GET",
+      "path": "/companies/{company}/sepa-batches",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea sepa-batches list"
+    },
+    {
+      "operation_id": "public-api.v1.sepa_batches.create",
+      "method": "POST",
+      "path": "/companies/{company}/sepa-batches",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea sepa-batches create"
+    },
+    {
+      "operation_id": "public-api.v1.sepa_creditor_identifiers.list",
+      "method": "GET",
+      "path": "/companies/{company}/sepa-creditor-identifiers",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea sepa-creditor-identifiers list"
+    },
+    {
+      "operation_id": "public-api.v1.sepa_creditor_identifiers.create",
+      "method": "POST",
+      "path": "/companies/{company}/sepa-creditor-identifiers",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea sepa-creditor-identifiers create"
+    },
+    {
+      "operation_id": "public-api.v1.sepa_mandates.list",
+      "method": "GET",
+      "path": "/companies/{company}/sepa-mandates",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea sepa-mandates list"
+    },
+    {
+      "operation_id": "public-api.v1.sepa_mandates.create",
+      "method": "POST",
+      "path": "/companies/{company}/sepa-mandates",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea sepa-mandates create"
+    },
+    {
       "operation_id": "public-api.v1.series.list",
       "method": "GET",
       "path": "/companies/{company}/series",
@@ -2595,6 +2937,78 @@
       "command": "factuarea transport-documents create"
     },
     {
+      "operation_id": "public-api.v1.treasury_alert_rules.list",
+      "method": "GET",
+      "path": "/companies/{company}/treasury/alert-rules",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea treasury-alert-rules list"
+    },
+    {
+      "operation_id": "public-api.v1.treasury_alert_rules.create",
+      "method": "POST",
+      "path": "/companies/{company}/treasury/alert-rules",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea treasury-alert-rules create"
+    },
+    {
+      "operation_id": "public-api.v1.treasury_budgets.list",
+      "method": "GET",
+      "path": "/companies/{company}/treasury/budgets",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea treasury-budgets list"
+    },
+    {
+      "operation_id": "public-api.v1.treasury_budgets.create",
+      "method": "POST",
+      "path": "/companies/{company}/treasury/budgets",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea treasury-budgets create"
+    },
+    {
+      "operation_id": "public-api.v1.treasury_scenarios.list",
+      "method": "GET",
+      "path": "/companies/{company}/treasury/scenarios",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea treasury-scenarios list"
+    },
+    {
+      "operation_id": "public-api.v1.treasury_scenarios.create",
+      "method": "POST",
+      "path": "/companies/{company}/treasury/scenarios",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea treasury-scenarios create"
+    },
+    {
+      "operation_id": "public-api.v1.treasury_scheduled_items.list",
+      "method": "GET",
+      "path": "/companies/{company}/treasury/scheduled-items",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea treasury-scheduled-items list"
+    },
+    {
+      "operation_id": "public-api.v1.treasury_scheduled_items.create",
+      "method": "POST",
+      "path": "/companies/{company}/treasury/scheduled-items",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea treasury-scheduled-items create"
+    },
+    {
       "operation_id": "public-api.v1.warehouses.list",
       "method": "GET",
       "path": "/companies/{company}/warehouses",
@@ -2747,6 +3161,78 @@
         "rule"
       ],
       "command": "factuarea automations rules delete"
+    },
+    {
+      "operation_id": "public-api.v1.bank_rules.show",
+      "method": "GET",
+      "path": "/companies/{company}/bank-rules/{bank_rule}",
+      "path_params": [
+        "company",
+        "bank_rule"
+      ],
+      "command": "factuarea bank-rules show"
+    },
+    {
+      "operation_id": "public-api.v1.bank_rules.update",
+      "method": "PATCH",
+      "path": "/companies/{company}/bank-rules/{bank_rule}",
+      "path_params": [
+        "company",
+        "bank_rule"
+      ],
+      "command": "factuarea bank-rules update"
+    },
+    {
+      "operation_id": "public-api.v1.bank_rules.delete",
+      "method": "DELETE",
+      "path": "/companies/{company}/bank-rules/{bank_rule}",
+      "path_params": [
+        "company",
+        "bank_rule"
+      ],
+      "command": "factuarea bank-rules delete"
+    },
+    {
+      "operation_id": "public-api.v1.bank_statements.show",
+      "method": "GET",
+      "path": "/companies/{company}/bank-statements/{bank_statement}",
+      "path_params": [
+        "company",
+        "bank_statement"
+      ],
+      "command": "factuarea bank-statements show"
+    },
+    {
+      "operation_id": "public-api.v1.bank_statements.delete",
+      "method": "DELETE",
+      "path": "/companies/{company}/bank-statements/{bank_statement}",
+      "path_params": [
+        "company",
+        "bank_statement"
+      ],
+      "command": "factuarea bank-statements delete"
+    },
+    {
+      "operation_id": "public-api.v1.bank_transaction_attachments.download",
+      "method": "GET",
+      "path": "/companies/{company}/bank-transactions/{bank_transaction}/attachments/{bank_transaction_attachment}",
+      "path_params": [
+        "company",
+        "bank_transaction",
+        "bank_transaction_attachment"
+      ],
+      "command": "factuarea bank-transaction-attachments download"
+    },
+    {
+      "operation_id": "public-api.v1.bank_transaction_attachments.delete",
+      "method": "DELETE",
+      "path": "/companies/{company}/bank-transactions/{bank_transaction}/attachments/{bank_transaction_attachment}",
+      "path_params": [
+        "company",
+        "bank_transaction",
+        "bank_transaction_attachment"
+      ],
+      "command": "factuarea bank-transaction-attachments delete"
     },
     {
       "operation_id": "public-api.v1.contacts.show",
@@ -2949,6 +3435,36 @@
         "invoice"
       ],
       "command": "factuarea invoices delete"
+    },
+    {
+      "operation_id": "public-api.v1.bank_transactions.show",
+      "method": "GET",
+      "path": "/companies/{company}/bank-transactions/{bank_transaction}",
+      "path_params": [
+        "company",
+        "bank_transaction"
+      ],
+      "command": "factuarea bank-transactions show"
+    },
+    {
+      "operation_id": "public-api.v1.bank_transactions.update",
+      "method": "PATCH",
+      "path": "/companies/{company}/bank-transactions/{bank_transaction}",
+      "path_params": [
+        "company",
+        "bank_transaction"
+      ],
+      "command": "factuarea bank-transactions update"
+    },
+    {
+      "operation_id": "public-api.v1.bank_transactions.delete_manual",
+      "method": "DELETE",
+      "path": "/companies/{company}/bank-transactions/{bank_transaction}",
+      "path_params": [
+        "company",
+        "bank_transaction"
+      ],
+      "command": "factuarea bank-transactions delete-manual"
     },
     {
       "operation_id": "public-api.v1.packs.show",
@@ -3521,6 +4037,46 @@
       "command": "factuarea self-billed-invoices delete"
     },
     {
+      "operation_id": "public-api.v1.sepa_batches.show",
+      "method": "GET",
+      "path": "/companies/{company}/sepa-batches/{sepa_batch}",
+      "path_params": [
+        "company",
+        "sepa_batch"
+      ],
+      "command": "factuarea sepa-batches show"
+    },
+    {
+      "operation_id": "public-api.v1.sepa_batches.delete",
+      "method": "DELETE",
+      "path": "/companies/{company}/sepa-batches/{sepa_batch}",
+      "path_params": [
+        "company",
+        "sepa_batch"
+      ],
+      "command": "factuarea sepa-batches delete"
+    },
+    {
+      "operation_id": "public-api.v1.sepa_mandates.show",
+      "method": "GET",
+      "path": "/companies/{company}/sepa-mandates/{sepa_mandate}",
+      "path_params": [
+        "company",
+        "sepa_mandate"
+      ],
+      "command": "factuarea sepa-mandates show"
+    },
+    {
+      "operation_id": "public-api.v1.sepa_mandates.delete",
+      "method": "DELETE",
+      "path": "/companies/{company}/sepa-mandates/{sepa_mandate}",
+      "path_params": [
+        "company",
+        "sepa_mandate"
+      ],
+      "command": "factuarea sepa-mandates delete"
+    },
+    {
       "operation_id": "public-api.v1.delivery_notes.packages.update",
       "method": "PATCH",
       "path": "/companies/{company}/delivery-notes/{delivery_note}/packages/{package}",
@@ -3795,6 +4351,126 @@
       "command": "factuarea transport-documents delete"
     },
     {
+      "operation_id": "public-api.v1.treasury_alert_rules.show",
+      "method": "GET",
+      "path": "/companies/{company}/treasury/alert-rules/{alert_rule}",
+      "path_params": [
+        "company",
+        "alert_rule"
+      ],
+      "command": "factuarea treasury-alert-rules show"
+    },
+    {
+      "operation_id": "public-api.v1.treasury_alert_rules.update",
+      "method": "PATCH",
+      "path": "/companies/{company}/treasury/alert-rules/{alert_rule}",
+      "path_params": [
+        "company",
+        "alert_rule"
+      ],
+      "command": "factuarea treasury-alert-rules update"
+    },
+    {
+      "operation_id": "public-api.v1.treasury_alert_rules.delete",
+      "method": "DELETE",
+      "path": "/companies/{company}/treasury/alert-rules/{alert_rule}",
+      "path_params": [
+        "company",
+        "alert_rule"
+      ],
+      "command": "factuarea treasury-alert-rules delete"
+    },
+    {
+      "operation_id": "public-api.v1.treasury_budgets.show",
+      "method": "GET",
+      "path": "/companies/{company}/treasury/budgets/{budget}",
+      "path_params": [
+        "company",
+        "budget"
+      ],
+      "command": "factuarea treasury-budgets show"
+    },
+    {
+      "operation_id": "public-api.v1.treasury_budgets.update",
+      "method": "PATCH",
+      "path": "/companies/{company}/treasury/budgets/{budget}",
+      "path_params": [
+        "company",
+        "budget"
+      ],
+      "command": "factuarea treasury-budgets update"
+    },
+    {
+      "operation_id": "public-api.v1.treasury_budgets.delete",
+      "method": "DELETE",
+      "path": "/companies/{company}/treasury/budgets/{budget}",
+      "path_params": [
+        "company",
+        "budget"
+      ],
+      "command": "factuarea treasury-budgets delete"
+    },
+    {
+      "operation_id": "public-api.v1.treasury_scenarios.show",
+      "method": "GET",
+      "path": "/companies/{company}/treasury/scenarios/{scenario}",
+      "path_params": [
+        "company",
+        "scenario"
+      ],
+      "command": "factuarea treasury-scenarios show"
+    },
+    {
+      "operation_id": "public-api.v1.treasury_scenarios.update",
+      "method": "PATCH",
+      "path": "/companies/{company}/treasury/scenarios/{scenario}",
+      "path_params": [
+        "company",
+        "scenario"
+      ],
+      "command": "factuarea treasury-scenarios update"
+    },
+    {
+      "operation_id": "public-api.v1.treasury_scenarios.delete",
+      "method": "DELETE",
+      "path": "/companies/{company}/treasury/scenarios/{scenario}",
+      "path_params": [
+        "company",
+        "scenario"
+      ],
+      "command": "factuarea treasury-scenarios delete"
+    },
+    {
+      "operation_id": "public-api.v1.treasury_scheduled_items.show",
+      "method": "GET",
+      "path": "/companies/{company}/treasury/scheduled-items/{scheduled_item}",
+      "path_params": [
+        "company",
+        "scheduled_item"
+      ],
+      "command": "factuarea treasury-scheduled-items show"
+    },
+    {
+      "operation_id": "public-api.v1.treasury_scheduled_items.update",
+      "method": "PATCH",
+      "path": "/companies/{company}/treasury/scheduled-items/{scheduled_item}",
+      "path_params": [
+        "company",
+        "scheduled_item"
+      ],
+      "command": "factuarea treasury-scheduled-items update"
+    },
+    {
+      "operation_id": "public-api.v1.treasury_scheduled_items.delete",
+      "method": "DELETE",
+      "path": "/companies/{company}/treasury/scheduled-items/{scheduled_item}",
+      "path_params": [
+        "company",
+        "scheduled_item"
+      ],
+      "command": "factuarea treasury-scheduled-items delete"
+    },
+    {
       "operation_id": "public-api.v1.webhook_endpoints.show",
       "method": "GET",
       "path": "/companies/{company}/webhook-endpoints/{webhook_endpoint}",
@@ -3883,6 +4559,47 @@
         "store"
       ],
       "command": "factuarea stores disconnect"
+    },
+    {
+      "operation_id": "public-api.v1.bank_detection_findings.dismiss",
+      "method": "POST",
+      "path": "/companies/{company}/bank-detection-findings/{finding}/dismiss",
+      "path_params": [
+        "company",
+        "finding"
+      ],
+      "command": "factuarea bank-detection-findings dismiss"
+    },
+    {
+      "operation_id": "public-api.v1.bank_transactions.reconciliation_suggestions_dismiss",
+      "method": "POST",
+      "path": "/companies/{company}/bank-transactions/{bank_transaction}/reconciliation-suggestions/{suggestion}/dismiss",
+      "path_params": [
+        "company",
+        "bank_transaction",
+        "suggestion"
+      ],
+      "command": "factuarea bank-transactions reconciliation-suggestions-dismiss"
+    },
+    {
+      "operation_id": "public-api.v1.bank_rule_proposals.dismiss",
+      "method": "POST",
+      "path": "/companies/{company}/bank-rule-proposals/{bank_rule_proposal}/dismiss",
+      "path_params": [
+        "company",
+        "bank_rule_proposal"
+      ],
+      "command": "factuarea bank-rule-proposals dismiss"
+    },
+    {
+      "operation_id": "public-api.v1.treasury_detected_recurrences.dismiss",
+      "method": "POST",
+      "path": "/companies/{company}/treasury/detected-recurrences/{detected_recurrence}/dismiss",
+      "path_params": [
+        "company",
+        "detected_recurrence"
+      ],
+      "command": "factuarea treasury-detected-recurrences dismiss"
     },
     {
       "operation_id": "public-api.v1.stock_transfers.dispatch",
@@ -4238,6 +4955,26 @@
       "command": "factuarea self-billing-agreements pdf"
     },
     {
+      "operation_id": "public-api.v1.sepa_batches.download_file",
+      "method": "GET",
+      "path": "/companies/{company}/sepa-batches/{sepa_batch}/file",
+      "path_params": [
+        "company",
+        "sepa_batch"
+      ],
+      "command": "factuarea sepa-batches download-file"
+    },
+    {
+      "operation_id": "public-api.v1.sepa_mandates.pdf",
+      "method": "GET",
+      "path": "/companies/{company}/sepa-mandates/{sepa_mandate}/pdf",
+      "path_params": [
+        "company",
+        "sepa_mandate"
+      ],
+      "command": "factuarea sepa-mandates pdf"
+    },
+    {
       "operation_id": "public-api.v1.delivery_notes.shipping_label",
       "method": "GET",
       "path": "/companies/{company}/delivery-notes/{delivery_note}/shipping-label",
@@ -4405,6 +5142,15 @@
         "account"
       ],
       "command": "factuarea managed-accounts management end"
+    },
+    {
+      "operation_id": "public-api.v1.bank_transactions.export",
+      "method": "POST",
+      "path": "/companies/{company}/bank-transactions/export",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea bank-transactions export"
     },
     {
       "operation_id": "public-api.v1.invoices.export_excel",
@@ -4766,6 +5512,26 @@
       "command": "factuarea recurring-invoices generate"
     },
     {
+      "operation_id": "public-api.v1.sepa_mandates.signature_link",
+      "method": "GET",
+      "path": "/companies/{company}/sepa-mandates/{sepa_mandate}/signature-link",
+      "path_params": [
+        "company",
+        "sepa_mandate"
+      ],
+      "command": "factuarea sepa-mandates signature-link"
+    },
+    {
+      "operation_id": "public-api.v1.sepa_mandates.signature_link_generate",
+      "method": "POST",
+      "path": "/companies/{company}/sepa-mandates/{sepa_mandate}/signature-link",
+      "path_params": [
+        "company",
+        "sepa_mandate"
+      ],
+      "command": "factuarea sepa-mandates signature-link-generate"
+    },
+    {
       "operation_id": "public-api.v1.account.billing",
       "method": "GET",
       "path": "/companies/{company}/billing",
@@ -4894,6 +5660,16 @@
         "company"
       ],
       "command": "factuarea automations usage show"
+    },
+    {
+      "operation_id": "public-api.v1.bank_transactions.suggestions",
+      "method": "GET",
+      "path": "/companies/{company}/bank-transactions/{bank_transaction}/suggestions",
+      "path_params": [
+        "company",
+        "bank_transaction"
+      ],
+      "command": "factuarea bank-transactions suggestions"
     },
     {
       "operation_id": "public-api.v1.contacts.activities",
@@ -5920,6 +6696,16 @@
       "command": "factuarea work-schedules stats"
     },
     {
+      "operation_id": "public-api.v1.bank_transactions.ignore",
+      "method": "POST",
+      "path": "/companies/{company}/bank-transactions/{bank_transaction}/ignore",
+      "path_params": [
+        "company",
+        "bank_transaction"
+      ],
+      "command": "factuarea bank-transactions ignore"
+    },
+    {
       "operation_id": "public-api.v1.contacts.import",
       "method": "POST",
       "path": "/companies/{company}/contacts/import",
@@ -6033,6 +6819,16 @@
       "command": "factuarea self-billed-invoices issue"
     },
     {
+      "operation_id": "public-api.v1.sepa_batches.issue",
+      "method": "POST",
+      "path": "/companies/{company}/sepa-batches/{sepa_batch}/issue",
+      "path_params": [
+        "company",
+        "sepa_batch"
+      ],
+      "command": "factuarea sepa-batches issue"
+    },
+    {
       "operation_id": "public-api.v1.transport_documents.issue",
       "method": "POST",
       "path": "/companies/{company}/transport-documents/{transport_document}/issue",
@@ -6041,6 +6837,28 @@
         "transport_document"
       ],
       "command": "factuarea transport-documents issue"
+    },
+    {
+      "operation_id": "public-api.v1.bank_connection_accounts.link",
+      "method": "POST",
+      "path": "/companies/{company}/bank-connections/{connection}/accounts/{account}/link",
+      "path_params": [
+        "company",
+        "connection",
+        "account"
+      ],
+      "command": "factuarea bank-connection-accounts link"
+    },
+    {
+      "operation_id": "public-api.v1.bank_connection_accounts.unlink",
+      "method": "DELETE",
+      "path": "/companies/{company}/bank-connections/{connection}/accounts/{account}/link",
+      "path_params": [
+        "company",
+        "connection",
+        "account"
+      ],
+      "command": "factuarea bank-connection-accounts unlink"
     },
     {
       "operation_id": "public-api.v1.purchase_invoices.match.link",
@@ -6205,6 +7023,138 @@
       "command": "factuarea automations runs list"
     },
     {
+      "operation_id": "public-api.v1.bank_connection_accounts.list",
+      "method": "GET",
+      "path": "/companies/{company}/bank-connections/{connection}/accounts",
+      "path_params": [
+        "company",
+        "connection"
+      ],
+      "command": "factuarea bank-connection-accounts list"
+    },
+    {
+      "operation_id": "public-api.v1.bank_connections.list",
+      "method": "GET",
+      "path": "/companies/{company}/bank-connections",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea bank-connections list"
+    },
+    {
+      "operation_id": "public-api.v1.bank_detection_findings.list",
+      "method": "GET",
+      "path": "/companies/{company}/bank-detection-findings",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea bank-detection-findings list"
+    },
+    {
+      "operation_id": "public-api.v1.bank_institutions.list",
+      "method": "GET",
+      "path": "/companies/{company}/bank-institutions",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea bank-institutions list"
+    },
+    {
+      "operation_id": "public-api.v1.bank_internal_transfers.list",
+      "method": "GET",
+      "path": "/companies/{company}/bank-internal-transfers",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea bank-internal-transfers list"
+    },
+    {
+      "operation_id": "public-api.v1.bank_loans.installments.list",
+      "method": "GET",
+      "path": "/companies/{company}/bank-loans/{loan}/installments",
+      "path_params": [
+        "company",
+        "loan"
+      ],
+      "command": "factuarea bank-loans installments list"
+    },
+    {
+      "operation_id": "public-api.v1.bank_transactions.reconciliation_suggestions",
+      "method": "GET",
+      "path": "/companies/{company}/bank-transactions/{bank_transaction}/reconciliation-suggestions",
+      "path_params": [
+        "company",
+        "bank_transaction"
+      ],
+      "command": "factuarea bank-transactions reconciliation-suggestions"
+    },
+    {
+      "operation_id": "public-api.v1.bank_rule_proposals.list",
+      "method": "GET",
+      "path": "/companies/{company}/bank-rule-proposals",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea bank-rule-proposals list"
+    },
+    {
+      "operation_id": "public-api.v1.bank_settlement_groups.list",
+      "method": "GET",
+      "path": "/companies/{company}/bank-settlement-groups",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea bank-settlement-groups list"
+    },
+    {
+      "operation_id": "public-api.v1.bank_statements.list",
+      "method": "GET",
+      "path": "/companies/{company}/bank-statements",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea bank-statements list"
+    },
+    {
+      "operation_id": "public-api.v1.bank_transactions.allocations",
+      "method": "GET",
+      "path": "/companies/{company}/bank-transactions/{bank_transaction}/allocations",
+      "path_params": [
+        "company",
+        "bank_transaction"
+      ],
+      "command": "factuarea bank-transactions allocations"
+    },
+    {
+      "operation_id": "public-api.v1.bank_transaction_attachments.list",
+      "method": "GET",
+      "path": "/companies/{company}/bank-transactions/{bank_transaction}/attachments",
+      "path_params": [
+        "company",
+        "bank_transaction"
+      ],
+      "command": "factuarea bank-transaction-attachments list"
+    },
+    {
+      "operation_id": "public-api.v1.bank_transaction_attachments.upload",
+      "method": "POST",
+      "path": "/companies/{company}/bank-transactions/{bank_transaction}/attachments",
+      "path_params": [
+        "company",
+        "bank_transaction"
+      ],
+      "command": "factuarea bank-transaction-attachments upload"
+    },
+    {
+      "operation_id": "public-api.v1.collection_account_assignments.list",
+      "method": "GET",
+      "path": "/companies/{company}/collection-account-assignments",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea collection-account-assignments list"
+    },
+    {
       "operation_id": "public-api.v1.companies.list",
       "method": "GET",
       "path": "/accounts/{account}/companies",
@@ -6275,6 +7225,15 @@
         "company"
       ],
       "command": "factuarea delivery-notes statuses"
+    },
+    {
+      "operation_id": "public-api.v1.treasury_detected_recurrences.list",
+      "method": "GET",
+      "path": "/companies/{company}/treasury/detected-recurrences",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea treasury-detected-recurrences list"
     },
     {
       "operation_id": "public-api.v1.delivery_notes.list_presentations",
@@ -7120,6 +8079,15 @@
       "command": "factuarea tax-reports filings"
     },
     {
+      "operation_id": "public-api.v1.tax_report_payments.list",
+      "method": "GET",
+      "path": "/companies/{company}/tax-report-payments",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea tax-report-payments list"
+    },
+    {
       "operation_id": "public-api.v1.tax_reports.history",
       "method": "GET",
       "path": "/companies/{company}/tax-reports/history",
@@ -7271,6 +8239,16 @@
         "purchase_order"
       ],
       "command": "factuarea purchase-orders mark-as-sent"
+    },
+    {
+      "operation_id": "public-api.v1.sepa_batches.mark_sent",
+      "method": "POST",
+      "path": "/companies/{company}/sepa-batches/{sepa_batch}/send",
+      "path_params": [
+        "company",
+        "sepa_batch"
+      ],
+      "command": "factuarea sepa-batches mark-sent"
     },
     {
       "operation_id": "public-api.v1.series.set_default",
@@ -7437,6 +8415,33 @@
         "account"
       ],
       "command": "factuarea additional-nif-seats preview"
+    },
+    {
+      "operation_id": "public-api.v1.bank_loans.schedule_preview",
+      "method": "POST",
+      "path": "/companies/{company}/bank-loans/schedule-preview",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea bank-loans schedule-preview"
+    },
+    {
+      "operation_id": "public-api.v1.bank_reconciliations.preview",
+      "method": "POST",
+      "path": "/companies/{company}/bank-reconciliations/preview",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea bank-reconciliations preview"
+    },
+    {
+      "operation_id": "public-api.v1.bank_statements.import_preview",
+      "method": "POST",
+      "path": "/companies/{company}/bank-statements/import/preview",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea bank-statements import-preview"
     },
     {
       "operation_id": "public-api.v1.contacts.preview_import",
@@ -7614,6 +8619,16 @@
       "command": "factuarea warehouse-stock preview-import"
     },
     {
+      "operation_id": "public-api.v1.sepa_batches.status_report",
+      "method": "POST",
+      "path": "/companies/{company}/sepa-batches/{sepa_batch}/status-report",
+      "path_params": [
+        "company",
+        "sepa_batch"
+      ],
+      "command": "factuarea sepa-batches status-report"
+    },
+    {
       "operation_id": "public-api.v1.pdf_commercial_identities.publish_revision",
       "method": "POST",
       "path": "/companies/{company}/pdf-commercial-identities/{identity}/revisions",
@@ -7684,6 +8699,16 @@
       "command": "factuarea price-lists items reassign-retired"
     },
     {
+      "operation_id": "public-api.v1.bank_connections.reauthorize",
+      "method": "POST",
+      "path": "/companies/{company}/bank-connections/{connection}/reauthorize",
+      "path_params": [
+        "company",
+        "connection"
+      ],
+      "command": "factuarea bank-connections reauthorize"
+    },
+    {
       "operation_id": "public-api.v1.returns.receive",
       "method": "POST",
       "path": "/companies/{company}/returns/{return}/receive",
@@ -7704,6 +8729,16 @@
       "command": "factuarea stock-transfers receive"
     },
     {
+      "operation_id": "public-api.v1.bank_transactions.reconcile",
+      "method": "POST",
+      "path": "/companies/{company}/bank-transactions/{bank_transaction}/reconcile",
+      "path_params": [
+        "company",
+        "bank_transaction"
+      ],
+      "command": "factuarea bank-transactions reconcile"
+    },
+    {
       "operation_id": "public-api.v1.time_entries.manual",
       "method": "POST",
       "path": "/companies/{company}/time-entries/manual",
@@ -7721,6 +8756,26 @@
         "self_billed_invoice"
       ],
       "command": "factuarea self-billed-invoices acceptance"
+    },
+    {
+      "operation_id": "public-api.v1.sepa_mandates.evidence",
+      "method": "GET",
+      "path": "/companies/{company}/sepa-mandates/{sepa_mandate}/evidence",
+      "path_params": [
+        "company",
+        "sepa_mandate"
+      ],
+      "command": "factuarea sepa-mandates evidence"
+    },
+    {
+      "operation_id": "public-api.v1.sepa_mandates.record_evidence",
+      "method": "POST",
+      "path": "/companies/{company}/sepa-mandates/{sepa_mandate}/evidence",
+      "path_params": [
+        "company",
+        "sepa_mandate"
+      ],
+      "command": "factuarea sepa-mandates record-evidence"
     },
     {
       "operation_id": "public-api.v1.employee-batches.refresh_quote",
@@ -7811,6 +8866,16 @@
         "sales_order"
       ],
       "command": "factuarea sales-orders public-link-regenerate"
+    },
+    {
+      "operation_id": "public-api.v1.sepa_mandates.signature_link_regenerate",
+      "method": "POST",
+      "path": "/companies/{company}/sepa-mandates/{sepa_mandate}/signature-link/regenerate",
+      "path_params": [
+        "company",
+        "sepa_mandate"
+      ],
+      "command": "factuarea sepa-mandates signature-link-regenerate"
     },
     {
       "operation_id": "public-api.v1.invoices.refunds_create",
@@ -7995,6 +9060,28 @@
       "command": "factuarea sales-orders lines delete"
     },
     {
+      "operation_id": "public-api.v1.sepa_batches.update_item",
+      "method": "PATCH",
+      "path": "/companies/{company}/sepa-batches/{sepa_batch}/items/{sepa_batch_item}",
+      "path_params": [
+        "company",
+        "sepa_batch",
+        "sepa_batch_item"
+      ],
+      "command": "factuarea sepa-batches update-item"
+    },
+    {
+      "operation_id": "public-api.v1.sepa_batches.remove_item",
+      "method": "DELETE",
+      "path": "/companies/{company}/sepa-batches/{sepa_batch}/items/{sepa_batch_item}",
+      "path_params": [
+        "company",
+        "sepa_batch",
+        "sepa_batch_item"
+      ],
+      "command": "factuarea sepa-batches remove-item"
+    },
+    {
       "operation_id": "public-api.v1.stock_transfers.lines.update",
       "method": "PATCH",
       "path": "/companies/{company}/stock-transfers/{stock_transfer}/lines/{line}",
@@ -8065,6 +9152,15 @@
         "transport_document"
       ],
       "command": "factuarea transport-documents reopen"
+    },
+    {
+      "operation_id": "public-api.v1.bank_rules.reorder",
+      "method": "PUT",
+      "path": "/companies/{company}/bank-rules/order",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea bank-rules reorder"
     },
     {
       "operation_id": "public-api.v1.stripe_autoinvoicing.accounts.charge_rules.reorder",
@@ -8234,6 +9330,16 @@
       "command": "factuarea storefront prices resolve"
     },
     {
+      "operation_id": "public-api.v1.bank_transactions.restore",
+      "method": "POST",
+      "path": "/companies/{company}/bank-transactions/{bank_transaction}/restore",
+      "path_params": [
+        "company",
+        "bank_transaction"
+      ],
+      "command": "factuarea bank-transactions restore"
+    },
+    {
       "operation_id": "public-api.v1.contacts.restore",
       "method": "POST",
       "path": "/companies/{company}/contacts/{contact}/restore",
@@ -8252,6 +9358,16 @@
         "identity"
       ],
       "command": "factuarea pdf-commercial-identities restore"
+    },
+    {
+      "operation_id": "public-api.v1.treasury_detected_recurrences.restore",
+      "method": "POST",
+      "path": "/companies/{company}/treasury/detected-recurrences/{detected_recurrence}/restore",
+      "path_params": [
+        "company",
+        "detected_recurrence"
+      ],
+      "command": "factuarea treasury-detected-recurrences restore"
     },
     {
       "operation_id": "public-api.v1.purchase_invoices.expense_categories.restore",
@@ -8507,6 +9623,16 @@
       "command": "factuarea account api-keys revoke"
     },
     {
+      "operation_id": "public-api.v1.bank_connections.revoke",
+      "method": "POST",
+      "path": "/companies/{company}/bank-connections/{connection}/revoke",
+      "path_params": [
+        "company",
+        "connection"
+      ],
+      "command": "factuarea bank-connections revoke"
+    },
+    {
       "operation_id": "public-api.v1.verifactu.certificates.revoke",
       "method": "DELETE",
       "path": "/companies/{company}/verifactu/certificates/{certificate}",
@@ -8535,6 +9661,26 @@
         "self_billing_agreement"
       ],
       "command": "factuarea self-billing-agreements revoke"
+    },
+    {
+      "operation_id": "public-api.v1.sepa_mandates.revoke",
+      "method": "POST",
+      "path": "/companies/{company}/sepa-mandates/{sepa_mandate}/revoke",
+      "path_params": [
+        "company",
+        "sepa_mandate"
+      ],
+      "command": "factuarea sepa-mandates revoke"
+    },
+    {
+      "operation_id": "public-api.v1.sepa_mandates.signature_link_revoke",
+      "method": "POST",
+      "path": "/companies/{company}/sepa-mandates/{sepa_mandate}/signature-link/revoke",
+      "path_params": [
+        "company",
+        "sepa_mandate"
+      ],
+      "command": "factuarea sepa-mandates signature-link-revoke"
     },
     {
       "operation_id": "public-api.v1.storefront_keys.revoke",
@@ -8801,6 +9947,16 @@
       "command": "factuarea self-billed-invoices send"
     },
     {
+      "operation_id": "public-api.v1.sepa_mandates.signature_link_send",
+      "method": "POST",
+      "path": "/companies/{company}/sepa-mandates/{sepa_mandate}/signature-link/send",
+      "path_params": [
+        "company",
+        "sepa_mandate"
+      ],
+      "command": "factuarea sepa-mandates signature-link-send"
+    },
+    {
       "operation_id": "public-api.v1.stock_transfers.send",
       "method": "POST",
       "path": "/companies/{company}/stock-transfers/{stock_transfer}/send",
@@ -8829,6 +9985,16 @@
         "transport_document"
       ],
       "command": "factuarea transport-documents send"
+    },
+    {
+      "operation_id": "public-api.v1.bank_accounts.set_default",
+      "method": "POST",
+      "path": "/companies/{company}/bank-accounts/{bank_account}/set-default",
+      "path_params": [
+        "company",
+        "bank_account"
+      ],
+      "command": "factuarea bank-accounts set-default"
     },
     {
       "operation_id": "public-api.v1.products.supplier-offers.preferred",
@@ -9004,6 +10170,125 @@
         "run"
       ],
       "command": "factuarea automations runs show"
+    },
+    {
+      "operation_id": "public-api.v1.bank_accounts.show",
+      "method": "GET",
+      "path": "/companies/{company}/bank-accounts/{bank_account}",
+      "path_params": [
+        "company",
+        "bank_account"
+      ],
+      "command": "factuarea bank-accounts show"
+    },
+    {
+      "operation_id": "public-api.v1.bank_accounts.update",
+      "method": "PATCH",
+      "path": "/companies/{company}/bank-accounts/{bank_account}",
+      "path_params": [
+        "company",
+        "bank_account"
+      ],
+      "command": "factuarea bank-accounts update"
+    },
+    {
+      "operation_id": "public-api.v1.bank_connections.show",
+      "method": "GET",
+      "path": "/companies/{company}/bank-connections/{connection}",
+      "path_params": [
+        "company",
+        "connection"
+      ],
+      "command": "factuarea bank-connections show"
+    },
+    {
+      "operation_id": "public-api.v1.bank_connection_authorizations.show",
+      "method": "GET",
+      "path": "/companies/{company}/bank-connections/authorizations/{authorization}",
+      "path_params": [
+        "company",
+        "authorization"
+      ],
+      "command": "factuarea bank-connection-authorizations show"
+    },
+    {
+      "operation_id": "public-api.v1.bank_detection_findings.show",
+      "method": "GET",
+      "path": "/companies/{company}/bank-detection-findings/{finding}",
+      "path_params": [
+        "company",
+        "finding"
+      ],
+      "command": "factuarea bank-detection-findings show"
+    },
+    {
+      "operation_id": "public-api.v1.bank_internal_transfers.show",
+      "method": "GET",
+      "path": "/companies/{company}/bank-internal-transfers/{transfer}",
+      "path_params": [
+        "company",
+        "transfer"
+      ],
+      "command": "factuarea bank-internal-transfers show"
+    },
+    {
+      "operation_id": "public-api.v1.bank_loans.show",
+      "method": "GET",
+      "path": "/companies/{company}/bank-loans/{loan}",
+      "path_params": [
+        "company",
+        "loan"
+      ],
+      "command": "factuarea bank-loans show"
+    },
+    {
+      "operation_id": "public-api.v1.bank_loans.update",
+      "method": "PATCH",
+      "path": "/companies/{company}/bank-loans/{loan}",
+      "path_params": [
+        "company",
+        "loan"
+      ],
+      "command": "factuarea bank-loans update"
+    },
+    {
+      "operation_id": "public-api.v1.bank_payments.show",
+      "method": "GET",
+      "path": "/companies/{company}/bank-payments/{bank_payment}",
+      "path_params": [
+        "company",
+        "bank_payment"
+      ],
+      "command": "factuarea bank-payments show"
+    },
+    {
+      "operation_id": "public-api.v1.bank_position.show",
+      "method": "GET",
+      "path": "/companies/{company}/bank-position",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea bank-position show"
+    },
+    {
+      "operation_id": "public-api.v1.bank_reconciliation_batches.show",
+      "method": "GET",
+      "path": "/companies/{company}/bank-reconciliation-batches/{batch}",
+      "path_params": [
+        "company",
+        "batch"
+      ],
+      "command": "factuarea bank-reconciliation-batches show"
+    },
+    {
+      "operation_id": "public-api.v1.bank_settlement_groups.show",
+      "method": "GET",
+      "path": "/companies/{company}/bank-settlement-groups/{group}",
+      "path_params": [
+        "company",
+        "group"
+      ],
+      "command": "factuarea bank-settlement-groups show"
     },
     {
       "operation_id": "public-api.v1.delivery_notes.shipment.show",
@@ -9295,6 +10580,16 @@
       "command": "factuarea storefront sessions update"
     },
     {
+      "operation_id": "public-api.v1.tax_report_payments.show",
+      "method": "GET",
+      "path": "/companies/{company}/tax-report-payments/{payment}",
+      "path_params": [
+        "company",
+        "payment"
+      ],
+      "command": "factuarea tax-report-payments show"
+    },
+    {
       "operation_id": "public-api.v1.time_corrections.show",
       "method": "GET",
       "path": "/companies/{company}/time-corrections/{time_correction}",
@@ -9313,6 +10608,60 @@
         "time_entry"
       ],
       "command": "factuarea time-entries show"
+    },
+    {
+      "operation_id": "public-api.v1.treasury_reports.budget_vs_actual",
+      "method": "GET",
+      "path": "/companies/{company}/treasury/reports/budget-vs-actual",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea treasury-reports budget-vs-actual"
+    },
+    {
+      "operation_id": "public-api.v1.treasury_forecast.show",
+      "method": "GET",
+      "path": "/companies/{company}/treasury/forecast",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea treasury-forecast show"
+    },
+    {
+      "operation_id": "public-api.v1.treasury_overview.show",
+      "method": "GET",
+      "path": "/companies/{company}/treasury/overview",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea treasury-overview show"
+    },
+    {
+      "operation_id": "public-api.v1.treasury_reports.position",
+      "method": "GET",
+      "path": "/companies/{company}/treasury/reports/position",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea treasury-reports position"
+    },
+    {
+      "operation_id": "public-api.v1.treasury_reports.real_vs_forecast",
+      "method": "GET",
+      "path": "/companies/{company}/treasury/reports/real-vs-forecast",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea treasury-reports real-vs-forecast"
+    },
+    {
+      "operation_id": "public-api.v1.treasury_reports.unreconciled_aging",
+      "method": "GET",
+      "path": "/companies/{company}/treasury/reports/unreconciled-aging",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea treasury-reports unreconciled-aging"
     },
     {
       "operation_id": "public-api.v1.verifactu.events.show",
@@ -9396,6 +10745,25 @@
       "command": "factuarea recurring-invoices skip"
     },
     {
+      "operation_id": "public-api.v1.bank_transactions.split",
+      "method": "POST",
+      "path": "/companies/{company}/bank-transactions/{bank_transaction}/split",
+      "path_params": [
+        "company",
+        "bank_transaction"
+      ],
+      "command": "factuarea bank-transactions split"
+    },
+    {
+      "operation_id": "public-api.v1.bank_connection_authorizations.create",
+      "method": "POST",
+      "path": "/companies/{company}/bank-connections/authorizations",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea bank-connection-authorizations create"
+    },
+    {
       "operation_id": "public-api.v1.stripe_autoinvoicing.authorizations.create",
       "method": "POST",
       "path": "/companies/{company}/connected-accounts/authorizations",
@@ -9462,6 +10830,15 @@
       "command": "factuarea invoices substitute-simplified"
     },
     {
+      "operation_id": "public-api.v1.bank_transactions.suggest_categories",
+      "method": "POST",
+      "path": "/companies/{company}/bank-transactions/suggest-categories",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea bank-transactions suggest-categories"
+    },
+    {
       "operation_id": "public-api.v1.transport_documents.supersede",
       "method": "POST",
       "path": "/companies/{company}/transport-documents/{transport_document}/supersede",
@@ -9470,6 +10847,16 @@
         "transport_document"
       ],
       "command": "factuarea transport-documents supersede"
+    },
+    {
+      "operation_id": "public-api.v1.bank_connections.sync",
+      "method": "POST",
+      "path": "/companies/{company}/bank-connections/{connection}/sync",
+      "path_params": [
+        "company",
+        "connection"
+      ],
+      "command": "factuarea bank-connections sync"
     },
     {
       "operation_id": "public-api.v1.shopify.stores.connection_test",
@@ -9643,6 +11030,16 @@
       "command": "factuarea tasks entity-links delete"
     },
     {
+      "operation_id": "public-api.v1.bank_transactions.unreconcile",
+      "method": "POST",
+      "path": "/companies/{company}/bank-transactions/{bank_transaction}/unreconcile",
+      "path_params": [
+        "company",
+        "bank_transaction"
+      ],
+      "command": "factuarea bank-transactions unreconcile"
+    },
+    {
       "operation_id": "public-api.v1.invoices.unschedule",
       "method": "POST",
       "path": "/companies/{company}/invoices/{invoice}/unschedule",
@@ -9690,6 +11087,17 @@
         "api_key"
       ],
       "command": "factuarea account api-keys update-nif-scope"
+    },
+    {
+      "operation_id": "public-api.v1.bank_loans.installments.update",
+      "method": "PATCH",
+      "path": "/companies/{company}/bank-loans/{loan}/installments/{installment}",
+      "path_params": [
+        "company",
+        "loan",
+        "installment"
+      ],
+      "command": "factuarea bank-loans installments update"
     },
     {
       "operation_id": "public-api.v1.contacts.update_bank_accounts",
@@ -9846,6 +11254,15 @@
         "company"
       ],
       "command": "factuarea account verify-census"
+    },
+    {
+      "operation_id": "public-api.v1.bank_payments.verify_payees",
+      "method": "POST",
+      "path": "/companies/{company}/bank-payments/verify-payees",
+      "path_params": [
+        "company"
+      ],
+      "command": "factuarea bank-payments verify-payees"
     },
     {
       "operation_id": "public-api.v1.contacts.verify_census",
