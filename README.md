@@ -69,7 +69,7 @@ export FACTUAREA_API_KEY=fact_test_xxxxxxxxxxxxxxxxxxxxxxxx
 factuarea whoami                # muestra la cuenta y el entorno (TEST/LIVE)
 ```
 
-La key se guarda en el **keyring del sistema** (con fallback a `~/.config/factuarea/config.toml`, permisos 600). Soporta múltiples **perfiles** (`--profile`). Sin keyring y sin carpeta de usuario (`HOME` o `XDG_CONFIG_HOME`) no se guarda ni se lee ninguna key: usa `FACTUAREA_API_KEY`.
+La key se guarda en el **keyring del sistema** (con fallback a `~/.config/factuarea/config.toml`, permisos 600). Soporta múltiples **perfiles** (`--profile`). Con `FACTUAREA_API_KEY` la CLI no consulta el llavero; si hace falta consultarlo y no responde, avisa y abandona a los 2 minutos. Sin keyring y sin carpeta de usuario (`HOME` o `XDG_CONFIG_HOME`) no se guarda ni se lee ninguna key: usa `FACTUAREA_API_KEY`.
 
 ## Uso
 
@@ -601,10 +601,11 @@ sustituyó por el traspaso de NIF (`factuarea account nif-transfers
 
 `managed-accounts imports` es multipart: cada fichero va con `--file-<campo>`
 (`--file-accounts_file` y `--file-customers_file`) y las
-opciones, por `-d` como objeto JSON plano cuyas claves son los nombres de campo
-del formulario. Solo se aceptan `options[send_email]`,
-`options[apply_customers_to_own_company]` y `options[confirm_plan_changes]`
-(booleanas, `false` por defecto). La CLI solo comprueba que haya algún fichero;
+opciones, por `-d` como objeto JSON (`{"options":{"send_email":true}}`; valen
+también los nombres de campo del formulario). Solo se aceptan
+`options[send_email]`, `options[apply_customers_to_own_company]` y
+`options[confirm_plan_changes]` (booleanas, `false` por defecto). La CLI solo
+comprueba que haya algún fichero;
 quien exige `accounts_file` es el BACKEND (`customers_file` es opcional). Si
 falta, el contrato declara para estas operaciones un 422 de validación, con el
 campo inválido en `error.param`, y la CLI lo muestra tal cual.

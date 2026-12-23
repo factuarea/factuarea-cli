@@ -24,6 +24,43 @@ anteriores (hasta `v0.4.0`) no tienen entrada aquí.
   órdenes que necesitan la key guardada lo dicen y piden definir una de las dos
   o usar `FACTUAREA_API_KEY`.
 
+## [0.15.2] - 2026-12-22
+
+### Arreglado
+
+- **La CLI ya no toca el llavero del sistema si no lo necesita.** Cada orden que
+  llamaba a la API escribía y borraba en él una entrada de prueba, también con la
+  key en `FACTUAREA_API_KEY`; con el llavero bloqueado, o en un proceso sin él,
+  la orden se quedaba colgada. Ahora solo se consulta para leer, guardar o borrar
+  una credencial guardada.
+- **Un llavero que no responde ya no cuelga la CLI.** A los 5 segundos avisa de
+  que está esperando y a los 2 minutos abandona con el aviso de usar
+  `FACTUAREA_API_KEY`, sin dejar procesos `security` abiertos. No cambia dónde se
+  guardan las credenciales: no hace falta volver a entrar.
+
+## [0.15.1] - 2026-12-22
+
+### Arreglado
+
+- **Los campos de texto de una subida llegan al servidor como se escriben en
+  `-d`.** Afectaba a los comandos con `--file-<campo>`:
+  - un número salía en notación científica a partir del millón (`1000000` como
+    `1e+06`) y perdía cifras por encima de 2^53: una contraseña de certificado
+    escrita como número llegaba cambiada;
+  - un `null` se enviaba como el texto `<nil>`; ahora no se envía;
+  - un booleano salía como `true` o `false`, que `dry_run` de `contacts import`
+    y `auto_create_series` de `sales-orders import` rechazan; ahora sale como
+    `1` o `0`;
+  - una lista o un objeto salían como `[a b]` o `map[...]`, así que no se podían
+    pasar `mapping`, `target_roles` ni `options`; ahora van con notación de
+    corchetes (`target_roles[0]`, `mapping[Cabecera]`), y un objeto con `]` o un
+    salto de línea en una clave viaja como JSON.
+- **`target_roles[]` vale en `-d` igual que `target_roles`** en `contacts
+  import` y en su vista previa, y sus roles llegan al servidor; con los dos
+  nombres a la vez es un error de uso.
+- **Un `-d` que no es un objeto JSON es un error de uso (código 2)** en las
+  subidas, y no se envía nada; antes `-d null` llegaba a enviar la petición.
+
 ## [0.15.0] - 2026-12-19
 
 `internal/spec/openapi.json` embebe el contrato v1 que sirve producción: **1022
