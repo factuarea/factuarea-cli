@@ -1,0 +1,57 @@
+# Analiza las dependencias (go.mod y go.sum) con Trivy y falla ante un aviso HIGH o
+# CRITICAL que ya tenga versión corregida.
+#
+# Las excepciones van en `.trivyignore.yaml`, cada una con `statement` (motivo) y
+# `expired_at` (fecha). Pasada la fecha, Trivy deja de aplicarla.
+name: Security Scan
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "23 5 * * *" # a diario: aparecen avisos nuevos sin que cambie el código
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    name: Security Scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+
+      - name: Install Trivy
+        # Binario oficial de una versión fija, comprobado contra su SHA-256; sin acción
+        # de terceros. Para subirla: elegir una publicada hace 7 días o más y cambiar
+        # también las dos sumas (están en `trivy_<versión>_checksums.txt` de la release).
+        env:
+          TRIVY_VERSION: "0.77.0"
+          TRIVY_SHA256_X64: c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6
+          TRIVY_SHA256_ARM64: fd74c0251b136a68532f1cdbe38c3a52c2da1b4f11b0b81f643babfbc36ca595
+        run: |
+          set -euo pipefail
+          case "$(uname -m)" in
+            x86_64) asset=Linux-64bit sha256="$TRIVY_SHA256_X64" ;;
+            aarch64 | arm64) asset=Linux-ARM64 sha256="$TRIVY_SHA256_ARM64" ;;
+            *) echo "Arquitectura sin binario fijado: $(uname -m)" >&2; exit 1 ;;
+          esac
+          archive="$RUNNER_TEMP/trivy.tar.gz"
+          curl -fsSL --proto '=https' --tlsv1.2 --retry 3 --max-time 300 -o "$archive" \
+            "https://github.com/aquasecurity/trivy/releases/download/v${TRIVY_VERSION}/trivy_${TRIVY_VERSION}_${asset}.tar.gz"
+          echo "$sha256  $archive" | sha256sum --check --strict
+          mkdir -p "$RUNNER_TEMP/trivy-bin"
+          tar -xzf "$archive" -C "$RUNNER_TEMP/trivy-bin" trivy
+          echo "$RUNNER_TEMP/trivy-bin" >> "$GITHUB_PATH"
+
+      - name: Scan dependencies
+        # El objetivo es el directorio: con `go.sum` como único fichero, Trivy no
+        # analiza nada y termina en verde.
+        run: |
+          set -euo pipefail
+          args=(--scanners vuln --severity "HIGH,CRITICAL" --ignore-unfixed --no-progress --exit-code 1)
+          if [[ -f .trivyignore.yaml ]]; then args+=(--ignorefile .trivyignore.yaml); fi
+          trivy fs "${args[@]}" .

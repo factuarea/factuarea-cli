@@ -26,6 +26,8 @@ npm i -g @factuarea/cli      # o: npx @factuarea/cli <comando>
 curl -fsSL https://github.com/factuarea/factuarea-cli/releases/latest/download/install.sh | sh
 ```
 
+El instalador comprueba la suma sha256 del archivo y, si tienes [`cosign`](https://docs.sigstore.dev/cosign/system_config/installation/) instalado, la firma de `checksums.txt` de esa versión; con `FACTUAREA_REQUIRE_SIGNATURE=1` no instala sin verificar la firma. Si algo no cuadra, no instala nada.
+
 **Binarios** firmados (cosign) y `checksums.txt` en [Releases](https://github.com/factuarea/factuarea-cli/releases).
 
 **Desde el código** (Go 1.26+):
@@ -67,7 +69,7 @@ export FACTUAREA_API_KEY=fact_test_xxxxxxxxxxxxxxxxxxxxxxxx
 factuarea whoami                # muestra la cuenta y el entorno (TEST/LIVE)
 ```
 
-La key se guarda en el **keyring del sistema** (con fallback a `~/.config/factuarea/config.toml`, permisos 600). Soporta múltiples **perfiles** (`--profile`). Con `FACTUAREA_API_KEY` la CLI no consulta el llavero; si hace falta consultarlo y no responde, avisa y abandona a los 2 minutos.
+La key se guarda en el **keyring del sistema** (con fallback a `~/.config/factuarea/config.toml`, permisos 600). Soporta múltiples **perfiles** (`--profile`). Con `FACTUAREA_API_KEY` la CLI no consulta el llavero; si hace falta consultarlo y no responde, avisa y abandona a los 2 minutos. Sin keyring y sin carpeta de usuario (`HOME` o `XDG_CONFIG_HOME`) no se guarda ni se lee ninguna key: usa `FACTUAREA_API_KEY`.
 
 ## Uso
 

@@ -5,12 +5,18 @@
 # fichero: si el stream `curl | sh` se corta a mitad de descarga, el shell
 # no ejecuta nada (ninguna función se invoca hasta llegar al final).
 #
-# POSIX sh puro, sin bashismos. Verifica el checksum sha256 del archive
-# contra checksums.txt y aborta si no coincide antes de instalar nada.
+# POSIX sh puro, sin bashismos. Antes de instalar nada comprueba dos cosas y
+# aborta si alguna no cuadra:
+#   - la firma de checksums.txt (cosign, con la identidad del flujo de
+#     publicación de esa versión), cuando `cosign` está instalado;
+#   - el checksum sha256 del archive contra checksums.txt.
+# Sin `cosign` solo se comprueba la suma, tomada de la publicación oficial, y se
+# avisa.
 #
 # Variables de entorno:
 #   FACTUAREA_VERSION      tag a instalar (ej. v0.1.0). Default: último release.
 #   FACTUAREA_INSTALL_DIR  destino del binario. Default: $HOME/.local/bin.
+#   FACTUAREA_REQUIRE_SIGNATURE=1  no instala si la firma no se puede comprobar.
 #   FACTUAREA_DRY_RUN=1    detecta OS/arch, resuelve versión y URLs, imprime y sale 0.
 
 set -eu
@@ -40,7 +46,7 @@ has() {
 fetch() {
 	url="$1"
 	if has curl; then
-		curl -fsSL "$url"
+		curl -fsSL --proto '=https' --tlsv1.2 "$url"
 	elif has wget; then
 		wget -qO- "$url"
 	else
@@ -53,7 +59,7 @@ fetch_to() {
 	url="$1"
 	dest="$2"
 	if has curl; then
-		curl -fsSL -o "$dest" "$url"
+		curl -fsSL --proto '=https' --tlsv1.2 -o "$dest" "$url"
 	elif has wget; then
 		wget -qO "$dest" "$url"
 	else
@@ -107,6 +113,42 @@ latest_version() {
 # Tag v0.1.0 -> archive factuarea_0.1.0_<os>_<arch>.tar.gz
 strip_v() {
 	echo "$1" | sed -E 's/^v//'
+}
+
+# --- verificación de la firma ---------------------------------------------
+
+# Comprueba que checksums.txt ($1) lo firmó el flujo de publicación de este
+# repositorio al publicar la versión $2. $3 es la URL de esa publicación.
+verify_signature() {
+	checksums_file="$1"
+	signed_tag="$2"
+	release_url="$3"
+
+	if ! has cosign; then
+		if [ "${FACTUAREA_REQUIRE_SIGNATURE:-}" = "1" ]; then
+			error "FACTUAREA_REQUIRE_SIGNATURE=1 y 'cosign' no está instalado: la firma no se puede comprobar. Instalación abortada."
+		fi
+		info "Aviso: 'cosign' no está instalado, así que no se comprueba la firma de la publicación, solo su suma."
+		info "       Para comprobarla, instala cosign (https://docs.sigstore.dev/cosign/system_config/installation/) y repite."
+		return 0
+	fi
+
+	info "Verificando la firma de checksums.txt..."
+	for part in sig pem; do
+		fetch_to "$release_url/checksums.txt.$part" "$checksums_file.$part" ||
+			error "no se pudo descargar checksums.txt.$part de la publicación $signed_tag. Instalación abortada."
+	done
+
+	if ! cosign verify-blob \
+		--certificate "$checksums_file.pem" \
+		--signature "$checksums_file.sig" \
+		--certificate-identity "https://github.com/$REPO/.github/workflows/release.yml@refs/tags/$signed_tag" \
+		--certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
+		"$checksums_file" >"$checksums_file.log" 2>&1; then
+		cat "$checksums_file.log" >&2
+		error "no se ha podido verificar que checksums.txt sea el de la publicación oficial de $signed_tag. Instalación abortada."
+	fi
+	info "Firma verificada."
 }
 
 # --- verificación de checksum --------------------------------------------
@@ -190,6 +232,8 @@ install_cli() {
 
 	info "Descargando checksums.txt..."
 	fetch_to "$checksums_url" "$tmpdir/checksums.txt"
+
+	verify_signature "$tmpdir/checksums.txt" "$tag" "$base"
 
 	info "Verificando checksum..."
 	expected=$(expected_checksum "$tmpdir/checksums.txt" "$archive")
