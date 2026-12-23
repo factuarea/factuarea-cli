@@ -1,0 +1,37 @@
+# Repite los trabajos del CI a los que GitHub no llegó a asignar una máquina.
+#
+# Cuando faltan runners de macOS, GitHub cancela el trabajo a los 15 minutos sin haber ejecutado ni un paso y el CI queda
+# en rojo sin que haya fallado nada. Aquí solo se repite ese caso: si algún trabajo llegó a ejecutarse y falló, no se toca.
+# No descarga ni ejecuta código de la PR: solo llama a la API de Actions.
+
+name: Retry unassigned jobs
+
+on:
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+
+permissions:
+  actions: write
+
+jobs:
+  retry:
+    if: ${{ github.event.workflow_run.conclusion != 'success' && github.event.workflow_run.run_attempt < 6 }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Rerun jobs that never got a runner
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          RUN_ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+        run: |
+          set -euo pipefail
+          jobs="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID/jobs?filter=latest&per_page=100")"
+          ran_and_failed="$(jq '[.jobs[] | select(.conclusion != "success" and .conclusion != "skipped" and (.steps | length) > 0)] | length' <<<"$jobs")"
+          unassigned="$(jq -r '[.jobs[] | select(.conclusion != "success" and .conclusion != "skipped" and (.steps | length) == 0) | .name] | join(", ")' <<<"$jobs")"
+          if [ "$ran_and_failed" -gt 0 ] || [ -z "$unassigned" ]; then
+            echo "Hay trabajos que se ejecutaron y no pasaron, o nada que repetir."
+            exit 0
+          fi
+          echo "::notice::Sin máquina asignada (intento $RUN_ATTEMPT): $unassigned. Se repite."
+          gh run rerun "$RUN_ID" --repo "$GITHUB_REPOSITORY" --failed
