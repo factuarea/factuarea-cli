@@ -3,6 +3,7 @@ package spec
 import (
 	"encoding/json"
 	"fmt"
+	"slices"
 	"sort"
 	"strings"
 
@@ -355,10 +356,28 @@ func buildBody(op *v3.Operation) *Body {
 		if sc := fieldSchema(mt.Schema); sc != nil {
 			b.FileFields = binaryFields(sc, false)
 			b.FileArrayFields = binaryFields(sc, true)
+			b.Fields = fileParts(sc, b)
 		}
 		return b
 	}
 	return nil
+}
+
+// fileParts devuelve las partes de fichero solo si el contrato deja alguna
+// opcional; sin ellas el comando exige `--file-*`.
+func fileParts(sc *base.Schema, body *Body) []BodyField {
+	required := requiredSet(sc)
+	var parts []BodyField
+	optional := false
+	for _, name := range slices.Concat(body.FileFields, body.FileArrayFields) {
+		part := BodyField{Name: name, Kind: "file", Required: required[name] || required[name+"[]"]}
+		optional = optional || !part.Required
+		parts = append(parts, part)
+	}
+	if !optional {
+		return nil
+	}
+	return parts
 }
 
 func binaryFields(sc *base.Schema, multiple bool) []string {

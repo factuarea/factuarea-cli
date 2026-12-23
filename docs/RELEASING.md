@@ -61,32 +61,34 @@ make generate-dev
 
 ### Contrato embebido
 
-El spec embebido de `internal/spec/openapi.json` está fijado al contrato que
-sirve producción: **1022 operaciones en 815 paths** (sha256 del documento
-`e4705dd7bdba21380a3fbcb8c31bee8cca86a1916e228a84f97b818c49923b4f`, el que
+El spec embebido de `internal/spec/openapi.json` es el contrato que sirve
+producción desde la API v1.18.58, con **banca y tesorería**: **1168 operaciones
+en 924 paths** (sha256 del documento
+`e84ff7044836545e12b5fb03c70c6523d16ee1480e923fea103c58e72712f183`, el que
 muestra `factuarea version` con sus primeros 12 hex; digest canónico
-`af90e4a07d3402cf677df11c50fd54c46d779a8ce5cc7422fd0e57e4a9fc33e0`, el que
-declara `internal/cmd/testdata/v1-command-tree-manifest.json`). La `0.14.0`
-embebe 969 operaciones en 774 paths: el delta es **+53** operaciones y ninguna
+`b2e1882ee6f8a8e4e7ddc9b6c52d8d0872dba167a3f382438e5ec13c0c2b2f16`, el que
+declara `internal/cmd/testdata/v1-command-tree-manifest.json`). Las `0.15.x`
+embeben 1022 operaciones en 815 paths: el delta es **+146** operaciones y ninguna
 retirada.
 
-`make generate` baja el contrato de producción: si producción sirve menos de lo
-que ya embebe el binario, regenerar contra él retira comandos. El orden es:
+Con un contrato que va por delante de producción, `make generate` es destructivo:
+baja el de producción y retira del binario los comandos nuevos. El orden es:
 
-1. comprobar el recuento del contrato publicado
-   (`curl -fsSL https://api.factuarea.com/v1/openapi.json | jq '[.paths[] | keys[]] | length'`)
-   y que no baja del embebido;
-2. `make generate` (o, con el contrato exportado a mano,
-   `make generate-from-file SPEC_FILE=<contrato>`), y volver a dejar en verde el
+1. desplegar la API con las operaciones nuevas;
+2. comprobar cuántas operaciones declara el contrato publicado
+   (`curl -fsSL https://api.factuarea.com/v1/openapi.json | jq '[.paths[] | keys[]] | length'`);
+3. `make generate` (o, con el contrato exportado a mano,
+   `make generate-from-file SPEC_FILE=<contrato>`), volver a dejar en verde el
    contraste del árbol con
-   `go test ./internal/cmd/ -run TestCommandTreeMatchesGolden -update-command-tree`;
-3. copiar tal cual `backend/docs/api/v1-command-tree-manifest.json` de `main` del
+   `go test ./internal/cmd/ -run TestCommandTreeMatchesGolden -update-command-tree`
+   y ajustar los recuentos fijados (`erpWaveOperations`,
+   `commandTreeOperationsFrozen`, `bankingOperationsCount` y las cifras de ejes
+   del README);
+4. copiar tal cual `backend/docs/api/v1-command-tree-manifest.json` de `main` del
    repo del backend a `internal/cmd/testdata/v1-command-tree-manifest.json` y,
-   con el contrato a mano, medir su digest:
-   `FACTUAREA_FROZEN_SPEC=<ruta al contrato> go test ./internal/cmd/ -run TestCanonicalDigestReproducesTheFrozenProcedure`;
-4. ajustar los recuentos fijados (`erpWaveOperations`,
-   `commandTreeOperationsFrozen` y las cifras de ejes del README);
-5. añadir la entrada del changelog y etiquetar la release.
+   con el contrato a mano, medir su digest (la ruta, **absoluta**):
+   `FACTUAREA_FROZEN_SPEC=<ruta absoluta al contrato> go test ./internal/cmd/ -run TestCanonicalDigestReproducesTheFrozenProcedure`;
+5. cerrar la entrada del changelog con su versión y etiquetar la release.
 
 El `spec drift-guard` de CI es `continue-on-error`: su verde no demuestra
 paridad con producción.

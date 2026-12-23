@@ -9,7 +9,198 @@ viaja en una `minor`, y `1.0.0` queda reservado para la GA de la API pública
 Este fichero arranca con la ventana de rotura del eje de empresa; las etiquetas
 anteriores (hasta `v0.4.0`) no tienen entrada aquí.
 
-## [Unreleased]
+## [0.16.0] - 2026-12-23
+
+`internal/spec/openapi.json` embebe el contrato v1 con **banca, tesorería y pagos
+PSD2**: **1168 operaciones** en **924 paths** (sha256 `e84ff704…f183`, digest
+canónico `b2e1882e…2f16`), y `internal/cmd/resources_gen.go` se ha regenerado
+entero desde él. Frente a la `0.15.0` (1022 operaciones en 815 paths; la `0.15.1`
+y la `0.15.2` no cambian el contrato) son **146 comandos nuevos** y ninguno
+retirado, renombrado ni movido de ruta; **8 comandos existentes** ganan flags,
+campos o valores. El
+árbol queda en 1083 operaciones del eje de empresa, 68 del eje de cuenta, 6 de
+cuentas gestionadas, 6 rutas raíz de provisión e importación y 5 catálogos e
+identidad de raíz (1083 + 68 + 6 + 6 + 5 = 1168). Los 146 nuevos cuelgan del eje
+de empresa y van en el manifiesto de `factuarea commands --json`, con su
+`required_scope` y sus marcas. **Conectar con el banco y ordenar pagos
+desde él todavía no están disponibles**: sus comandos existen, pero la API responde
+`422` (`provider_not_released` y `bank_payment_not_released`). El resto funciona ya
+en producción.
+
+### Añadido
+
+- **Banca, tesorería y pagos: 146 comandos en 31 grupos**, en once familias.
+  Ninguna responde con una clave de pruebas (`fact_test_`).
+
+- **Cuentas bancarias y cuenta de cobro: 11 comandos.**
+
+  | Tema | Grupo | Comandos | Scope |
+  | --- | --- | --- | --- |
+  | Cuentas | `bank-accounts` | `list`, `show` | `bank_accounts:read` |
+  | Cuentas | `bank-accounts` | `create`, `update`, `archive`, `set-default` | `bank_accounts:write` |
+  | Cuenta de cobro | `collection-account-assignments` | `list` | `bank_accounts:read` |
+  | Cuenta de cobro | `collection-account-assignments` | `invoice-assign`, `invoice-remove`, `series-assign`, `series-remove` | `bank_accounts:write` |
+
+- **Extractos e importación: 5 comandos.**
+
+  | Tema | Grupo | Comandos | Scope |
+  | --- | --- | --- | --- |
+  | Extractos | `bank-statements` | `list`, `show` | `bank_transactions:read` |
+  | Importación | `bank-statements` | `import-preview`, `import-confirm` | `bank_transactions:write` |
+  | Extractos | `bank-statements` | `delete` | `bank_transactions:write` |
+
+- **Movimientos y adjuntos: 12 comandos.**
+
+  | Tema | Grupo | Comandos | Scope |
+  | --- | --- | --- | --- |
+  | Movimientos | `bank-transactions` | `list`, `show` | `bank_transactions:read` |
+  | Movimientos | `bank-transactions` | `create-manual`, `update`, `delete-manual`, `ignore`, `restore`, `split` | `bank_transactions:write` |
+  | Adjuntos | `bank-transaction-attachments` | `list`, `download` | `bank_transactions:read` |
+  | Adjuntos | `bank-transaction-attachments` | `upload`, `delete` | `bank_transactions:write` |
+
+- **Exportación y posición: 2 comandos.**
+
+  | Tema | Grupo | Comandos | Scope |
+  | --- | --- | --- | --- |
+  | Exportar movimientos | `bank-transactions` | `export` | `bank_transactions:export` |
+  | Posición | `bank-position` | `show` | `bank_balances:read` |
+
+- **Conexiones con el banco: 11 comandos.**
+
+  | Tema | Grupo | Comandos | Scope |
+  | --- | --- | --- | --- |
+  | Bancos | `bank-institutions` | `list` | `bank_connections:read` |
+  | Conexiones | `bank-connections` | `list`, `show` | `bank_connections:read` |
+  | Conexiones | `bank-connections` | `sync` | `bank_connections:write` |
+  | Conexiones | `bank-connections` | `reauthorize`, `revoke` | `bank_connections:connect` |
+  | Autorizaciones | `bank-connection-authorizations` | `show` | `bank_connections:read` |
+  | Autorizaciones | `bank-connection-authorizations` | `create` | `bank_connections:connect` |
+  | Cuentas enlazadas | `bank-connection-accounts` | `list` | `bank_connections:read` |
+  | Cuentas enlazadas | `bank-connection-accounts` | `link`, `unlink` | `bank_connections:write` |
+
+- **Conciliación: 8 comandos.**
+
+  | Tema | Grupo | Comandos | Scope |
+  | --- | --- | --- | --- |
+  | Vista previa | `bank-reconciliations` | `preview` | `bank_transactions:read` |
+  | Propuestas y asignaciones | `bank-transactions` | `reconciliation-suggestions`, `allocations` | `bank_transactions:read` |
+  | Conciliar y deshacer | `bank-transactions` | `reconcile`, `unreconcile`, `reconciliation-suggestions-dismiss` | `bank_transactions:write` |
+  | Por lotes | `bank-reconciliation-batches` | `show` | `bank_transactions:read` |
+  | Por lotes | `bank-reconciliation-batches` | `create` | `bank_transactions:write` |
+
+- **Reglas y captura de gastos: 13 comandos.**
+
+  | Tema | Grupo | Comandos | Scope |
+  | --- | --- | --- | --- |
+  | Reglas | `bank-rules` | `list`, `show` | `bank_transactions:read` |
+  | Reglas | `bank-rules` | `create`, `update`, `delete`, `reorder` | `bank_transactions:write` |
+  | Reglas propuestas | `bank-rule-proposals` | `list` | `bank_transactions:read` |
+  | Reglas propuestas | `bank-rule-proposals` | `accept`, `dismiss` | `bank_transactions:write` |
+  | Captura | `bank-transactions` | `suggestions` | `bank_transactions:read` |
+  | Captura | `bank-transactions` | `categorize`, `suggest-categories`, `create-expense` | `bank_transactions:write` |
+
+- **Detección y préstamos: 19 comandos.**
+
+  | Tema | Grupo | Comandos | Scope |
+  | --- | --- | --- | --- |
+  | Hallazgos | `bank-detection-findings` | `list`, `show` | `bank_transactions:read` |
+  | Hallazgos | `bank-detection-findings` | `confirm`, `dismiss` | `bank_transactions:write` |
+  | Traspasos propios | `bank-internal-transfers` | `list`, `show` | `bank_transactions:read` |
+  | Liquidaciones | `bank-settlement-groups` | `list`, `show` | `bank_transactions:read` |
+  | Pagos de impuestos | `tax-report-payments` | `list`, `show` | `bank_transactions:read` |
+  | Préstamos | `bank-loans` | `list`, `show`, `schedule-preview`, `installments list` | `bank_transactions:read` |
+  | Préstamos | `bank-loans` | `create`, `update`, `archive`, `early-repayment`, `installments update` | `bank_transactions:write` |
+
+- **Tesorería: 29 comandos.**
+
+  | Tema | Grupo | Comandos | Scope |
+  | --- | --- | --- | --- |
+  | Resumen y previsión | `treasury-overview` | `show` | `treasury:read` |
+  | Resumen y previsión | `treasury-forecast` | `show` | `treasury:read` |
+  | Informes | `treasury-reports` | `budget-vs-actual`, `real-vs-forecast`, `unreconciled-aging` | `treasury:read` |
+  | Informes | `treasury-reports` | `position` | `bank_balances:read` |
+  | Escenarios | `treasury-scenarios` | `list`, `show` | `treasury:read` |
+  | Escenarios | `treasury-scenarios` | `create`, `update`, `delete` | `treasury:write` |
+  | Presupuestos | `treasury-budgets` | `list`, `show` | `treasury:read` |
+  | Presupuestos | `treasury-budgets` | `create`, `update`, `delete` | `treasury:write` |
+  | Partidas previstas | `treasury-scheduled-items` | `list`, `show` | `treasury:read` |
+  | Partidas previstas | `treasury-scheduled-items` | `create`, `update`, `delete` | `treasury:write` |
+  | Alertas | `treasury-alert-rules` | `list`, `show` | `treasury:read` |
+  | Alertas | `treasury-alert-rules` | `create`, `update`, `delete` | `treasury:write` |
+  | Recurrencias | `treasury-detected-recurrences` | `list` | `treasury:read` |
+  | Recurrencias | `treasury-detected-recurrences` | `dismiss`, `restore` | `treasury:write` |
+
+- **Remesas y mandatos SEPA: 30 comandos.**
+
+  | Tema | Grupo | Comandos | Scope |
+  | --- | --- | --- | --- |
+  | Identificadores de acreedor | `sepa-creditor-identifiers` | `list` | `sepa_mandates:read` |
+  | Identificadores de acreedor | `sepa-creditor-identifiers` | `create`, `archive` | `sepa_mandates:write` |
+  | Mandatos | `sepa-mandates` | `list`, `show`, `pdf`, `evidence`, `signature-link` | `sepa_mandates:read` |
+  | Mandatos | `sepa-mandates` | `create`, `delete`, `confirm-b2b`, `record-evidence`, `revoke` | `sepa_mandates:write` |
+  | Enlace de firma | `sepa-mandates` | `signature-link-generate`, `signature-link-regenerate`, `signature-link-revoke`, `signature-link-send` | `sepa_mandates:write` |
+  | Remesas | `sepa-batches` | `list`, `show`, `download-file` | `sepa_batches:read` |
+  | Remesas | `sepa-batches` | `create`, `delete`, `add-items`, `remove-item`, `update-item` | `sepa_batches:write` |
+  | Emisión y devoluciones | `sepa-batches` | `issue`, `mark-sent`, `close`, `cancel`, `status-report` | `sepa_batches:write` |
+
+- **Pagos PSD2: 6 comandos.**
+
+  | Tema | Grupo | Comandos | Scope |
+  | --- | --- | --- | --- |
+  | Consulta | `bank-payments` | `list`, `show`, `verify-payees` | `bank_payments:read` |
+  | Órdenes | `bank-payments` | `create`, `approve`, `cancel` | `bank_payments:write` |
+
+- **Irreversibles.** 27 de los comandos nuevos lo son y piden
+  `--confirm <id del recurso>` cuando no hay terminal interactiva. Los dos que
+  actúan sobre la empresa entera (`bank-payments create` y
+  `bank-reconciliation-batches create`) exigen además la empresa como argumento
+  posicional: `--company` no la rellena.
+- **`Idempotency-Key` en los pagos.** `bank-payments create` y `approve` la
+  envían siempre: la CLI genera una por llamada y `--idempotency-key` fija la
+  tuya. Para repetir un pago que se cortó, reutiliza la misma.
+- **Subidas y descargas.** `bank-statements import-preview` y `import-confirm`,
+  `bank-transaction-attachments upload` y `sepa-batches status-report` suben el
+  fichero con `--file-file`; `bank-loans create` y `schedule-preview` aceptan el
+  cuadro en CSV con `--file-schedule_file`, que es opcional. `bank-transactions
+  export`, `bank-transaction-attachments download`, `sepa-batches download-file`
+  y `sepa-mandates pdf` descargan con `-o`.
+- **Scope privilegiado.** Los comandos de pagos y los de conectar un banco
+  (`bank_payments:read`, `bank_payments:write` y `bank_connections:connect`)
+  piden un scope que hay que conceder de forma explícita a la API key: el comodín
+  `*` no lo incluye y ningún cliente OAuth de terceros lo obtiene.
+- **La dirección del banco llega una sola vez.** `bank-connection-authorizations
+  create` y `bank-connections reauthorize` traen `url` solo en la respuesta que
+  crea la autorización; al repetir la petición con la misma `Idempotency-Key`
+  llega `null`.
+- **Remesas que ya no cuadran.** Si `sepa-batches issue` responde
+  `sepa_batch_item_invalid` no se emite nada y, con `--json`,
+  `error.details.row_errors` dice qué elementos fallan.
+
+### Cambiado
+
+- **Límites de subida.** `contacts import` y `preview-import` admiten hasta 10 MB
+  y 25.000 filas de datos (por encima, `import_row_limit_exceeded`: hay que
+  dividir el fichero); `products video upload` y `purchase-invoices attach-file`,
+  hasta 10 MB (el contrato anterior anunciaba 50 MB).
+- **Comandos existentes con flags, campos o valores nuevos.**
+  - `purchase-invoices list` gana `--pending_supporting_document`.
+  - `purchase-scans convert` gana `--attach-to-purchase-invoice-id`.
+  - `contacts create` y `contacts update` ganan `--allow-duplicate-tax-id`.
+  - `tasks create` (`--entity-link.type`) y `tasks entity-links create`
+    (`--entity-type`) aceptan `bank_movement`.
+  - `webhook-endpoints test-event` y `account webhooks test` aceptan en `--type`
+    los 43 eventos de banca y tesorería.
+- **`--file-<campo>` solo se exige cuando el contrato marca algún fichero como
+  obligatorio.** `verifactu representation register` se puede enviar sin
+  `--file-document` (un poder con su referencia), y `packs images upload` sin
+  fichero llega a la API, que responde con el error.
+- **`commands --json` ya no anuncia `--company` donde la flag no rellena.** Las 26
+  irreversibles que actúan sobre la empresa entera (24 ya existían) pierden
+  `optional_args`: la empresa se escribe como argumento posicional, igual que
+  antes. La ejecución de los comandos no cambia.
+- **`contacts import` y `preview-import`: el contrato nombra ahora
+  `target_roles[]`** la lista de roles. En `-d` siguen valiendo `target_roles` y
+  `target_roles[]`, como desde la `0.15.1`.
 
 ## [0.15.2] - 2026-12-22
 

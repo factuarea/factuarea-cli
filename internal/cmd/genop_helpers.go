@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/url"
+	"slices"
 	"strings"
 
 	"github.com/factuarea/factuarea-cli/internal/apierr"
@@ -370,9 +371,12 @@ func validateResourceArgs(op genOp, pathValues []string) error {
 	return nil
 }
 
+// `:export` es lectura: el POST de `bank_transactions:export` solo descarga.
+// Medido sobre 1168 operaciones: ningún GET lleva un scope distinto de `:read`, y
+// el otro final nuevo, `:connect`, muta.
 func (op genOp) isMutating() bool {
 	if scope := op.RequiredScope; scope != "" {
-		return !strings.HasSuffix(scope, ":read")
+		return !strings.HasSuffix(scope, ":read") && !strings.HasSuffix(scope, ":export")
 	}
 	switch op.Method {
 	case "POST", "PUT", "PATCH", "DELETE":
@@ -440,7 +444,7 @@ func (op genOp) buildBody(data, dataFile string, files map[string]*string, fileA
 			arrayMap[field+"[]"] = *paths
 		}
 	}
-	if len(fileMap) == 0 && len(arrayMap) == 0 {
+	if len(fileMap) == 0 && len(arrayMap) == 0 && op.Body.requiresFile() {
 		return nil, nil, apierr.Usagef("falta --file-<campo> para el upload (%s)", strings.Join(append(append([]string{}, op.Body.FileFields...), op.Body.FileArrayFields...), ", "))
 	}
 	fields, err := multipartFields(data)
@@ -515,6 +519,11 @@ func addFormField(fields map[string]string, name string, value any) {
 	default:
 		fields[name] = fmt.Sprint(v)
 	}
+}
+
+// Un multipart solo trae `Fields` cuando algún fichero es opcional.
+func (b *genBody) requiresFile() bool {
+	return len(b.Fields) == 0 || slices.ContainsFunc(b.Fields, func(f genBodyField) bool { return f.Required })
 }
 
 // Preserve a separately declared scalar parameter instead of shadowing its flag

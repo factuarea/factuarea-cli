@@ -2327,6 +2327,1598 @@
       "company"
     ],
     "binary": false,
+    "command": "factuarea bank-accounts list",
+    "flags": [
+      {
+        "name": "type",
+        "type": "string"
+      },
+      {
+        "name": "include_archived",
+        "type": "boolean"
+      },
+      {
+        "name": "limit",
+        "type": "integer"
+      },
+      {
+        "name": "starting_after",
+        "type": "string"
+      }
+    ],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.bank_accounts.list",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": true
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea bank-accounts create",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "public-api.v1.bank_accounts.create",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "bank_account"
+    ],
+    "binary": false,
+    "command": "factuarea bank-accounts show",
+    "flags": [],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.bank_accounts.show",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "bank_account"
+    ],
+    "binary": false,
+    "command": "factuarea bank-accounts update",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "public-api.v1.bank_accounts.update",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "bank_account"
+    ],
+    "binary": false,
+    "command": "factuarea bank-accounts archive",
+    "flags": [],
+    "irreversible": true,
+    "mutating": true,
+    "operation_id": "public-api.v1.bank_accounts.archive",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "bank_account"
+    ],
+    "binary": false,
+    "command": "factuarea bank-accounts set-default",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "public-api.v1.bank_accounts.set_default",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea bank-connections list",
+    "flags": [
+      {
+        "name": "status",
+        "type": "string"
+      },
+      {
+        "name": "limit",
+        "type": "integer"
+      },
+      {
+        "name": "starting_after",
+        "type": "string"
+      }
+    ],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.bank_connections.list",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": true
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea bank-connection-authorizations create",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "public-api.v1.bank_connection_authorizations.create",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "authorization"
+    ],
+    "binary": false,
+    "command": "factuarea bank-connection-authorizations show",
+    "flags": [],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.bank_connection_authorizations.show",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "connection"
+    ],
+    "binary": false,
+    "command": "factuarea bank-connections show",
+    "flags": [],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.bank_connections.show",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "connection"
+    ],
+    "binary": false,
+    "command": "factuarea bank-connection-accounts list",
+    "flags": [],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.bank_connection_accounts.list",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "connection",
+      "account"
+    ],
+    "binary": false,
+    "command": "factuarea bank-connection-accounts unlink",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "public-api.v1.bank_connection_accounts.unlink",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "connection",
+      "account"
+    ],
+    "binary": false,
+    "command": "factuarea bank-connection-accounts link",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "public-api.v1.bank_connection_accounts.link",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "connection"
+    ],
+    "binary": false,
+    "command": "factuarea bank-connections reauthorize",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "public-api.v1.bank_connections.reauthorize",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "connection"
+    ],
+    "binary": false,
+    "command": "factuarea bank-connections revoke",
+    "flags": [],
+    "irreversible": true,
+    "mutating": true,
+    "operation_id": "public-api.v1.bank_connections.revoke",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "connection"
+    ],
+    "binary": false,
+    "command": "factuarea bank-connections sync",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "public-api.v1.bank_connections.sync",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea bank-detection-findings list",
+    "flags": [
+      {
+        "name": "kind",
+        "type": "string"
+      },
+      {
+        "name": "status",
+        "type": "array"
+      },
+      {
+        "name": "account_id",
+        "type": "string"
+      },
+      {
+        "name": "transaction_id",
+        "type": "string"
+      },
+      {
+        "name": "transaction_ids",
+        "type": "array"
+      },
+      {
+        "name": "include_summary",
+        "type": "boolean"
+      },
+      {
+        "name": "anchor",
+        "type": "string"
+      },
+      {
+        "name": "min_confidence",
+        "type": "integer"
+      },
+      {
+        "name": "sort",
+        "type": "string"
+      },
+      {
+        "name": "limit",
+        "type": "integer"
+      },
+      {
+        "name": "starting_after",
+        "type": "string"
+      }
+    ],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.bank_detection_findings.list",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": true
+  },
+  {
+    "args": [
+      "company",
+      "finding"
+    ],
+    "binary": false,
+    "command": "factuarea bank-detection-findings show",
+    "flags": [],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.bank_detection_findings.show",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "finding"
+    ],
+    "binary": false,
+    "command": "factuarea bank-detection-findings confirm",
+    "flags": [],
+    "irreversible": true,
+    "mutating": true,
+    "operation_id": "public-api.v1.bank_detection_findings.confirm",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "finding"
+    ],
+    "binary": false,
+    "command": "factuarea bank-detection-findings dismiss",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "public-api.v1.bank_detection_findings.dismiss",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea bank-institutions list",
+    "flags": [
+      {
+        "name": "country",
+        "type": "string"
+      },
+      {
+        "name": "psu_type",
+        "type": "string"
+      }
+    ],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.bank_institutions.list",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea bank-internal-transfers list",
+    "flags": [
+      {
+        "name": "account_id",
+        "type": "string"
+      },
+      {
+        "name": "from",
+        "type": "string"
+      },
+      {
+        "name": "to",
+        "type": "string"
+      },
+      {
+        "name": "sort",
+        "type": "string"
+      },
+      {
+        "name": "limit",
+        "type": "integer"
+      },
+      {
+        "name": "starting_after",
+        "type": "string"
+      }
+    ],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.bank_internal_transfers.list",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": true
+  },
+  {
+    "args": [
+      "company",
+      "transfer"
+    ],
+    "binary": false,
+    "command": "factuarea bank-internal-transfers show",
+    "flags": [],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.bank_internal_transfers.show",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea bank-loans list",
+    "flags": [
+      {
+        "name": "status",
+        "type": "string"
+      },
+      {
+        "name": "kind",
+        "type": "string"
+      },
+      {
+        "name": "account_id",
+        "type": "string"
+      },
+      {
+        "name": "sort",
+        "type": "string"
+      },
+      {
+        "name": "page",
+        "type": "integer"
+      },
+      {
+        "name": "per_page",
+        "type": "integer"
+      },
+      {
+        "name": "include_summary",
+        "type": "boolean"
+      },
+      {
+        "name": "limit",
+        "type": "integer"
+      },
+      {
+        "name": "starting_after",
+        "type": "string"
+      }
+    ],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.bank_loans.list",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": true
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea bank-loans create",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "public-api.v1.bank_loans.create",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea bank-loans schedule-preview",
+    "flags": [],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.bank_loans.schedule_preview",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "loan"
+    ],
+    "binary": false,
+    "command": "factuarea bank-loans show",
+    "flags": [],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.bank_loans.show",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "loan"
+    ],
+    "binary": false,
+    "command": "factuarea bank-loans update",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "public-api.v1.bank_loans.update",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "loan"
+    ],
+    "binary": false,
+    "command": "factuarea bank-loans archive",
+    "flags": [],
+    "irreversible": true,
+    "mutating": true,
+    "operation_id": "public-api.v1.bank_loans.archive",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "loan"
+    ],
+    "binary": false,
+    "command": "factuarea bank-loans early-repayment",
+    "flags": [],
+    "irreversible": true,
+    "mutating": true,
+    "operation_id": "public-api.v1.bank_loans.early_repayment",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "loan"
+    ],
+    "binary": false,
+    "command": "factuarea bank-loans installments list",
+    "flags": [
+      {
+        "name": "status",
+        "type": "string"
+      },
+      {
+        "name": "kind",
+        "type": "string"
+      },
+      {
+        "name": "number_from",
+        "type": "integer"
+      },
+      {
+        "name": "limit",
+        "type": "integer"
+      },
+      {
+        "name": "starting_after",
+        "type": "string"
+      }
+    ],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.bank_loans.installments.list",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": true
+  },
+  {
+    "args": [
+      "company",
+      "loan",
+      "installment"
+    ],
+    "binary": false,
+    "command": "factuarea bank-loans installments update",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "public-api.v1.bank_loans.installments.update",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea bank-payments list",
+    "flags": [
+      {
+        "name": "status",
+        "type": "string"
+      },
+      {
+        "name": "expense_id",
+        "type": "string"
+      },
+      {
+        "name": "remittance_id",
+        "type": "string"
+      },
+      {
+        "name": "limit",
+        "type": "integer"
+      },
+      {
+        "name": "starting_after",
+        "type": "string"
+      }
+    ],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.bank_payments.list",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": true
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea bank-payments create",
+    "flags": [],
+    "irreversible": true,
+    "mutating": true,
+    "operation_id": "public-api.v1.bank_payments.create",
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea bank-payments verify-payees",
+    "flags": [],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.bank_payments.verify_payees",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "bank_payment"
+    ],
+    "binary": false,
+    "command": "factuarea bank-payments show",
+    "flags": [],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.bank_payments.show",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "bank_payment"
+    ],
+    "binary": false,
+    "command": "factuarea bank-payments approve",
+    "flags": [],
+    "irreversible": true,
+    "mutating": true,
+    "operation_id": "public-api.v1.bank_payments.approve",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "bank_payment"
+    ],
+    "binary": false,
+    "command": "factuarea bank-payments cancel",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "public-api.v1.bank_payments.cancel",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea bank-position show",
+    "flags": [
+      {
+        "name": "bank_account_id",
+        "type": "string"
+      },
+      {
+        "name": "currency",
+        "type": "string"
+      }
+    ],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.bank_position.show",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea bank-reconciliation-batches create",
+    "flags": [],
+    "irreversible": true,
+    "mutating": true,
+    "operation_id": "public-api.v1.bank_reconciliation_batches.create",
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "batch"
+    ],
+    "binary": false,
+    "command": "factuarea bank-reconciliation-batches show",
+    "flags": [],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.bank_reconciliation_batches.show",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea bank-reconciliations preview",
+    "flags": [],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.bank_reconciliations.preview",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea bank-rule-proposals list",
+    "flags": [
+      {
+        "name": "status",
+        "type": "string"
+      },
+      {
+        "name": "limit",
+        "type": "integer"
+      },
+      {
+        "name": "starting_after",
+        "type": "string"
+      }
+    ],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.bank_rule_proposals.list",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": true
+  },
+  {
+    "args": [
+      "company",
+      "bank_rule_proposal"
+    ],
+    "binary": false,
+    "command": "factuarea bank-rule-proposals accept",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "public-api.v1.bank_rule_proposals.accept",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "bank_rule_proposal"
+    ],
+    "binary": false,
+    "command": "factuarea bank-rule-proposals dismiss",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "public-api.v1.bank_rule_proposals.dismiss",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea bank-rules list",
+    "flags": [
+      {
+        "name": "limit",
+        "type": "integer"
+      },
+      {
+        "name": "starting_after",
+        "type": "string"
+      }
+    ],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.bank_rules.list",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": true
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea bank-rules create",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "public-api.v1.bank_rules.create",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea bank-rules reorder",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "public-api.v1.bank_rules.reorder",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "bank_rule"
+    ],
+    "binary": false,
+    "command": "factuarea bank-rules delete",
+    "flags": [],
+    "irreversible": true,
+    "mutating": true,
+    "operation_id": "public-api.v1.bank_rules.delete",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "bank_rule"
+    ],
+    "binary": false,
+    "command": "factuarea bank-rules show",
+    "flags": [],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.bank_rules.show",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "bank_rule"
+    ],
+    "binary": false,
+    "command": "factuarea bank-rules update",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "public-api.v1.bank_rules.update",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea bank-settlement-groups list",
+    "flags": [
+      {
+        "name": "kind",
+        "type": "string"
+      },
+      {
+        "name": "status",
+        "type": "string"
+      },
+      {
+        "name": "anchor_transaction_id",
+        "type": "string"
+      },
+      {
+        "name": "sort",
+        "type": "string"
+      },
+      {
+        "name": "limit",
+        "type": "integer"
+      },
+      {
+        "name": "starting_after",
+        "type": "string"
+      }
+    ],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.bank_settlement_groups.list",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": true
+  },
+  {
+    "args": [
+      "company",
+      "group"
+    ],
+    "binary": false,
+    "command": "factuarea bank-settlement-groups show",
+    "flags": [],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.bank_settlement_groups.show",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea bank-statements list",
+    "flags": [
+      {
+        "name": "bank_account_id",
+        "type": "string"
+      },
+      {
+        "name": "period_from",
+        "type": "string"
+      },
+      {
+        "name": "period_to",
+        "type": "string"
+      },
+      {
+        "name": "limit",
+        "type": "integer"
+      },
+      {
+        "name": "starting_after",
+        "type": "string"
+      }
+    ],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.bank_statements.list",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": true
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea bank-statements import-confirm",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "public-api.v1.bank_statements.import_confirm",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea bank-statements import-preview",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "public-api.v1.bank_statements.import_preview",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "bank_statement"
+    ],
+    "binary": false,
+    "command": "factuarea bank-statements delete",
+    "flags": [],
+    "irreversible": true,
+    "mutating": true,
+    "operation_id": "public-api.v1.bank_statements.delete",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "bank_statement"
+    ],
+    "binary": false,
+    "command": "factuarea bank-statements show",
+    "flags": [],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.bank_statements.show",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea bank-transactions list",
+    "flags": [
+      {
+        "name": "bank_account_id",
+        "type": "string"
+      },
+      {
+        "name": "bank_statement_id",
+        "type": "string"
+      },
+      {
+        "name": "status",
+        "type": "array"
+      },
+      {
+        "name": "booking_status",
+        "type": "string"
+      },
+      {
+        "name": "source",
+        "type": "string"
+      },
+      {
+        "name": "direction",
+        "type": "string"
+      },
+      {
+        "name": "amount_min",
+        "type": "string"
+      },
+      {
+        "name": "amount_max",
+        "type": "string"
+      },
+      {
+        "name": "date_from",
+        "type": "string"
+      },
+      {
+        "name": "date_to",
+        "type": "string"
+      },
+      {
+        "name": "q",
+        "type": "string"
+      },
+      {
+        "name": "tag",
+        "type": "string"
+      },
+      {
+        "name": "sort",
+        "type": "string"
+      },
+      {
+        "name": "limit",
+        "type": "integer"
+      },
+      {
+        "name": "starting_after",
+        "type": "string"
+      },
+      {
+        "name": "proposal",
+        "type": "string"
+      }
+    ],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.bank_transactions.list",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": true
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea bank-transactions create-manual",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "public-api.v1.bank_transactions.create_manual",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": true,
+    "command": "factuarea bank-transactions export",
+    "flags": [],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.bank_transactions.export",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea bank-transactions suggest-categories",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "public-api.v1.bank_transactions.suggest_categories",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "bank_transaction"
+    ],
+    "binary": false,
+    "command": "factuarea bank-transactions delete-manual",
+    "flags": [],
+    "irreversible": true,
+    "mutating": true,
+    "operation_id": "public-api.v1.bank_transactions.delete_manual",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "bank_transaction"
+    ],
+    "binary": false,
+    "command": "factuarea bank-transactions show",
+    "flags": [],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.bank_transactions.show",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "bank_transaction"
+    ],
+    "binary": false,
+    "command": "factuarea bank-transactions update",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "public-api.v1.bank_transactions.update",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "bank_transaction"
+    ],
+    "binary": false,
+    "command": "factuarea bank-transactions allocations",
+    "flags": [
+      {
+        "name": "include_voided",
+        "type": "boolean"
+      }
+    ],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.bank_transactions.allocations",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "bank_transaction"
+    ],
+    "binary": false,
+    "command": "factuarea bank-transaction-attachments list",
+    "flags": [],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.bank_transaction_attachments.list",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "bank_transaction"
+    ],
+    "binary": false,
+    "command": "factuarea bank-transaction-attachments upload",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "public-api.v1.bank_transaction_attachments.upload",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "bank_transaction",
+      "bank_transaction_attachment"
+    ],
+    "binary": false,
+    "command": "factuarea bank-transaction-attachments delete",
+    "flags": [],
+    "irreversible": true,
+    "mutating": true,
+    "operation_id": "public-api.v1.bank_transaction_attachments.delete",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "bank_transaction",
+      "bank_transaction_attachment"
+    ],
+    "binary": true,
+    "command": "factuarea bank-transaction-attachments download",
+    "flags": [],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.bank_transaction_attachments.download",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "bank_transaction"
+    ],
+    "binary": false,
+    "command": "factuarea bank-transactions categorize",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "public-api.v1.bank_transactions.categorize",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "bank_transaction"
+    ],
+    "binary": false,
+    "command": "factuarea bank-transactions create-expense",
+    "flags": [],
+    "irreversible": true,
+    "mutating": true,
+    "operation_id": "public-api.v1.bank_transactions.create_expense",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "bank_transaction"
+    ],
+    "binary": false,
+    "command": "factuarea bank-transactions ignore",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "public-api.v1.bank_transactions.ignore",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "bank_transaction"
+    ],
+    "binary": false,
+    "command": "factuarea bank-transactions reconcile",
+    "flags": [],
+    "irreversible": true,
+    "mutating": true,
+    "operation_id": "public-api.v1.bank_transactions.reconcile",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "bank_transaction"
+    ],
+    "binary": false,
+    "command": "factuarea bank-transactions reconciliation-suggestions",
+    "flags": [
+      {
+        "name": "limit",
+        "type": "integer"
+      }
+    ],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.bank_transactions.reconciliation_suggestions",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "bank_transaction",
+      "suggestion"
+    ],
+    "binary": false,
+    "command": "factuarea bank-transactions reconciliation-suggestions-dismiss",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "public-api.v1.bank_transactions.reconciliation_suggestions_dismiss",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "bank_transaction"
+    ],
+    "binary": false,
+    "command": "factuarea bank-transactions restore",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "public-api.v1.bank_transactions.restore",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "bank_transaction"
+    ],
+    "binary": false,
+    "command": "factuarea bank-transactions split",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "public-api.v1.bank_transactions.split",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "bank_transaction"
+    ],
+    "binary": false,
+    "command": "factuarea bank-transactions suggestions",
+    "flags": [],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.bank_transactions.suggestions",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "bank_transaction"
+    ],
+    "binary": false,
+    "command": "factuarea bank-transactions unreconcile",
+    "flags": [],
+    "irreversible": true,
+    "mutating": true,
+    "operation_id": "public-api.v1.bank_transactions.unreconcile",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
     "command": "factuarea account billing",
     "flags": [],
     "irreversible": false,
@@ -2477,6 +4069,42 @@
       "company": "--company"
     },
     "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea collection-account-assignments list",
+    "flags": [
+      {
+        "name": "scope",
+        "type": "string"
+      },
+      {
+        "name": "series_id",
+        "type": "string"
+      },
+      {
+        "name": "bank_account_id",
+        "type": "string"
+      },
+      {
+        "name": "limit",
+        "type": "integer"
+      },
+      {
+        "name": "starting_after",
+        "type": "string"
+      }
+    ],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.collection_account_assignments.list",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": true
   },
   {
     "args": [
@@ -2811,9 +4439,6 @@
     "irreversible": true,
     "mutating": true,
     "operation_id": "public-api.v1.contacts.bulk_delete",
-    "optional_args": {
-      "company": "--company"
-    },
     "paginated": false
   },
   {
@@ -2826,9 +4451,6 @@
     "irreversible": true,
     "mutating": true,
     "operation_id": "public-api.v1.contacts.bulk_archive",
-    "optional_args": {
-      "company": "--company"
-    },
     "paginated": false
   },
   {
@@ -3549,9 +5171,6 @@
     "irreversible": true,
     "mutating": true,
     "operation_id": "public-api.v1.delivery_notes.bulk_delete",
-    "optional_args": {
-      "company": "--company"
-    },
     "paginated": false
   },
   {
@@ -5255,9 +6874,6 @@
     "irreversible": true,
     "mutating": true,
     "operation_id": "public-api.v1.goods_receipts.bulk_status",
-    "optional_args": {
-      "company": "--company"
-    },
     "paginated": false
   },
   {
@@ -5779,9 +7395,6 @@
     "irreversible": true,
     "mutating": true,
     "operation_id": "public-api.v1.invoices.bulk_delete",
-    "optional_args": {
-      "company": "--company"
-    },
     "paginated": false
   },
   {
@@ -5983,9 +7596,6 @@
     "irreversible": true,
     "mutating": true,
     "operation_id": "public-api.v1.invoices.substitute_simplified",
-    "optional_args": {
-      "company": "--company"
-    },
     "paginated": false
   },
   {
@@ -6127,6 +7737,38 @@
     "irreversible": false,
     "mutating": false,
     "operation_id": "public-api.v1.invoices.can_annul",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "invoice"
+    ],
+    "binary": false,
+    "command": "factuarea collection-account-assignments invoice-remove",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "public-api.v1.collection_account_assignments.invoice_remove",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "invoice"
+    ],
+    "binary": false,
+    "command": "factuarea collection-account-assignments invoice-assign",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "public-api.v1.collection_account_assignments.invoice_assign",
     "optional_args": {
       "company": "--company"
     },
@@ -8377,9 +10019,6 @@
     "irreversible": true,
     "mutating": true,
     "operation_id": "public-api.v1.products.bulk_delete",
-    "optional_args": {
-      "company": "--company"
-    },
     "paginated": false
   },
   {
@@ -9298,9 +10937,6 @@
     "irreversible": true,
     "mutating": true,
     "operation_id": "public-api.v1.proformas.bulk_delete",
-    "optional_args": {
-      "company": "--company"
-    },
     "paginated": false
   },
   {
@@ -10318,6 +11954,10 @@
         "type": "string"
       },
       {
+        "name": "pending_supporting_document",
+        "type": "boolean"
+      },
+      {
         "name": "sort",
         "type": "string"
       },
@@ -10363,9 +12003,6 @@
     "irreversible": true,
     "mutating": true,
     "operation_id": "public-api.v1.purchase_invoices.bulk_delete",
-    "optional_args": {
-      "company": "--company"
-    },
     "paginated": false
   },
   {
@@ -11010,9 +12647,6 @@
     "irreversible": true,
     "mutating": true,
     "operation_id": "public-api.v1.purchase_orders.bulk_delete",
-    "optional_args": {
-      "company": "--company"
-    },
     "paginated": false
   },
   {
@@ -11025,9 +12659,6 @@
     "irreversible": true,
     "mutating": true,
     "operation_id": "public-api.v1.purchase_orders.bulk_status",
-    "optional_args": {
-      "company": "--company"
-    },
     "paginated": false
   },
   {
@@ -11055,9 +12686,6 @@
     "irreversible": true,
     "mutating": true,
     "operation_id": "public-api.v1.purchase_orders.import",
-    "optional_args": {
-      "company": "--company"
-    },
     "paginated": false
   },
   {
@@ -12339,9 +13967,6 @@
     "irreversible": true,
     "mutating": true,
     "operation_id": "public-api.v1.quotes.bulk_delete",
-    "optional_args": {
-      "company": "--company"
-    },
     "paginated": false
   },
   {
@@ -12841,9 +14466,6 @@
     "irreversible": true,
     "mutating": true,
     "operation_id": "public-api.v1.recurring_invoices.bulk-delete",
-    "optional_args": {
-      "company": "--company"
-    },
     "paginated": false
   },
   {
@@ -13858,9 +15480,6 @@
     "irreversible": true,
     "mutating": true,
     "operation_id": "public-api.v1.sales_orders.bulk_delete",
-    "optional_args": {
-      "company": "--company"
-    },
     "paginated": false
   },
   {
@@ -13873,9 +15492,6 @@
     "irreversible": true,
     "mutating": true,
     "operation_id": "public-api.v1.sales_orders.bulk_status",
-    "optional_args": {
-      "company": "--company"
-    },
     "paginated": false
   },
   {
@@ -13903,9 +15519,6 @@
     "irreversible": true,
     "mutating": true,
     "operation_id": "public-api.v1.sales_orders.import",
-    "optional_args": {
-      "company": "--company"
-    },
     "paginated": false
   },
   {
@@ -14949,6 +16562,533 @@
       "company"
     ],
     "binary": false,
+    "command": "factuarea sepa-batches list",
+    "flags": [
+      {
+        "name": "kind",
+        "type": "string"
+      },
+      {
+        "name": "status",
+        "type": "string"
+      },
+      {
+        "name": "from",
+        "type": "string"
+      },
+      {
+        "name": "to",
+        "type": "string"
+      },
+      {
+        "name": "limit",
+        "type": "integer"
+      },
+      {
+        "name": "starting_after",
+        "type": "string"
+      }
+    ],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.sepa_batches.list",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": true
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea sepa-batches create",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "public-api.v1.sepa_batches.create",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "sepa_batch"
+    ],
+    "binary": false,
+    "command": "factuarea sepa-batches delete",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "public-api.v1.sepa_batches.delete",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "sepa_batch"
+    ],
+    "binary": false,
+    "command": "factuarea sepa-batches show",
+    "flags": [],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.sepa_batches.show",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "sepa_batch"
+    ],
+    "binary": false,
+    "command": "factuarea sepa-batches cancel",
+    "flags": [],
+    "irreversible": true,
+    "mutating": true,
+    "operation_id": "public-api.v1.sepa_batches.cancel",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "sepa_batch"
+    ],
+    "binary": false,
+    "command": "factuarea sepa-batches close",
+    "flags": [],
+    "irreversible": true,
+    "mutating": true,
+    "operation_id": "public-api.v1.sepa_batches.close",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "sepa_batch"
+    ],
+    "binary": true,
+    "command": "factuarea sepa-batches download-file",
+    "flags": [],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.sepa_batches.download_file",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "sepa_batch"
+    ],
+    "binary": false,
+    "command": "factuarea sepa-batches issue",
+    "flags": [],
+    "irreversible": true,
+    "mutating": true,
+    "operation_id": "public-api.v1.sepa_batches.issue",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "sepa_batch"
+    ],
+    "binary": false,
+    "command": "factuarea sepa-batches add-items",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "public-api.v1.sepa_batches.add_items",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "sepa_batch",
+      "sepa_batch_item"
+    ],
+    "binary": false,
+    "command": "factuarea sepa-batches remove-item",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "public-api.v1.sepa_batches.remove_item",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "sepa_batch",
+      "sepa_batch_item"
+    ],
+    "binary": false,
+    "command": "factuarea sepa-batches update-item",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "public-api.v1.sepa_batches.update_item",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "sepa_batch"
+    ],
+    "binary": false,
+    "command": "factuarea sepa-batches mark-sent",
+    "flags": [],
+    "irreversible": true,
+    "mutating": true,
+    "operation_id": "public-api.v1.sepa_batches.mark_sent",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "sepa_batch"
+    ],
+    "binary": false,
+    "command": "factuarea sepa-batches status-report",
+    "flags": [],
+    "irreversible": true,
+    "mutating": true,
+    "operation_id": "public-api.v1.sepa_batches.status_report",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea sepa-creditor-identifiers list",
+    "flags": [
+      {
+        "name": "include_archived",
+        "type": "boolean"
+      }
+    ],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.sepa_creditor_identifiers.list",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea sepa-creditor-identifiers create",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "public-api.v1.sepa_creditor_identifiers.create",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "sepa_creditor_identifier"
+    ],
+    "binary": false,
+    "command": "factuarea sepa-creditor-identifiers archive",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "public-api.v1.sepa_creditor_identifiers.archive",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea sepa-mandates list",
+    "flags": [
+      {
+        "name": "status",
+        "type": "string"
+      },
+      {
+        "name": "debtor_contact_id",
+        "type": "string"
+      },
+      {
+        "name": "search",
+        "type": "string"
+      },
+      {
+        "name": "limit",
+        "type": "integer"
+      },
+      {
+        "name": "starting_after",
+        "type": "string"
+      }
+    ],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.sepa_mandates.list",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": true
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea sepa-mandates create",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "public-api.v1.sepa_mandates.create",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "sepa_mandate"
+    ],
+    "binary": false,
+    "command": "factuarea sepa-mandates delete",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "public-api.v1.sepa_mandates.delete",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "sepa_mandate"
+    ],
+    "binary": false,
+    "command": "factuarea sepa-mandates show",
+    "flags": [],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.sepa_mandates.show",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "sepa_mandate"
+    ],
+    "binary": false,
+    "command": "factuarea sepa-mandates confirm-b2b",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "public-api.v1.sepa_mandates.confirm_b2b",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "sepa_mandate"
+    ],
+    "binary": false,
+    "command": "factuarea sepa-mandates evidence",
+    "flags": [],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.sepa_mandates.evidence",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "sepa_mandate"
+    ],
+    "binary": false,
+    "command": "factuarea sepa-mandates record-evidence",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "public-api.v1.sepa_mandates.record_evidence",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "sepa_mandate"
+    ],
+    "binary": true,
+    "command": "factuarea sepa-mandates pdf",
+    "flags": [],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.sepa_mandates.pdf",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "sepa_mandate"
+    ],
+    "binary": false,
+    "command": "factuarea sepa-mandates revoke",
+    "flags": [],
+    "irreversible": true,
+    "mutating": true,
+    "operation_id": "public-api.v1.sepa_mandates.revoke",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "sepa_mandate"
+    ],
+    "binary": false,
+    "command": "factuarea sepa-mandates signature-link",
+    "flags": [],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.sepa_mandates.signature_link",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "sepa_mandate"
+    ],
+    "binary": false,
+    "command": "factuarea sepa-mandates signature-link-generate",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "public-api.v1.sepa_mandates.signature_link_generate",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "sepa_mandate"
+    ],
+    "binary": false,
+    "command": "factuarea sepa-mandates signature-link-regenerate",
+    "flags": [],
+    "irreversible": true,
+    "mutating": true,
+    "operation_id": "public-api.v1.sepa_mandates.signature_link_regenerate",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "sepa_mandate"
+    ],
+    "binary": false,
+    "command": "factuarea sepa-mandates signature-link-revoke",
+    "flags": [],
+    "irreversible": true,
+    "mutating": true,
+    "operation_id": "public-api.v1.sepa_mandates.signature_link_revoke",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "sepa_mandate"
+    ],
+    "binary": false,
+    "command": "factuarea sepa-mandates signature-link-send",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "public-api.v1.sepa_mandates.signature_link_send",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
     "command": "factuarea series list",
     "flags": [
       {
@@ -15168,6 +17308,38 @@
     "irreversible": false,
     "mutating": true,
     "operation_id": "public-api.v1.series.archive",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "series"
+    ],
+    "binary": false,
+    "command": "factuarea collection-account-assignments series-remove",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "public-api.v1.collection_account_assignments.series_remove",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "series"
+    ],
+    "binary": false,
+    "command": "factuarea collection-account-assignments series-assign",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "public-api.v1.collection_account_assignments.series_assign",
     "optional_args": {
       "company": "--company"
     },
@@ -15562,9 +17734,6 @@
     "irreversible": true,
     "mutating": true,
     "operation_id": "public-api.v1.stock_reservations.release_by_holder",
-    "optional_args": {
-      "company": "--company"
-    },
     "paginated": false
   },
   {
@@ -16955,9 +19124,6 @@
     "irreversible": true,
     "mutating": true,
     "operation_id": "public-api.v1.tasks.bulk_delete",
-    "optional_args": {
-      "company": "--company"
-    },
     "paginated": false
   },
   {
@@ -17680,6 +19846,66 @@
     "irreversible": false,
     "mutating": true,
     "operation_id": "public-api.v1.tasks.upload_links.create",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea tax-report-payments list",
+    "flags": [
+      {
+        "name": "model",
+        "type": "string"
+      },
+      {
+        "name": "year",
+        "type": "integer"
+      },
+      {
+        "name": "quarter",
+        "type": "integer"
+      },
+      {
+        "name": "paid_from",
+        "type": "string"
+      },
+      {
+        "name": "paid_to",
+        "type": "string"
+      },
+      {
+        "name": "limit",
+        "type": "integer"
+      },
+      {
+        "name": "starting_after",
+        "type": "string"
+      }
+    ],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.tax_report_payments.list",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": true
+  },
+  {
+    "args": [
+      "company",
+      "payment"
+    ],
+    "binary": false,
+    "command": "factuarea tax-report-payments show",
+    "flags": [],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.tax_report_payments.show",
     "optional_args": {
       "company": "--company"
     },
@@ -18990,6 +21216,649 @@
       "company"
     ],
     "binary": false,
+    "command": "factuarea treasury-alert-rules list",
+    "flags": [
+      {
+        "name": "type",
+        "type": "string"
+      },
+      {
+        "name": "bank_account_id",
+        "type": "string"
+      },
+      {
+        "name": "limit",
+        "type": "integer"
+      },
+      {
+        "name": "starting_after",
+        "type": "string"
+      }
+    ],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.treasury_alert_rules.list",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": true
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea treasury-alert-rules create",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "public-api.v1.treasury_alert_rules.create",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "alert_rule"
+    ],
+    "binary": false,
+    "command": "factuarea treasury-alert-rules delete",
+    "flags": [],
+    "irreversible": true,
+    "mutating": true,
+    "operation_id": "public-api.v1.treasury_alert_rules.delete",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "alert_rule"
+    ],
+    "binary": false,
+    "command": "factuarea treasury-alert-rules show",
+    "flags": [],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.treasury_alert_rules.show",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "alert_rule"
+    ],
+    "binary": false,
+    "command": "factuarea treasury-alert-rules update",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "public-api.v1.treasury_alert_rules.update",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea treasury-budgets list",
+    "flags": [
+      {
+        "name": "period_type",
+        "type": "string"
+      },
+      {
+        "name": "expense_category_id",
+        "type": "string"
+      },
+      {
+        "name": "limit",
+        "type": "integer"
+      },
+      {
+        "name": "starting_after",
+        "type": "string"
+      }
+    ],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.treasury_budgets.list",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": true
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea treasury-budgets create",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "public-api.v1.treasury_budgets.create",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "budget"
+    ],
+    "binary": false,
+    "command": "factuarea treasury-budgets delete",
+    "flags": [],
+    "irreversible": true,
+    "mutating": true,
+    "operation_id": "public-api.v1.treasury_budgets.delete",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "budget"
+    ],
+    "binary": false,
+    "command": "factuarea treasury-budgets show",
+    "flags": [],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.treasury_budgets.show",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "budget"
+    ],
+    "binary": false,
+    "command": "factuarea treasury-budgets update",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "public-api.v1.treasury_budgets.update",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea treasury-detected-recurrences list",
+    "flags": [
+      {
+        "name": "bank_account_id",
+        "type": "string"
+      },
+      {
+        "name": "state",
+        "type": "string"
+      },
+      {
+        "name": "limit",
+        "type": "integer"
+      },
+      {
+        "name": "starting_after",
+        "type": "string"
+      }
+    ],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.treasury_detected_recurrences.list",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": true
+  },
+  {
+    "args": [
+      "company",
+      "detected_recurrence"
+    ],
+    "binary": false,
+    "command": "factuarea treasury-detected-recurrences dismiss",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "public-api.v1.treasury_detected_recurrences.dismiss",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "detected_recurrence"
+    ],
+    "binary": false,
+    "command": "factuarea treasury-detected-recurrences restore",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "public-api.v1.treasury_detected_recurrences.restore",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea treasury-forecast show",
+    "flags": [
+      {
+        "name": "horizon",
+        "type": "integer"
+      },
+      {
+        "name": "balance",
+        "type": "string"
+      },
+      {
+        "name": "scenario",
+        "type": "string"
+      },
+      {
+        "name": "compare_scenarios",
+        "type": "boolean"
+      },
+      {
+        "name": "all_items",
+        "type": "boolean"
+      },
+      {
+        "name": "client[]",
+        "type": "array"
+      },
+      {
+        "name": "series[]",
+        "type": "array"
+      },
+      {
+        "name": "tag[]",
+        "type": "array"
+      },
+      {
+        "name": "type[]",
+        "type": "array"
+      },
+      {
+        "name": "channel[]",
+        "type": "array"
+      },
+      {
+        "name": "state[]",
+        "type": "array"
+      },
+      {
+        "name": "age[]",
+        "type": "array"
+      },
+      {
+        "name": "category[]",
+        "type": "array"
+      },
+      {
+        "name": "supplier[]",
+        "type": "array"
+      },
+      {
+        "name": "movement[]",
+        "type": "array"
+      }
+    ],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.treasury_forecast.show",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea treasury-overview show",
+    "flags": [],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.treasury_overview.show",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea treasury-reports budget-vs-actual",
+    "flags": [
+      {
+        "name": "period_type",
+        "type": "string"
+      },
+      {
+        "name": "period_start",
+        "type": "string"
+      },
+      {
+        "name": "history_periods",
+        "type": "integer"
+      }
+    ],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.treasury_reports.budget_vs_actual",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea treasury-reports position",
+    "flags": [
+      {
+        "name": "bank_account_id",
+        "type": "string"
+      }
+    ],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.treasury_reports.position",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea treasury-reports real-vs-forecast",
+    "flags": [
+      {
+        "name": "from",
+        "type": "string"
+      },
+      {
+        "name": "to",
+        "type": "string"
+      },
+      {
+        "name": "granularity",
+        "type": "string"
+      },
+      {
+        "name": "bank_account_id",
+        "type": "string"
+      },
+      {
+        "name": "top",
+        "type": "integer"
+      }
+    ],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.treasury_reports.real_vs_forecast",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea treasury-reports unreconciled-aging",
+    "flags": [
+      {
+        "name": "bank_account_id",
+        "type": "string"
+      }
+    ],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.treasury_reports.unreconciled_aging",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea treasury-scenarios list",
+    "flags": [
+      {
+        "name": "limit",
+        "type": "integer"
+      },
+      {
+        "name": "starting_after",
+        "type": "string"
+      }
+    ],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.treasury_scenarios.list",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": true
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea treasury-scenarios create",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "public-api.v1.treasury_scenarios.create",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "scenario"
+    ],
+    "binary": false,
+    "command": "factuarea treasury-scenarios delete",
+    "flags": [],
+    "irreversible": true,
+    "mutating": true,
+    "operation_id": "public-api.v1.treasury_scenarios.delete",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "scenario"
+    ],
+    "binary": false,
+    "command": "factuarea treasury-scenarios show",
+    "flags": [],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.treasury_scenarios.show",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "scenario"
+    ],
+    "binary": false,
+    "command": "factuarea treasury-scenarios update",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "public-api.v1.treasury_scenarios.update",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea treasury-scheduled-items list",
+    "flags": [
+      {
+        "name": "date_from",
+        "type": "string"
+      },
+      {
+        "name": "date_to",
+        "type": "string"
+      },
+      {
+        "name": "bank_account_id",
+        "type": "string"
+      },
+      {
+        "name": "state",
+        "type": "string"
+      },
+      {
+        "name": "horizon",
+        "type": "integer"
+      },
+      {
+        "name": "limit",
+        "type": "integer"
+      },
+      {
+        "name": "starting_after",
+        "type": "string"
+      }
+    ],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.treasury_scheduled_items.list",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": true
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea treasury-scheduled-items create",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "public-api.v1.treasury_scheduled_items.create",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "scheduled_item"
+    ],
+    "binary": false,
+    "command": "factuarea treasury-scheduled-items delete",
+    "flags": [],
+    "irreversible": true,
+    "mutating": true,
+    "operation_id": "public-api.v1.treasury_scheduled_items.delete",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "scheduled_item"
+    ],
+    "binary": false,
+    "command": "factuarea treasury-scheduled-items show",
+    "flags": [],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.treasury_scheduled_items.show",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "scheduled_item"
+    ],
+    "binary": false,
+    "command": "factuarea treasury-scheduled-items update",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "public-api.v1.treasury_scheduled_items.update",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
     "command": "factuarea users list",
     "flags": [
       {
@@ -19614,9 +22483,6 @@
     "irreversible": true,
     "mutating": true,
     "operation_id": "public-api.v1.verifactu.representation.revoke",
-    "optional_args": {
-      "company": "--company"
-    },
     "paginated": false
   },
   {
@@ -19691,9 +22557,6 @@
     "irreversible": true,
     "mutating": true,
     "operation_id": "public-api.v1.verifactu.requirement_remissions.create",
-    "optional_args": {
-      "company": "--company"
-    },
     "paginated": false
   },
   {
@@ -19766,9 +22629,6 @@
     "irreversible": true,
     "mutating": true,
     "operation_id": "public-api.v1.verifactu.settings.update",
-    "optional_args": {
-      "company": "--company"
-    },
     "paginated": false
   },
   {
@@ -19821,9 +22681,6 @@
     "irreversible": true,
     "mutating": true,
     "operation_id": "public-api.v1.warehouse_stock.import",
-    "optional_args": {
-      "company": "--company"
-    },
     "paginated": false
   },
   {
@@ -20020,9 +22877,6 @@
     "irreversible": true,
     "mutating": true,
     "operation_id": "public-api.v1.warehouses.import",
-    "optional_args": {
-      "company": "--company"
-    },
     "paginated": false
   },
   {
