@@ -24,8 +24,8 @@ rutas raíz de provisión e importación y 5 catálogos e identidad de raíz
 
 - **CRM y leads: 177 comandos**, en `factuarea crm …` (26 grupos) y
   `factuarea contacts lead …`. Un Lead es un contacto con el rol `lead`: no
-  necesita NIF y nunca es a la vez cliente. Todos usan el eje de empresa. No
-  responden con una clave de pruebas (`fact_test_`).
+  necesita NIF y nunca es a la vez cliente. Todos usan el eje de empresa y
+  responden también con una clave de pruebas (`fact_test_`).
 
   | Grupo | Comandos | Plan |
   | --- | --- | --- |

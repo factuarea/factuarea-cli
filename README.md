@@ -1154,9 +1154,9 @@ y nunca es a la vez cliente. Todos usan el eje de empresa.
 | Profesional o superior | Oportunidades, embudos, previsión, informes, objetivos, equipos y vistas guardadas |
 
 Sin el plan la API responde `403` (`module_not_in_plan` o
-`feature_not_available_in_plan`) y la CLI sale con código `4`. El CRM no responde
-con una clave de pruebas (`fact_test_`), así que los ejemplos que escriben llevan
-`--live`.
+`feature_not_available_in_plan`) y la CLI sale con código `4`. El CRM también
+responde con una clave de pruebas (`fact_test_`), sobre la empresa sandbox. Con una
+clave de producción, los comandos que escriben piden `--live`.
 
 ```bash
 # Un Lead se da de alta como contacto, sin NIF.
