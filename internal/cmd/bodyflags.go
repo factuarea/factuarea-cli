@@ -238,6 +238,9 @@ func validateRequiredQueryFlags(cmd *cobra.Command, op genOp) error {
 				continue
 			}
 		}
+		if p.DeepObject && cmd.Flags().Changed(p.Name) {
+			continue
+		}
 		v, _ := cmd.Flags().GetString(p.Name)
 		if !cmd.Flags().Changed(p.Name) || strings.TrimSpace(v) == "" {
 			missing = append(missing, "--"+p.Name)

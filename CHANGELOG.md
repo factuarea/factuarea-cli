@@ -12,8 +12,8 @@ anteriores (hasta `v0.4.0`) no tienen entrada aquí.
 ## [0.17.0] - 2026-12-27
 
 `internal/spec/openapi.json` embebe el contrato v1 con **CRM y leads**: **1346
-operaciones** en **1077 paths** (sha256 `8222adf6…ebf9`, digest canónico
-`43bdfdd1…29d3`), y `internal/cmd/resources_gen.go` se ha regenerado entero desde
+operaciones** en **1077 paths** (sha256 `b0c2991a…b320`, digest canónico
+`8f106fe9…28f1`), y `internal/cmd/resources_gen.go` se ha regenerado entero desde
 él. Frente a la `0.16.0` (1168 operaciones en 924 paths) son **178 comandos
 nuevos** y ninguno retirado, renombrado ni movido de ruta. El árbol queda en 1261
 operaciones del eje de empresa, 68 del eje de cuenta, 6 de cuentas gestionadas, 6
@@ -70,6 +70,8 @@ rutas raíz de provisión e importación y 5 catálogos e identidad de raíz
 - **Irreversibles.** `crm capture-forms rotate-access`, `crm saved-views delete`
   y `crm opportunities documents convert-quote-to-invoice` piden
   `--confirm <id del recurso>` sin terminal interactiva.
+- **Filtros de objetivos.** `crm sales-goals list` y `drill-through` reciben
+  `--filters` como pares `clave=valor` (`--filters status=archived`).
 - **`commands --json`** anuncia las cabeceras que un comando necesita como flags
   (`--idempotency-key`, `--x-crm-save-attempt`).
 
@@ -93,10 +95,20 @@ rutas raíz de provisión e importación y 5 catálogos e identidad de raíz
     `sales-orders create`, `--prices-include-tax`; `quotes accept`,
     `--acceptance-method`.
   - `tasks create` y `tasks entity-links create` aceptan `opportunity`.
-  - `account webhooks create`, `update` y `test` aceptan los 21 eventos de CRM y
-    leads, y `account api-keys create`, los scopes del CRM.
+  - `account webhooks` (`create`, `update`, `test`) y `webhook-endpoints`
+    (`create`, `update`, `test-event`) aceptan los 21 eventos de CRM y leads.
+  - `account api-keys create` acepta los scopes del CRM.
   - `webhook-endpoints test-event` ya no ofrece en `--type` los tres eventos
     `mandate.*`, que no se podían suscribir.
+
+### Corregido
+
+- **Filtros `nombre[clave]=valor`.** `--metadata` en los listados (`invoices`,
+  `quotes`, `proformas`, `delivery-notes`, `recurring-invoices`,
+  `purchase-invoices` y `products`) y `--invoice_lines` en
+  `sales-orders serving-plan` se enviaban como un solo parámetro `nombre=valor`,
+  que no es la forma del contrato. Ahora se escriben como pares `clave=valor`
+  (`--metadata erp=A-1`) y viajan como `metadata[erp]=A-1`.
 
 ## [0.16.0] - 2026-12-23
 

@@ -246,6 +246,12 @@ func buildGeneratedCommand(op genOp) *cobra.Command {
 						q.Add(p.Name, value)
 					}
 				}
+				if p.DeepObject {
+					pairs, _ := cmd.Flags().GetStringToString(p.Name)
+					for key, value := range pairs {
+						q.Add(p.Name+"["+key+"]", value)
+					}
+				}
 				if v, _ := cmd.Flags().GetString(p.Name); v != "" {
 					q.Add(p.Name, v)
 				}
@@ -368,6 +374,10 @@ func buildGeneratedCommand(op genOp) *cobra.Command {
 			if name == p.Name {
 				continue
 			}
+		}
+		if p.DeepObject {
+			c.Flags().StringToString(p.Name, nil, strings.TrimSpace(desc+" (pares clave=valor)"))
+			continue
 		}
 		c.Flags().String(p.Name, "", desc)
 	}

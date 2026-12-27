@@ -5,8 +5,10 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"os"
 	"path/filepath"
+	"reflect"
 	"slices"
 	"strings"
 	"testing"
@@ -232,6 +234,29 @@ func TestCRMExportsRunWithoutLiveAndKeepTheirKey(t *testing.T) {
 		}
 		if r := (*got)[len(*got)-1]; r.method != "POST" || r.key != "exportacion-1" {
 			t.Fatalf("%v: petición = %+v", args, r)
+		}
+	}
+}
+
+// Los filtros `deepObject` viajan con corchetes: `filters[status]=archived`.
+func TestCRMDeepObjectFiltersTravelWithBrackets(t *testing.T) {
+	for _, c := range []struct {
+		args []string
+		want url.Values
+	}{
+		{[]string{"crm", "sales-goals", "list", "--filters", "status=archived", "--filters", "search=Q1, norte"},
+			url.Values{"filters[status]": {"archived"}, "filters[search]": {"Q1, norte"}}},
+		{[]string{"crm", "sales-goals", "drill-through", "goal-1", "--filters", "opportunity_id=opp-1"},
+			url.Values{"filters[opportunity_id]": {"opp-1"}}},
+		{[]string{"invoices", "list", "--metadata", "erp=A-1,canal=web"},
+			url.Values{"metadata[erp]": {"A-1"}, "metadata[canal]": {"web"}}},
+	} {
+		got := crmServer(t)
+		if _, _, err := runTasksCLI(t, c.args...); err != nil {
+			t.Fatalf("%v: %v", c.args, err)
+		}
+		if query, err := url.ParseQuery((*got)[0].query); err != nil || !reflect.DeepEqual(query, c.want) {
+			t.Errorf("%v: query = %v, quiero %v", c.args, query, c.want)
 		}
 	}
 }

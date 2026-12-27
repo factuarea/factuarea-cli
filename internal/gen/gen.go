@@ -42,7 +42,7 @@ package cmd
 
 type genParam struct {
 	Name, In, Type, Description string
-	Required                    bool
+	Required, DeepObject        bool
 }
 type genBodyField struct {
 	Name, Type, Kind string
@@ -85,7 +85,7 @@ var generatedOpTable = []genOp{
 			IdempotencyRequired: {{.IdempotencyRequired}},
 			Groups: []string{ {{range .Groups}}{{q .}}, {{end}} },
 			PathParams: []genParam{ {{range .PathParams}}{Name: {{q .Name}}, In: {{q .In}}, Type: {{q .Type}}, Description: {{q .Description}}, Required: {{.Required}}}, {{end}} },
-			QueryParams: []genParam{ {{range .QueryParams}}{Name: {{q .Name}}, In: {{q .In}}, Type: {{q .Type}}, Description: {{q .Description}}, Required: {{.Required}}}, {{end}} },
+			QueryParams: []genParam{ {{range .QueryParams}}{Name: {{q .Name}}, In: {{q .In}}, Type: {{q .Type}}, Description: {{q .Description}}, Required: {{.Required}}{{if .DeepObject}}, DeepObject: true{{end}}}, {{end}} },
 			{{if .Body}}Body: &genBody{Kind: {{q .Body.Kind}}, Example: {{q .Body.Example}}, FileFields: []string{ {{range .Body.FileFields}}{{q .}}, {{end}} }, {{if .Body.FileArrayFields}}FileArrayFields: []string{ {{range .Body.FileArrayFields}}{{q .}}, {{end}} },{{end}} HasObjectArray: {{hasObjectArray .Body.Fields}}, Fields: []genBodyField{ {{template "fields" .Body.Fields}} }},{{end}}
 			{{if .BinaryResponse}}BinaryContentType: {{q .BinaryResponse.ContentType}},{{if .BinaryResponse.Dual}} DualBinary: true,{{end}}{{end}}
 {{if .HeaderParams}}HeaderParams: []genParam{ {{range .HeaderParams}}{Name: {{q .Name}}, In: {{q .In}}, Type: {{q .Type}}, Description: {{q .Description}}, Required: {{.Required}}}, {{end}} },

@@ -38,6 +38,8 @@ type Param struct {
 	Required    bool
 	Type        string
 	Description string
+	// DeepObject: viaja como `nombre[clave]=valor` (`style: deepObject`).
+	DeepObject bool
 }
 
 type Body struct {

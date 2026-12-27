@@ -96,7 +96,7 @@ func buildOperation(op *v3.Operation, method, path string, groups []string, acti
 		if p == nil {
 			continue
 		}
-		param := Param{Name: p.Name, In: p.In, Description: p.Description}
+		param := Param{Name: p.Name, In: p.In, Description: p.Description, DeepObject: p.Style == "deepObject"}
 		if p.Required != nil {
 			param.Required = *p.Required
 		}
