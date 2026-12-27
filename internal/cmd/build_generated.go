@@ -384,7 +384,7 @@ func buildGeneratedCommand(op genOp) *cobra.Command {
 	if op.ReturnsETag {
 		c.Flags().BoolVar(&showETag, "show-etag", false, "escribe el ETag de la respuesta en stderr (stdout no cambia)")
 	}
-	if op.isMutating() {
+	if op.offersIdempotencyKey() {
 		c.Flags().StringVar(&idempotencyKey, "idempotency-key", "", "clave estable para repetir esta misma operación sin duplicarla")
 	}
 	if op.Body != nil && op.Body.Kind == "json" {

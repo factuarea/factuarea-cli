@@ -473,7 +473,7 @@ func TestTasksCreateDeclaresTheEntityLink(t *testing.T) {
 		t.Fatal("factuarea tasks create: el cuerpo ya no declara `entity_link.type`")
 	}
 	wantTypes := []string{"invoice", "quote", "proforma", "delivery_note", "purchase_invoice", "recurring_invoice", "contact", "product", "employee",
-		"sales_order", "purchase_order", "return_order", "goods_receipt", "stock_transfer", "bank_movement"}
+		"sales_order", "purchase_order", "return_order", "goods_receipt", "stock_transfer", "opportunity", "service_ticket", "bank_movement"}
 	if enum := stringSliceOf(linkType["enum"]); strings.Join(enum, ",") != strings.Join(wantTypes, ",") {
 		t.Errorf("entity_link.type.enum = %v, quiero %v", enum, wantTypes)
 	}
@@ -482,7 +482,7 @@ func TestTasksCreateDeclaresTheEntityLink(t *testing.T) {
 	}
 
 	// El vínculo de una tarea con un documento del ERP también se crea después,
-	// con `tasks entity-links create`: su `entity_type` publica los mismos 15
+	// con `tasks entity-links create`: su `entity_type` publica los mismos 17
 	// valores y acepta `return_order` como tipo de vínculo.
 	links, ok := got["factuarea tasks entity-links create"]
 	if !ok {

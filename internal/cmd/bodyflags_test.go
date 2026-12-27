@@ -250,11 +250,11 @@ func TestManifestIncludesFieldSchema(t *testing.T) {
 	if !ok || len(fields) == 0 {
 		t.Fatalf("contacts create debe traer body_fields: %v", create["body_fields"])
 	}
-	var sawName, sawEnum bool
+	var sawKind, sawEnum bool
 	for _, raw := range fields {
 		f := raw.(map[string]any)
-		if f["name"] == "name" && f["required"] == true {
-			sawName = true
+		if f["name"] == "kind" && f["required"] == true {
+			sawKind = true
 		}
 		if f["name"] == "customer-profile.payment-method" {
 			if enum, ok := f["enum"].([]any); ok && len(enum) > 0 {
@@ -262,8 +262,8 @@ func TestManifestIncludesFieldSchema(t *testing.T) {
 			}
 		}
 	}
-	if !sawName {
-		t.Error("manifest debe marcar name como required")
+	if !sawKind {
+		t.Error("manifest debe marcar kind como required")
 	}
 	if !sawEnum {
 		t.Error("manifest debe incluir enum de customer_profile.payment_method")

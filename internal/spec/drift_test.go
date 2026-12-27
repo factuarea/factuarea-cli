@@ -6,7 +6,6 @@ import (
 	"net/http"
 	"os"
 	"sort"
-	"strings"
 	"testing"
 	"time"
 )
@@ -156,52 +155,16 @@ func TestLocalSpecFixtureHasNoNonConformingOperationIDs(t *testing.T) {
 	if err != nil {
 		t.Fatalf("no se pudo leer el documento %s: %v", path, err)
 	}
-	ids, err := operationIDsOf(raw)
+	ops, nonConforming, err := LoadFrom(raw)
 	if err != nil {
 		t.Fatalf("no se pudo parsear el documento %s: %v", path, err)
 	}
-	if len(ids) == 0 {
-		t.Fatalf("el documento %s no declara ningún operationId: el censo no mediría nada", path)
+	if len(ops) == 0 {
+		t.Fatalf("el documento %s no declara ninguna operación con comando: el censo no mediría nada", path)
 	}
-
-	var nonConforming []string
-	for id := range ids {
-		if _, _, ok := Resolve(id); !ok {
-			nonConforming = append(nonConforming, id)
-		}
-	}
-	sort.Strings(nonConforming)
 	if len(nonConforming) != 0 {
 		t.Fatalf("%s declara %d operationId(s) fuera del espacio de nombres %q: %v",
 			path, len(nonConforming), OperationIDPrefix, nonConforming)
 	}
-	t.Logf("censo de %s: %d operationId(s), 0 no conformes", path, len(ids))
-}
-
-// operationIDsOf extrae los `operationId` de un documento OpenAPI arbitrario.
-func operationIDsOf(raw []byte) (map[string]struct{}, error) {
-	var doc struct {
-		Paths map[string]map[string]json.RawMessage `json:"paths"`
-	}
-	if err := json.Unmarshal(raw, &doc); err != nil {
-		return nil, err
-	}
-	ids := map[string]struct{}{}
-	for _, item := range doc.Paths {
-		for method, rawOp := range item {
-			if _, ok := httpMethods[strings.ToLower(method)]; !ok {
-				continue
-			}
-			var op struct {
-				OperationID string `json:"operationId"`
-			}
-			if err := json.Unmarshal(rawOp, &op); err != nil {
-				continue
-			}
-			if op.OperationID != "" {
-				ids[op.OperationID] = struct{}{}
-			}
-		}
-	}
-	return ids, nil
+	t.Logf("censo de %s: %d operaciones, 0 no conformes", path, len(ops))
 }

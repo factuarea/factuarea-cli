@@ -15,7 +15,7 @@ import (
 
 // Gate de regresión del BC Automation.
 //
-// Los 18 comandos del BC son 100% generados desde el spec embebido y ninguno
+// Los 19 comandos del BC son 100% generados desde el spec embebido y ninguno
 // tiene test propio, igual que los otros 414: el repo prueba el generador con
 // casos representativos y el manifiesto entero. Lo que hoy NADIE impide es que
 // una regeneración desde un spec que no conozca el BC —`make generate`, que tira
@@ -44,10 +44,10 @@ import (
 
 const automationsPrefix = "factuarea automations "
 
-// automationsCommandCount es el suelo y el techo: exactamente 18 operaciones v1
+// automationsCommandCount es el suelo y el techo: exactamente 19 operaciones v1
 // del BC. Si la tabla de abajo deja de sumar esto, el gate se para antes de
 // comparar nada (una tabla mutilada compararía menos de lo que promete).
-const automationsCommandCount = 18
+const automationsCommandCount = 19
 
 // automationsCommand es una fila de la superficie CONGELADA del BC, medida sobre
 // `commands --json` del árbol regenerado.
@@ -78,16 +78,17 @@ var automationsSurface = []automationsCommand{
 	{command: "factuarea automations runs steps list", scope: "automation_runs:read", args: []string{"company", "run"}, paginated: true},
 	{command: "factuarea automations runs steps replay", scope: "automations:write", args: []string{"company", "run", "step_index"}, irreversible: true},
 	{command: "factuarea automations usage show", scope: "automations:read", args: []string{"company"}},
+	{command: "factuarea automations stats show", scope: "automation_runs:read", args: []string{"company"}},
 }
 
-// automationsScopeTally es el reparto de ámbitos congelado. Suma 18: son 8 de
+// automationsScopeTally es el reparto de ámbitos congelado. Suma 19: son 8 de
 // `automations:read`, no 9 — la tabla del preflight arrastraba un desliz
 // aritmético que habría hecho nacer el gate pidiendo una operación inexistente.
 var automationsScopeTally = map[string]int{
 	"automations:read":     8,
 	"automations:write":    6,
 	"automations:delete":   1,
-	"automation_runs:read": 3,
+	"automation_runs:read": 4,
 }
 
 // automationsManifest ejecuta `commands --json` y devuelve SOLO las entradas del

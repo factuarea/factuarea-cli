@@ -37,7 +37,7 @@ func main() {
 // código 1. El gate corre ANTES de regenerar porque después el identificador
 // que la delata ya no existe en el árbol.
 func reportNonConforming(ids []string) {
-	fmt.Fprintf(os.Stderr, "ERROR: %d operationId sin el prefijo canónico %q; NO se han generado comandos para ellos:\n",
+	fmt.Fprintf(os.Stderr, "ERROR: %d operationId sin el prefijo canónico %q ni un x-route-name que lo tenga; NO se han generado comandos para ellos:\n",
 		len(ids), spec.OperationIDPrefix)
 	for _, id := range ids {
 		fmt.Fprintf(os.Stderr, "  - %s\n", id)

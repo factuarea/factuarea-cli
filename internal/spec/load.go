@@ -43,7 +43,7 @@ func LoadFrom(raw []byte) (ops []Operation, nonConforming []string, err error) {
 			if op == nil || op.OperationId == "" {
 				continue
 			}
-			groups, action, ok := Resolve(op.OperationId)
+			groups, action, ok := CommandName(op.OperationId, stringExt(op.Extensions, "x-route-name"))
 			if !ok {
 				nonConforming = append(nonConforming, op.OperationId)
 				continue
@@ -111,7 +111,9 @@ func buildOperation(op *v3.Operation, method, path string, groups []string, acti
 		case "query":
 			o.QueryParams = append(o.QueryParams, param)
 		case "header":
-			if !managedHeaders[strings.ToLower(p.Name)] {
+			// En un GET la clave no la pone la CLI: nombra la escritura que se consulta.
+			recovery := method == "GET" && strings.EqualFold(p.Name, "Idempotency-Key")
+			if recovery || !managedHeaders[strings.ToLower(p.Name)] {
 				o.HeaderParams = append(o.HeaderParams, param)
 			}
 		}
@@ -479,6 +481,14 @@ func classifyField(f *BodyField, s *base.Schema, depth int) {
 	}
 	f.Nullable = nullable
 	f.Enum = enumValues(s.Enum)
+	if len(f.Enum) == 0 && jsonType == "" {
+		// `anyOf: [{enum: [...]}, {type: null}]`: el enum va en el miembro.
+		for _, member := range slices.Concat(s.AnyOf, s.OneOf) {
+			if member != nil && member.Schema() != nil {
+				f.Enum = append(f.Enum, enumValues(member.Schema().Enum)...)
+			}
+		}
+	}
 
 	if union {
 		// Un tipo unión (`string|number|boolean|array|null`) no es un array ni un

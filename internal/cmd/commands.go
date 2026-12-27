@@ -78,6 +78,13 @@ func newCommandsCmd() *cobra.Command {
 				for _, p := range op.QueryParams {
 					e.Flags = append(e.Flags, flagInfo{Name: p.Name, Type: p.Type})
 				}
+				// Las cabeceras sin las que un agente no puede usar el comando: las
+				// requeridas y la clave con la que se consulta una escritura.
+				for _, p := range op.HeaderParams {
+					if p.Required || headerFlagName(p) == "idempotency-key" {
+						e.Flags = append(e.Flags, flagInfo{Name: headerFlagName(p), Type: p.Type})
+					}
+				}
 				if op.Body != nil {
 					e.Example = op.Body.Example
 				}

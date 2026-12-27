@@ -55,6 +55,7 @@ var reservedBuiltinFlagNames = map[string]struct{}{
 	"show-etag":        {},
 	"if-match":         {},
 	"if-none-match":    {},
+	"idempotency-key":  {},
 }
 
 func fieldFlagName(path []string) string {

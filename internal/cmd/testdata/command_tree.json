@@ -2312,6 +2312,26 @@
       "company"
     ],
     "binary": false,
+    "command": "factuarea automations stats show",
+    "flags": [
+      {
+        "name": "days",
+        "type": "integer"
+      }
+    ],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.automations.stats.show",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
     "command": "factuarea automations usage show",
     "flags": [],
     "irreversible": false,
@@ -4311,6 +4331,30 @@
     "command": "factuarea contacts list",
     "flags": [
       {
+        "name": "lead_status[]",
+        "type": "array"
+      },
+      {
+        "name": "lead_stage[]",
+        "type": "array"
+      },
+      {
+        "name": "lead_lifecycle[]",
+        "type": "array"
+      },
+      {
+        "name": "owner_id[]",
+        "type": "array"
+      },
+      {
+        "name": "lead_source[]",
+        "type": "array"
+      },
+      {
+        "name": "has_owner",
+        "type": "boolean"
+      },
+      {
         "name": "limit",
         "type": "integer"
       },
@@ -4600,6 +4644,53 @@
       "company"
     ],
     "binary": false,
+    "command": "factuarea contacts lead stats",
+    "flags": [
+      {
+        "name": "filters",
+        "type": "string"
+      },
+      {
+        "name": "search",
+        "type": "string"
+      },
+      {
+        "name": "group_by",
+        "type": "string"
+      },
+      {
+        "name": "hot_score_min",
+        "type": "integer"
+      }
+    ],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "crmGetLeadStats",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea contacts lead bulk-update",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "crmBulkUpdateLeads",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
     "command": "factuarea contacts options",
     "flags": [
       {
@@ -4639,6 +4730,30 @@
     "command": "factuarea contacts search",
     "flags": [
       {
+        "name": "lead_status[]",
+        "type": "array"
+      },
+      {
+        "name": "lead_stage[]",
+        "type": "array"
+      },
+      {
+        "name": "lead_lifecycle[]",
+        "type": "array"
+      },
+      {
+        "name": "owner_id[]",
+        "type": "array"
+      },
+      {
+        "name": "lead_source[]",
+        "type": "array"
+      },
+      {
+        "name": "has_owner",
+        "type": "boolean"
+      },
+      {
         "name": "q",
         "type": "string"
       },
@@ -4677,7 +4792,28 @@
     ],
     "binary": false,
     "command": "factuarea contacts stats",
-    "flags": [],
+    "flags": [
+      {
+        "name": "lead_status[]",
+        "type": "array"
+      },
+      {
+        "name": "lead_stage[]",
+        "type": "array"
+      },
+      {
+        "name": "lead_lifecycle[]",
+        "type": "array"
+      },
+      {
+        "name": "owner_id[]",
+        "type": "array"
+      },
+      {
+        "name": "lead_source[]",
+        "type": "array"
+      }
+    ],
     "irreversible": false,
     "mutating": false,
     "operation_id": "public-api.v1.contacts.stats",
@@ -4802,6 +4938,191 @@
     "irreversible": false,
     "mutating": true,
     "operation_id": "public-api.v1.contacts.update_customer_profile",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "contact"
+    ],
+    "binary": false,
+    "command": "factuarea contacts lead show",
+    "flags": [],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "crmFindLead",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "contact"
+    ],
+    "binary": false,
+    "command": "factuarea contacts lead update",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "crmUpdateLead",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "contact"
+    ],
+    "binary": false,
+    "command": "factuarea contacts lead assign",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "crmAssignLead",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "contact"
+    ],
+    "binary": false,
+    "command": "factuarea contacts lead record-consent",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "crmRecordLeadConsent",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "contact"
+    ],
+    "binary": false,
+    "command": "factuarea contacts lead disqualify",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "crmDisqualifyLead",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "contact"
+    ],
+    "binary": false,
+    "command": "factuarea contacts lead erasure-preview",
+    "flags": [],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "crmPreviewLeadErasure",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "contact"
+    ],
+    "binary": false,
+    "command": "factuarea contacts lead export",
+    "flags": [],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "crmExportLeadData",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "contact"
+    ],
+    "binary": false,
+    "command": "factuarea contacts lead history",
+    "flags": [
+      {
+        "name": "cursor",
+        "type": "string"
+      },
+      {
+        "name": "limit",
+        "type": "integer"
+      }
+    ],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "crmGetLeadHistory",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "contact"
+    ],
+    "binary": false,
+    "command": "factuarea contacts lead qualify",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "crmQualifyLead",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "contact"
+    ],
+    "binary": false,
+    "command": "factuarea contacts lead reopen",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "crmReopenLead",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "contact"
+    ],
+    "binary": false,
+    "command": "factuarea contacts lead change-stage",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "crmChangeLeadStage",
     "optional_args": {
       "company": "--company"
     },
@@ -4949,6 +5270,3397 @@
     "irreversible": false,
     "mutating": true,
     "operation_id": "public-api.v1.contacts.update_supplier_profile",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea crm access context",
+    "flags": [],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "crmGetCrmAccessContext",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea crm access-policies list",
+    "flags": [
+      {
+        "name": "user_id",
+        "type": "string"
+      },
+      {
+        "name": "enabled",
+        "type": ""
+      },
+      {
+        "name": "visibility",
+        "type": "string"
+      },
+      {
+        "name": "cursor",
+        "type": "string"
+      },
+      {
+        "name": "limit",
+        "type": "integer"
+      }
+    ],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "crmListCrmAccessPolicies",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "user"
+    ],
+    "binary": false,
+    "command": "factuarea crm access-policies set",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "crmSetCrmAccessPolicy",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea crm capture-forms list",
+    "flags": [
+      {
+        "name": "filters_json",
+        "type": "string"
+      },
+      {
+        "name": "cursor",
+        "type": "string"
+      },
+      {
+        "name": "limit",
+        "type": "integer"
+      }
+    ],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "crmListCaptureForms",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea crm capture-forms save",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "crmSaveCaptureForm",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea crm capture-forms metrics-summary",
+    "flags": [
+      {
+        "name": "from",
+        "type": "string"
+      },
+      {
+        "name": "to",
+        "type": "string"
+      },
+      {
+        "name": "bucket",
+        "type": "string"
+      }
+    ],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "crmGetCaptureMetricsSummary",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea crm capture-forms prepare-save",
+    "flags": [
+      {
+        "name": "original_body_sha256",
+        "type": "string"
+      },
+      {
+        "name": "form_id",
+        "type": "string"
+      },
+      {
+        "name": "expected_version",
+        "type": "integer"
+      }
+    ],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "crmPrepareCaptureFormSave",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea crm capture-forms save-original",
+    "flags": [
+      {
+        "name": "original_body_sha256",
+        "type": "string"
+      },
+      {
+        "name": "x-crm-save-attempt",
+        "type": "string"
+      }
+    ],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "crmGetOriginalCaptureFormSave",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "form"
+    ],
+    "binary": false,
+    "command": "factuarea crm capture-forms show",
+    "flags": [
+      {
+        "name": "publication_preview",
+        "type": "boolean"
+      }
+    ],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "crmGetCaptureForm",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "form"
+    ],
+    "binary": false,
+    "command": "factuarea crm capture-forms metrics",
+    "flags": [
+      {
+        "name": "from",
+        "type": "string"
+      },
+      {
+        "name": "to",
+        "type": "string"
+      },
+      {
+        "name": "bucket",
+        "type": "string"
+      }
+    ],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "crmGetCaptureMetrics",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "form"
+    ],
+    "binary": false,
+    "command": "factuarea crm capture-forms publish",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "crmPublishCaptureForm",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "form"
+    ],
+    "binary": false,
+    "command": "factuarea crm capture-forms reauthorize",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "crmReauthorizeCaptureForm",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "form"
+    ],
+    "binary": false,
+    "command": "factuarea crm capture-forms rotate-access",
+    "flags": [],
+    "irreversible": true,
+    "mutating": true,
+    "operation_id": "crmRotateCaptureAccess",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "form"
+    ],
+    "binary": false,
+    "command": "factuarea crm capture-submissions create",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "crmSubmitAuthenticatedCapture",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea crm capture-submissions list",
+    "flags": [
+      {
+        "name": "form_id",
+        "type": ""
+      },
+      {
+        "name": "status",
+        "type": ""
+      },
+      {
+        "name": "sort_order",
+        "type": ""
+      },
+      {
+        "name": "cursor",
+        "type": "string"
+      },
+      {
+        "name": "limit",
+        "type": "integer"
+      }
+    ],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "crmListCaptureSubmissions",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "submission"
+    ],
+    "binary": false,
+    "command": "factuarea crm capture-submissions show",
+    "flags": [],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "crmGetServiceFormSubmission",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "submission"
+    ],
+    "binary": false,
+    "command": "factuarea crm capture-submissions replay",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "crmReplayCaptureSubmission",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea crm configuration list",
+    "flags": [
+      {
+        "name": "scope",
+        "type": ""
+      },
+      {
+        "name": "kind",
+        "type": "string"
+      },
+      {
+        "name": "status",
+        "type": "string"
+      },
+      {
+        "name": "group",
+        "type": "string"
+      },
+      {
+        "name": "search",
+        "type": "string"
+      },
+      {
+        "name": "cursor",
+        "type": "string"
+      },
+      {
+        "name": "limit",
+        "type": "integer"
+      },
+      {
+        "name": "id",
+        "type": "string"
+      }
+    ],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "crmConfigurationListCrmConfiguration",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea crm configuration enable-contact-lifecycle",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "crmConfigurationEnableContactLifecycle",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea crm configuration save-field-definition",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "crmConfigurationSaveFieldDefinition",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "id"
+    ],
+    "binary": false,
+    "command": "factuarea crm configuration archive-field-definition",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "crmConfigurationArchiveFieldDefinition",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea crm configuration save-field-option",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "crmConfigurationSaveFieldOption",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea crm configuration options",
+    "flags": [
+      {
+        "name": "kind",
+        "type": "string"
+      },
+      {
+        "name": "reference_id",
+        "type": "string"
+      },
+      {
+        "name": "scope",
+        "type": ""
+      },
+      {
+        "name": "search",
+        "type": "string"
+      },
+      {
+        "name": "cursor",
+        "type": "string"
+      },
+      {
+        "name": "limit",
+        "type": "integer"
+      }
+    ],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "crmConfigurationGetCrmOptions",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea crm configuration preview-field-values",
+    "flags": [],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "crmConfigurationPreviewCrmFieldValues",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "id",
+      "scope"
+    ],
+    "binary": false,
+    "command": "factuarea crm configuration show-field-values",
+    "flags": [],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "crmConfigurationGetCrmFieldValues",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "id",
+      "scope"
+    ],
+    "binary": false,
+    "command": "factuarea crm configuration replace-field-values",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "crmConfigurationReplaceCrmFieldValues",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "id",
+      "scope"
+    ],
+    "binary": false,
+    "command": "factuarea crm configuration export-field-values",
+    "flags": [],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "crmConfigurationExportCrmFieldValues",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea crm contact-people list",
+    "flags": [
+      {
+        "name": "typed_filters",
+        "type": "string"
+      },
+      {
+        "name": "search",
+        "type": "string"
+      },
+      {
+        "name": "status",
+        "type": "string"
+      },
+      {
+        "name": "contact_id",
+        "type": "string"
+      },
+      {
+        "name": "owner_id",
+        "type": "string"
+      },
+      {
+        "name": "team_id",
+        "type": "string"
+      },
+      {
+        "name": "country_code",
+        "type": "string"
+      },
+      {
+        "name": "locality_key",
+        "type": "string"
+      },
+      {
+        "name": "tag",
+        "type": "string"
+      },
+      {
+        "name": "sort",
+        "type": "string"
+      },
+      {
+        "name": "page",
+        "type": "integer"
+      },
+      {
+        "name": "per_page",
+        "type": "integer"
+      }
+    ],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "crmContactPeopleIndex",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea crm contact-people create",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "crmContactPeopleCreate",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea crm contact-people merge",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "crmContactPeopleMerge",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea crm contact-people merge-preview",
+    "flags": [],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "crmContactPeopleMergePreview",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea crm contact-people normalization-preview",
+    "flags": [],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "crmContactPeopleNormalize",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea crm contact-people options",
+    "flags": [
+      {
+        "name": "kind",
+        "type": "string"
+      },
+      {
+        "name": "country_code",
+        "type": "string"
+      },
+      {
+        "name": "province",
+        "type": "string"
+      },
+      {
+        "name": "search",
+        "type": "string"
+      },
+      {
+        "name": "page",
+        "type": "integer"
+      }
+    ],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "crmContactPeopleOptions",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "person"
+    ],
+    "binary": false,
+    "command": "factuarea crm contact-people show",
+    "flags": [
+      {
+        "name": "include_archived",
+        "type": "boolean"
+      }
+    ],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "crmContactPeopleShow",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "person"
+    ],
+    "binary": false,
+    "command": "factuarea crm contact-people update",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "crmContactPeopleUpdate",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "person"
+    ],
+    "binary": false,
+    "command": "factuarea crm contact-people archive",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "crmContactPeopleArchive",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "person"
+    ],
+    "binary": false,
+    "command": "factuarea crm contact-people duplicates",
+    "flags": [
+      {
+        "name": "page",
+        "type": "integer"
+      }
+    ],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "crmContactPeopleDuplicates",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "person"
+    ],
+    "binary": false,
+    "command": "factuarea crm contact-people interactions",
+    "flags": [
+      {
+        "name": "days",
+        "type": "integer"
+      }
+    ],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "crmContactPeopleInteractions",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "person"
+    ],
+    "binary": false,
+    "command": "factuarea crm contact-people set-relationships",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "crmContactPeopleRelationships",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea crm access credential-context",
+    "flags": [],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "crmGetOAuthCredentialContext",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea crm activities list",
+    "flags": [
+      {
+        "name": "filters",
+        "type": "string"
+      },
+      {
+        "name": "cursor",
+        "type": "string"
+      },
+      {
+        "name": "limit",
+        "type": "integer"
+      }
+    ],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "crmListCrmActivities",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea crm activities create",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "crmCreateCrmActivity",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea crm activities create-original",
+    "flags": [
+      {
+        "name": "original_body_sha256",
+        "type": "string"
+      },
+      {
+        "name": "idempotency-key",
+        "type": "string"
+      }
+    ],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "crmGetCrmActivityCreateOriginal",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea crm activities log-email",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "crmLogCrmEmail",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea crm activities stats",
+    "flags": [
+      {
+        "name": "filters",
+        "type": "string"
+      },
+      {
+        "name": "from",
+        "type": "string"
+      },
+      {
+        "name": "to",
+        "type": "string"
+      },
+      {
+        "name": "timezone",
+        "type": "string"
+      },
+      {
+        "name": "group_by",
+        "type": "string"
+      }
+    ],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.crm-activities.stats",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "activity"
+    ],
+    "binary": false,
+    "command": "factuarea crm activities show",
+    "flags": [],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "crmGetCrmActivity",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "activity"
+    ],
+    "binary": false,
+    "command": "factuarea crm activities update",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "crmUpdateCrmActivity",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "activity"
+    ],
+    "binary": false,
+    "command": "factuarea crm activities attachments upload",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "crmUploadCrmActivityAttachment",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "activity",
+      "attachment"
+    ],
+    "binary": false,
+    "command": "factuarea crm activities attachments delete",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "crmDeleteCrmActivityAttachment",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "activity",
+      "attachment"
+    ],
+    "binary": false,
+    "command": "factuarea crm activities attachments show",
+    "flags": [],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "crmDownloadCrmActivityAttachment",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "activity"
+    ],
+    "binary": false,
+    "command": "factuarea crm activities comment",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "crmCommentCrmActivity",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "activity"
+    ],
+    "binary": false,
+    "command": "factuarea crm activities response-sla",
+    "flags": [
+      {
+        "name": "expected_activity_version",
+        "type": "integer"
+      }
+    ],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "crmGetActivityResponseSla",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "activity"
+    ],
+    "binary": false,
+    "command": "factuarea crm activities change-status",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "crmTransitionCrmActivity",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea crm insights exports create",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "ExportCrmInsights",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "uuid"
+    ],
+    "binary": false,
+    "command": "factuarea crm insights exports show",
+    "flags": [],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.crm-insights.export-status",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "uuid"
+    ],
+    "binary": true,
+    "command": "factuarea crm insights exports download",
+    "flags": [],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.crm-insights.export-download",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea crm forecast show",
+    "flags": [
+      {
+        "name": "filtersJson",
+        "type": "string"
+      },
+      {
+        "name": "period",
+        "type": "string"
+      },
+      {
+        "name": "timezone",
+        "type": "string"
+      }
+    ],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "GetCrmForecast",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea crm forecast series",
+    "flags": [
+      {
+        "name": "filtersJson",
+        "type": "string"
+      },
+      {
+        "name": "period",
+        "type": "string"
+      },
+      {
+        "name": "timezone",
+        "type": "string"
+      },
+      {
+        "name": "bucket",
+        "type": "string"
+      }
+    ],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.crm-insights.forecast-series",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea crm insights funnel",
+    "flags": [
+      {
+        "name": "filtersJson",
+        "type": "string"
+      },
+      {
+        "name": "cohort",
+        "type": "string"
+      },
+      {
+        "name": "period",
+        "type": "string"
+      },
+      {
+        "name": "timezone",
+        "type": "string"
+      }
+    ],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "GetCrmSalesInsights",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea crm insights stage-flow",
+    "flags": [
+      {
+        "name": "filtersJson",
+        "type": "string"
+      },
+      {
+        "name": "period",
+        "type": "string"
+      },
+      {
+        "name": "timezone",
+        "type": "string"
+      },
+      {
+        "name": "pipeline_uuid",
+        "type": "string"
+      }
+    ],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.crm-insights.stage-flow",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea crm insights stalled",
+    "flags": [
+      {
+        "name": "filtersJson",
+        "type": "string"
+      },
+      {
+        "name": "thresholdDays",
+        "type": "integer"
+      },
+      {
+        "name": "cursor",
+        "type": "string"
+      },
+      {
+        "name": "limit",
+        "type": "integer"
+      },
+      {
+        "name": "orderBy",
+        "type": "string"
+      },
+      {
+        "name": "orderDirection",
+        "type": "string"
+      }
+    ],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "ListStalledOpportunities",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea crm saved-views list",
+    "flags": [
+      {
+        "name": "resource",
+        "type": "string"
+      },
+      {
+        "name": "cursor",
+        "type": "string"
+      },
+      {
+        "name": "limit",
+        "type": "integer"
+      }
+    ],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "crmSavedViewsList",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea crm saved-views create",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "crmSavedViewsSave",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea crm saved-views create-receipt",
+    "flags": [
+      {
+        "name": "key",
+        "type": "string"
+      }
+    ],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "crmSavedViewsGetCreateReceipt",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea crm saved-views delete-receipt",
+    "flags": [
+      {
+        "name": "key",
+        "type": "string"
+      }
+    ],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "crmSavedViewsGetDeleteReceipt",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea crm saved-views update-receipt",
+    "flags": [
+      {
+        "name": "key",
+        "type": "string"
+      }
+    ],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "crmSavedViewsGetUpdateReceipt",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "view"
+    ],
+    "binary": false,
+    "command": "factuarea crm saved-views delete",
+    "flags": [],
+    "irreversible": true,
+    "mutating": true,
+    "operation_id": "crmSavedViewsDelete",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "view"
+    ],
+    "binary": false,
+    "command": "factuarea crm saved-views show",
+    "flags": [],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "crmSavedViewsGet",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "view"
+    ],
+    "binary": false,
+    "command": "factuarea crm saved-views update",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "crmSavedViewsUpdate",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "view"
+    ],
+    "binary": false,
+    "command": "factuarea crm saved-views export",
+    "flags": [],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "crmSavedViewsExport",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "view"
+    ],
+    "binary": false,
+    "command": "factuarea crm saved-views export-receipt",
+    "flags": [
+      {
+        "name": "key",
+        "type": "string"
+      }
+    ],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "crmSavedViewsRecoverExport",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "view",
+      "effect"
+    ],
+    "binary": false,
+    "command": "factuarea crm saved-views show-export",
+    "flags": [],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "crmSavedViewsGetExport",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "view"
+    ],
+    "binary": false,
+    "command": "factuarea crm saved-views records",
+    "flags": [
+      {
+        "name": "cursor",
+        "type": "string"
+      },
+      {
+        "name": "limit",
+        "type": "integer"
+      },
+      {
+        "name": "expected_version",
+        "type": "integer"
+      }
+    ],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "crmSavedViewsEvaluate",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea crm documents list",
+    "flags": [
+      {
+        "name": "search",
+        "type": "string"
+      },
+      {
+        "name": "page",
+        "type": "integer"
+      },
+      {
+        "name": "per_page",
+        "type": "integer"
+      },
+      {
+        "name": "sort",
+        "type": "string"
+      },
+      {
+        "name": "archived",
+        "type": "boolean"
+      },
+      {
+        "name": "linked_entity_type",
+        "type": "string"
+      },
+      {
+        "name": "linked_entity_id",
+        "type": "string"
+      }
+    ],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "crmListCommercialDocuments",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea crm documents upload",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "crmUploadCommercialDocument",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "sourceType",
+      "source"
+    ],
+    "binary": false,
+    "command": "factuarea crm documents invoice-original",
+    "flags": [
+      {
+        "name": "source_revision",
+        "type": "integer"
+      }
+    ],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "crmGetInvoiceConversionOriginal",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "document"
+    ],
+    "binary": false,
+    "command": "factuarea crm documents show",
+    "flags": [],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "crmGetCommercialDocument",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "document"
+    ],
+    "binary": false,
+    "command": "factuarea crm documents archive",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "crmArchiveCommercialDocument",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "document"
+    ],
+    "binary": true,
+    "command": "factuarea crm documents download",
+    "flags": [
+      {
+        "name": "document_version",
+        "type": "integer"
+      },
+      {
+        "name": "linked_entity_type",
+        "type": "string"
+      },
+      {
+        "name": "linked_entity_id",
+        "type": "string"
+      }
+    ],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "crmDownloadCommercialDocument",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "document"
+    ],
+    "binary": false,
+    "command": "factuarea crm documents link",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "crmLinkCommercialDocument",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "document"
+    ],
+    "binary": false,
+    "command": "factuarea crm documents restore",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "crmRestoreCommercialDocument",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "document"
+    ],
+    "binary": false,
+    "command": "factuarea crm documents restore-original",
+    "flags": [
+      {
+        "name": "expected_version",
+        "type": "integer"
+      },
+      {
+        "name": "idempotency-key",
+        "type": "string"
+      }
+    ],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "crmGetCommercialDocumentRestoreOriginal",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "document"
+    ],
+    "binary": false,
+    "command": "factuarea crm documents share",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "crmShareCommercialDocument",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "document"
+    ],
+    "binary": false,
+    "command": "factuarea crm documents revoke-share",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "crmRevokeCommercialDocumentShare",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "document"
+    ],
+    "binary": false,
+    "command": "factuarea crm documents rename",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "crmRenameCommercialDocument",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "document"
+    ],
+    "binary": false,
+    "command": "factuarea crm documents replace-version",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "crmReplaceCommercialDocumentVersion",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea crm entity-exports create",
+    "flags": [],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.crm-entity-exports.request",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "export"
+    ],
+    "binary": false,
+    "command": "factuarea crm entity-exports show",
+    "flags": [],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.crm-entity-exports.show",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "export"
+    ],
+    "binary": true,
+    "command": "factuarea crm entity-exports download",
+    "flags": [],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.crm-entity-exports.download",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea crm imports preview",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "public-api.v1.crm-spreadsheet-imports.preview",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "run"
+    ],
+    "binary": true,
+    "command": "factuarea crm imports show",
+    "flags": [
+      {
+        "name": "cursor",
+        "type": "string"
+      },
+      {
+        "name": "limit",
+        "type": "integer"
+      },
+      {
+        "name": "report_format",
+        "type": "string"
+      },
+      {
+        "name": "expected_version",
+        "type": "integer"
+      }
+    ],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.crm-spreadsheet-imports.show",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "run"
+    ],
+    "binary": false,
+    "command": "factuarea crm imports apply",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "public-api.v1.crm-spreadsheet-imports.apply",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "run"
+    ],
+    "binary": false,
+    "command": "factuarea crm imports apply-original",
+    "flags": [
+      {
+        "name": "original_body_sha256",
+        "type": "string"
+      },
+      {
+        "name": "idempotency-key",
+        "type": "string"
+      }
+    ],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.crm-spreadsheet-imports.apply-original",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "run"
+    ],
+    "binary": false,
+    "command": "factuarea crm imports recovery-preview",
+    "flags": [],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.crm-spreadsheet-imports.recovery-preview",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea crm make-webhooks prepare",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "prepareCrmMakeWebhookVerification",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "verification_id"
+    ],
+    "binary": false,
+    "command": "factuarea crm make-webhooks detach",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "detachCrmMakeWebhook",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "verification_id"
+    ],
+    "binary": false,
+    "command": "factuarea crm make-webhooks attach",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "attachCrmMakeWebhook",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "verification_id",
+      "receipt_id"
+    ],
+    "binary": false,
+    "command": "factuarea crm make-webhooks show-delivery",
+    "flags": [
+      {
+        "name": "event_id",
+        "type": "string"
+      }
+    ],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "getCrmMakeWebhookOriginal",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "opportunity"
+    ],
+    "binary": false,
+    "command": "factuarea crm opportunities documents candidates",
+    "flags": [
+      {
+        "name": "document_type",
+        "type": "string"
+      },
+      {
+        "name": "search",
+        "type": "string"
+      },
+      {
+        "name": "cursor",
+        "type": "string"
+      },
+      {
+        "name": "limit",
+        "type": "integer"
+      }
+    ],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "crmListOpportunityDocumentCandidates",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "opportunity"
+    ],
+    "binary": false,
+    "command": "factuarea crm opportunities health",
+    "flags": [],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "crmGetOpportunityHealth",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea crm opportunities list",
+    "flags": [
+      {
+        "name": "cursor",
+        "type": "string"
+      },
+      {
+        "name": "limit",
+        "type": "integer"
+      },
+      {
+        "name": "group_by",
+        "type": "string"
+      },
+      {
+        "name": "filters",
+        "type": "string"
+      }
+    ],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "crmListOpportunities",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea crm opportunities create",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "crmCreateOpportunity",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea crm opportunities bulk-update",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "crmBulkUpdateOpportunities",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea crm opportunities create-original",
+    "flags": [
+      {
+        "name": "original_body_sha256",
+        "type": "string"
+      },
+      {
+        "name": "idempotency-key",
+        "type": "string"
+      }
+    ],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "crmGetOpportunityCreateOriginal",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea crm opportunities export",
+    "flags": [
+      {
+        "name": "filters",
+        "type": "string"
+      },
+      {
+        "name": "format",
+        "type": "string"
+      },
+      {
+        "name": "columns",
+        "type": "string"
+      }
+    ],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "crmExportOpportunities",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea crm opportunities trend",
+    "flags": [
+      {
+        "name": "metric",
+        "type": "string"
+      },
+      {
+        "name": "metrics",
+        "type": "string"
+      },
+      {
+        "name": "bucket",
+        "type": "string"
+      },
+      {
+        "name": "from",
+        "type": "string"
+      },
+      {
+        "name": "to",
+        "type": "string"
+      },
+      {
+        "name": "filters",
+        "type": "string"
+      }
+    ],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.crm-opportunities.trend",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "opportunity"
+    ],
+    "binary": false,
+    "command": "factuarea crm opportunities show",
+    "flags": [],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "crmGetOpportunity",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "opportunity"
+    ],
+    "binary": false,
+    "command": "factuarea crm opportunities update",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "crmUpdateOpportunity",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "opportunity"
+    ],
+    "binary": false,
+    "command": "factuarea crm opportunities close",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "crmCloseOpportunity",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "opportunity"
+    ],
+    "binary": false,
+    "command": "factuarea crm opportunities lines replace",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "crmReplaceOpportunityLines",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "opportunity"
+    ],
+    "binary": false,
+    "command": "factuarea crm opportunities lines add",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "crmAddOpportunityLine",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "opportunity"
+    ],
+    "binary": false,
+    "command": "factuarea crm opportunities lines add-original",
+    "flags": [
+      {
+        "name": "original_body_sha256",
+        "type": "string"
+      },
+      {
+        "name": "idempotency-key",
+        "type": "string"
+      }
+    ],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "crmGetAddOpportunityLineOriginal",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "opportunity"
+    ],
+    "binary": false,
+    "command": "factuarea crm opportunities lines quote-preview",
+    "flags": [],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "crmGetOpportunityQuotePreview",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "opportunity"
+    ],
+    "binary": false,
+    "command": "factuarea crm opportunities lines remove-original",
+    "flags": [
+      {
+        "name": "original_body_sha256",
+        "type": "string"
+      },
+      {
+        "name": "idempotency-key",
+        "type": "string"
+      }
+    ],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "crmGetRemoveOpportunityLineOriginal",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "opportunity"
+    ],
+    "binary": false,
+    "command": "factuarea crm opportunities lines replace-original",
+    "flags": [
+      {
+        "name": "original_body_sha256",
+        "type": "string"
+      },
+      {
+        "name": "idempotency-key",
+        "type": "string"
+      }
+    ],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "crmGetReplaceOpportunityLinesOriginal",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "opportunity"
+    ],
+    "binary": false,
+    "command": "factuarea crm opportunities lines totals",
+    "flags": [
+      {
+        "name": "preview_amount_source",
+        "type": "string"
+      },
+      {
+        "name": "preview_manual_amount",
+        "type": "string"
+      }
+    ],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "crmGetOpportunityLineTotals",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "opportunity"
+    ],
+    "binary": false,
+    "command": "factuarea crm opportunities lines update-original",
+    "flags": [
+      {
+        "name": "original_body_sha256",
+        "type": "string"
+      },
+      {
+        "name": "idempotency-key",
+        "type": "string"
+      }
+    ],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "crmGetUpdateOpportunityLineOriginal",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "opportunity",
+      "line"
+    ],
+    "binary": false,
+    "command": "factuarea crm opportunities lines remove",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "crmRemoveOpportunityLine",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "opportunity",
+      "line"
+    ],
+    "binary": false,
+    "command": "factuarea crm opportunities lines update",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "crmUpdateOpportunityLine",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "opportunity"
+    ],
+    "binary": false,
+    "command": "factuarea crm opportunities set-participants",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "crmSetOpportunityParticipants",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "opportunity"
+    ],
+    "binary": false,
+    "command": "factuarea crm opportunities reopen",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "crmReopenOpportunity",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "opportunity"
+    ],
+    "binary": false,
+    "command": "factuarea crm opportunities move-stage",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "crmMoveOpportunityStage",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "opportunity"
+    ],
+    "binary": false,
+    "command": "factuarea crm opportunities move-stage-original",
+    "flags": [
+      {
+        "name": "original_body_sha256",
+        "type": "string"
+      },
+      {
+        "name": "idempotency-key",
+        "type": "string"
+      }
+    ],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "crmGetOpportunityStageOriginal",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "opportunity"
+    ],
+    "binary": false,
+    "command": "factuarea crm opportunities timeline",
+    "flags": [
+      {
+        "name": "kinds",
+        "type": "array"
+      },
+      {
+        "name": "cursor",
+        "type": "string"
+      },
+      {
+        "name": "limit",
+        "type": "integer"
+      }
+    ],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.crm-opportunities.timeline",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "opportunity"
+    ],
+    "binary": false,
+    "command": "factuarea crm opportunities documents list",
+    "flags": [
+      {
+        "name": "filters",
+        "type": "string"
+      },
+      {
+        "name": "cursor",
+        "type": "string"
+      },
+      {
+        "name": "limit",
+        "type": "integer"
+      }
+    ],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "crmListOpportunityDocuments",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "opportunity"
+    ],
+    "binary": false,
+    "command": "factuarea crm opportunities documents link",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "crmLinkOpportunityDocument",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "opportunity",
+      "link"
+    ],
+    "binary": false,
+    "command": "factuarea crm opportunities documents unlink",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "crmUnlinkOpportunityDocument",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "opportunity"
+    ],
+    "binary": false,
+    "command": "factuarea crm opportunities documents financial-summary",
+    "flags": [],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "crmGetOpportunityFinancialSummary",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "opportunity"
+    ],
+    "binary": false,
+    "command": "factuarea crm opportunities documents create-quote",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "crmCreateOpportunityQuote",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "opportunity",
+      "quote"
+    ],
+    "binary": false,
+    "command": "factuarea crm opportunities documents convert-quote-to-invoice",
+    "flags": [],
+    "irreversible": true,
+    "mutating": true,
+    "operation_id": "crmConvertOpportunityQuoteToInvoice",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea crm pipelines list",
+    "flags": [
+      {
+        "name": "search",
+        "type": "string"
+      },
+      {
+        "name": "status",
+        "type": "string"
+      },
+      {
+        "name": "team_id",
+        "type": "string"
+      },
+      {
+        "name": "sort",
+        "type": "string"
+      },
+      {
+        "name": "cursor",
+        "type": "string"
+      },
+      {
+        "name": "limit",
+        "type": "integer"
+      }
+    ],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "listPipelines",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea crm pipelines create",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "createPipeline",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "pipeline"
+    ],
+    "binary": false,
+    "command": "factuarea crm pipelines show",
+    "flags": [
+      {
+        "name": "include_archived",
+        "type": "boolean"
+      }
+    ],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "getPipeline",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "pipeline"
+    ],
+    "binary": false,
+    "command": "factuarea crm pipelines update",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "updatePipeline",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "pipeline"
+    ],
+    "binary": false,
+    "command": "factuarea crm pipelines archive",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "archivePipeline",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "pipeline"
+    ],
+    "binary": false,
+    "command": "factuarea crm pipelines archive-preview",
+    "flags": [],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "previewStageRemap",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "pipeline"
+    ],
+    "binary": false,
+    "command": "factuarea crm pipelines loss-reasons save",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "saveLossReason",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "pipeline"
+    ],
+    "binary": false,
+    "command": "factuarea crm pipelines stages reorder",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "reorderPipelineStages",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "pipeline"
+    ],
+    "binary": false,
+    "command": "factuarea crm pipelines stages save",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "savePipelineStage",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "pipeline",
+      "stage"
+    ],
+    "binary": false,
+    "command": "factuarea crm pipelines stages archive",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "archivePipelineStage",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "pipeline",
+      "stage"
+    ],
+    "binary": false,
+    "command": "factuarea crm pipelines stages save-health-configuration",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "saveStageHealthConfiguration",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea crm sales-goals list",
+    "flags": [
+      {
+        "name": "filters",
+        "type": "object"
+      },
+      {
+        "name": "cursor",
+        "type": ""
+      },
+      {
+        "name": "limit",
+        "type": "integer"
+      }
+    ],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "crmListSalesGoals",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea crm sales-goals create",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "crmCreateSalesGoal",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "goal"
+    ],
+    "binary": false,
+    "command": "factuarea crm sales-goals update",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "crmUpdateSalesGoal",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "goal"
+    ],
+    "binary": false,
+    "command": "factuarea crm sales-goals archive",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "crmArchiveSalesGoal",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "goal"
+    ],
+    "binary": false,
+    "command": "factuarea crm sales-goals breakdown",
+    "flags": [
+      {
+        "name": "by",
+        "type": "string"
+      }
+    ],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.crm-sales-goals.breakdown",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "goal"
+    ],
+    "binary": false,
+    "command": "factuarea crm sales-goals drill-through",
+    "flags": [
+      {
+        "name": "filters",
+        "type": "object"
+      },
+      {
+        "name": "cursor",
+        "type": ""
+      },
+      {
+        "name": "limit",
+        "type": "integer"
+      }
+    ],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "crmGetSalesGoalDrillThrough",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "goal"
+    ],
+    "binary": false,
+    "command": "factuarea crm sales-goals progress",
+    "flags": [],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "crmGetSalesGoalProgress",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "goal"
+    ],
+    "binary": false,
+    "command": "factuarea crm sales-goals series",
+    "flags": [
+      {
+        "name": "bucket",
+        "type": "string"
+      },
+      {
+        "name": "include",
+        "type": "string"
+      }
+    ],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.crm-sales-goals.series",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea crm sales-teams list",
+    "flags": [
+      {
+        "name": "status",
+        "type": "string"
+      },
+      {
+        "name": "search",
+        "type": "string"
+      },
+      {
+        "name": "member_id",
+        "type": "string"
+      },
+      {
+        "name": "cursor",
+        "type": "string"
+      },
+      {
+        "name": "limit",
+        "type": "integer"
+      }
+    ],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "crmListSalesTeams",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea crm sales-teams create",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "crmCreateSalesTeam",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "team"
+    ],
+    "binary": false,
+    "command": "factuarea crm sales-teams show",
+    "flags": [],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "crmGetSalesTeam",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "team"
+    ],
+    "binary": false,
+    "command": "factuarea crm sales-teams update",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "crmUpdateSalesTeam",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "team"
+    ],
+    "binary": false,
+    "command": "factuarea crm sales-teams archive",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "crmArchiveSalesTeam",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "team",
+      "user"
+    ],
+    "binary": false,
+    "command": "factuarea crm sales-teams set-member",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "crmSetSalesTeamMember",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "stage"
+    ],
+    "binary": false,
+    "command": "factuarea crm stage-playbooks show",
+    "flags": [
+      {
+        "name": "version",
+        "type": "integer"
+      }
+    ],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "findCrmStagePlaybook",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "stage"
+    ],
+    "binary": false,
+    "command": "factuarea crm stage-playbooks update",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "saveCrmStagePlaybook",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "stage"
+    ],
+    "binary": false,
+    "command": "factuarea crm stage-playbooks create",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "createCrmStagePlaybook",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "stage"
+    ],
+    "binary": false,
+    "command": "factuarea crm stage-playbooks publish",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "publishCrmStagePlaybook",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea crm task-links list",
+    "flags": [
+      {
+        "name": "entity_type",
+        "type": "string"
+      },
+      {
+        "name": "entity_id",
+        "type": "string"
+      },
+      {
+        "name": "cursor",
+        "type": ""
+      },
+      {
+        "name": "limit",
+        "type": "integer"
+      }
+    ],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "crmListLinkedCrmTasks",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea crm task-links create",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "crmCreateLinkedCrmTask",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
+    "command": "factuarea crm task-links availability",
+    "flags": [
+      {
+        "name": "entity_type",
+        "type": "string"
+      },
+      {
+        "name": "entity_id",
+        "type": "string"
+      },
+      {
+        "name": "task_id",
+        "type": ""
+      }
+    ],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "crmGetCrmTaskActionAvailability",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "task"
+    ],
+    "binary": false,
+    "command": "factuarea crm task-links update",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "crmUpdateLinkedCrmTask",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company",
+      "task",
+      "link"
+    ],
+    "binary": false,
+    "command": "factuarea crm task-links unlink",
+    "flags": [],
+    "irreversible": false,
+    "mutating": true,
+    "operation_id": "crmUnlinkCrmTask",
     "optional_args": {
       "company": "--company"
     },
