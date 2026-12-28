@@ -63,9 +63,9 @@ make generate-dev
 
 El spec embebido de `internal/spec/openapi.json` es el contrato v1 con **CRM y
 leads**: **1346 operaciones en 1077 paths** (sha256 del documento
-`b0c2991afc1b2a385880889c1ed71e031d96b671063e5eb1a356b9258a48b320`, el que
+`b5d42f66c9c49c4bcaccc12d3da405dbd2fee09f82b4b361cf20923f913cf27d`, el que
 muestra `factuarea version` con sus primeros 12 hex; digest canónico
-`8f106fe96fbf02dcb4fd827ef3d6256d99ae5ec323f3f3662251d4cb17fc28f1`, el que
+`850803e9871590d0eea8ba03baa2d8af4c53e5c236c2ce4c3a5660593e8d6e58`, el que
 declara `internal/cmd/testdata/v1-command-tree-manifest.json`). La `0.16.0`
 embebe 1168 operaciones en 924 paths: el delta es **+178** operaciones y ninguna
 retirada. Hasta que el contrato publicado coincida con este documento,

@@ -102115,6 +102115,7 @@
                                                     "team_id": "0193c5a0-7c08-7a01-8b52-4d6e8f0a0001",
                                                     "status": "pending",
                                                     "due_at": "2026-11-18T09:30:00Z",
+                                                    "duration_minutes": 30,
                                                     "timezone": "Europe/Madrid",
                                                     "completed_at": null,
                                                     "reminder_at": "2026-11-18T09:15:00Z",
@@ -102716,6 +102717,7 @@
                                                         "team_id": "0193c5a0-7c08-7a01-8b52-4d6e8f0a0001",
                                                         "status": "pending",
                                                         "due_at": "2026-11-18T09:30:00Z",
+                                                        "duration_minutes": 30,
                                                         "timezone": "Europe/Madrid",
                                                         "completed_at": null,
                                                         "reminder_at": "2026-11-18T09:15:00Z",
@@ -271351,7 +271353,7 @@
                                                 "original_body_sha256": "9f2c1a7e5b3d48a06c1e7f9b2d4a8c0e6b5f3a1d7c9e2b4a6f8d0c1e3a5b7d92",
                                                 "original_response": {
                                                     "status": 201,
-                                                    "body": "{\"data\":{\"state\":\"confirmed\",\"effect_id\":\"0193c5a0-7c11-7a01-8b52-4d6e8f0a0001\",\"activity_id\":\"0193c5a0-7c0e-7a01-8b52-4d6e8f0a0001\",\"activity\":{\"id\":\"0193c5a0-7c0e-7a01-8b52-4d6e8f0a0001\",\"version\":2,\"type\":\"call\",\"title\":\"Llamada de seguimiento de la propuesta\",\"body\":\"Confirmar si el presupuesto est\u00e1 aprobado y resolver dudas sobre la instalaci\u00f3n.\",\"owner_id\":\"0193c5a0-7c07-7a01-8b52-4d6e8f0a0001\",\"team_id\":\"0193c5a0-7c08-7a01-8b52-4d6e8f0a0001\",\"status\":\"pending\",\"due_at\":\"2026-11-18T09:30:00Z\",\"timezone\":\"Europe/Madrid\",\"completed_at\":null,\"reminder_at\":\"2026-11-18T09:15:00Z\",\"task_id\":null,\"targets\":[{\"type\":\"opportunity\",\"id\":\"0193c5a0-7c04-7a01-8b52-4d6e8f0a0001\"},{\"type\":\"contact\",\"id\":\"0193c5a0-7c05-7a01-8b52-4d6e8f0a0001\"}]}}}"
+                                                    "body": "{\"data\":{\"state\":\"confirmed\",\"effect_id\":\"0193c5a0-7c11-7a01-8b52-4d6e8f0a0001\",\"activity_id\":\"0193c5a0-7c0e-7a01-8b52-4d6e8f0a0001\",\"activity\":{\"id\":\"0193c5a0-7c0e-7a01-8b52-4d6e8f0a0001\",\"version\":2,\"type\":\"call\",\"title\":\"Llamada de seguimiento de la propuesta\",\"body\":\"Confirmar si el presupuesto est\u00e1 aprobado y resolver dudas sobre la instalaci\u00f3n.\",\"owner_id\":\"0193c5a0-7c07-7a01-8b52-4d6e8f0a0001\",\"team_id\":\"0193c5a0-7c08-7a01-8b52-4d6e8f0a0001\",\"status\":\"pending\",\"due_at\":\"2026-11-18T09:30:00Z\",\"duration_minutes\":30,\"timezone\":\"Europe/Madrid\",\"completed_at\":null,\"reminder_at\":\"2026-11-18T09:15:00Z\",\"task_id\":null,\"targets\":[{\"type\":\"opportunity\",\"id\":\"0193c5a0-7c04-7a01-8b52-4d6e8f0a0001\"},{\"type\":\"contact\",\"id\":\"0193c5a0-7c05-7a01-8b52-4d6e8f0a0001\"}]}}}"
                                                 }
                                             },
                                             "meta": {
@@ -288535,6 +288537,7 @@
                                                     "team_id": "0193c5a0-7c08-7a01-8b52-4d6e8f0a0001",
                                                     "status": "pending",
                                                     "due_at": "2026-11-18T09:30:00Z",
+                                                    "duration_minutes": 30,
                                                     "timezone": "Europe/Madrid",
                                                     "completed_at": null,
                                                     "reminder_at": "2026-11-18T09:15:00Z",
@@ -289151,6 +289154,7 @@
                                                     "team_id": "0193c5a0-7c08-7a01-8b52-4d6e8f0a0001",
                                                     "status": "pending",
                                                     "due_at": "2026-11-18T09:30:00Z",
+                                                    "duration_minutes": 30,
                                                     "timezone": "Europe/Madrid",
                                                     "completed_at": null,
                                                     "reminder_at": "2026-11-18T09:15:00Z",
@@ -381263,10 +381267,10 @@
                                                                     "unit": null,
                                                                     "exemption_reason_text": null,
                                                                     "pack_group": null,
-                                                                    "id": "019e0000-0000-7000-8000-000000000001",
+                                                                    "id": "01931b3e-7c4a-7f2e-9a8b-3c5d6e7f8b21",
                                                                     "business_references": null,
                                                                     "delivery_notes_references": [],
-                                                                    "sequence_number": null
+                                                                    "sequence_number": 1
                                                                 }
                                                             ],
                                                             "metadata": {
@@ -381356,8 +381360,6 @@
                                                             "source_store_id": null,
                                                             "origin": "native",
                                                             "document_language": null,
-                                                            "created_at": "2026-03-15T11:30:00Z",
-                                                            "updated_at": "2026-03-20T10:30:00Z",
                                                             "business_references": null,
                                                             "invoicing_period": null,
                                                             "legal_literals": [],
@@ -381373,6 +381375,8 @@
                                                             "payment_terms_currency": "EUR",
                                                             "payment_terms_captured_at": null,
                                                             "payment_terms_frozen_at": null,
+                                                            "created_at": "2026-03-15T11:30:00Z",
+                                                            "updated_at": "2026-03-20T10:30:00Z",
                                                             "pdf_output_state": {
                                                                 "state": null,
                                                                 "presentation_id": null,
@@ -416062,6 +416066,7 @@
                                                     "team_id": null,
                                                     "status": "completed",
                                                     "due_at": null,
+                                                    "duration_minutes": null,
                                                     "timezone": "Europe/Madrid",
                                                     "completed_at": "2026-11-17T16:05:00Z",
                                                     "reminder_at": null,
@@ -433383,7 +433388,7 @@
                                     "object_types_json": {
                                         "type": "string",
                                         "maxLength": 32768,
-                                        "description": "JSON object as text. `values` gives the record type of each label. With several types, `column` is the title of the column with the label. `phone_prefix` completes the phones without a country code."
+                                        "description": "JSON object as text: `values` (record type of each label), `column` (title of the label column) and `phone_prefix` (for phones without country code)."
                                     },
                                     "timezone": {
                                         "type": [
@@ -526337,10 +526342,10 @@
                                                                 "unit": null,
                                                                 "exemption_reason_text": null,
                                                                 "pack_group": null,
-                                                                "id": "019e0000-0000-7000-8000-000000000001",
+                                                                "id": "01931b3e-7c4a-7f2e-9a8b-3c5d6e7f8b21",
                                                                 "business_references": null,
                                                                 "delivery_notes_references": [],
-                                                                "sequence_number": null
+                                                                "sequence_number": 1
                                                             }
                                                         ],
                                                         "metadata": {
@@ -526430,8 +526435,6 @@
                                                         "source_store_id": null,
                                                         "origin": "native",
                                                         "document_language": null,
-                                                        "created_at": "2026-03-15T11:30:00Z",
-                                                        "updated_at": "2026-03-20T10:30:00Z",
                                                         "business_references": null,
                                                         "invoicing_period": null,
                                                         "legal_literals": [],
@@ -526447,6 +526450,8 @@
                                                         "payment_terms_currency": "EUR",
                                                         "payment_terms_captured_at": null,
                                                         "payment_terms_frozen_at": null,
+                                                        "created_at": "2026-03-15T11:30:00Z",
+                                                        "updated_at": "2026-03-20T10:30:00Z",
                                                         "pdf_output_state": {
                                                             "state": null,
                                                             "presentation_id": null,
@@ -548929,6 +548934,7 @@
                                                     "team_id": "0193c5a0-7c08-7a01-8b52-4d6e8f0a0001",
                                                     "status": "completed",
                                                     "due_at": "2026-11-18T09:30:00Z",
+                                                    "duration_minutes": 30,
                                                     "timezone": "Europe/Madrid",
                                                     "completed_at": "2026-11-18T09:42:00Z",
                                                     "reminder_at": "2026-11-18T09:15:00Z",
@@ -589315,6 +589321,39 @@
                                     ],
                                     "description": "Name read from the row, or its email or phone for a lead without a name. Present for planned preview rows."
                                 },
+                                "tax_id": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ],
+                                    "description": "Tax ID read from the row, or its alternative identification when it has no tax ID; null when the row has neither. Present for planned preview rows."
+                                },
+                                "email": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ],
+                                    "description": "Email read from the row; null when the row has none. Present for planned preview rows."
+                                },
+                                "city": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ],
+                                    "description": "City read from the row; null when the row has none. Present for planned preview rows."
+                                },
+                                "roles": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "string",
+                                        "enum": [
+                                            "customer",
+                                            "supplier",
+                                            "lead"
+                                        ]
+                                    },
+                                    "description": "Roles the row would be imported with, from its mapped column or from `target_roles`; empty when none applies. Present for planned preview rows."
+                                },
                                 "action": {
                                     "type": "string",
                                     "enum": [
@@ -589587,6 +589626,13 @@
                     "rows": [
                         {
                             "row": 2,
+                            "name": "Northwind Supplies SL",
+                            "tax_id": "B12345674",
+                            "email": "billing@northwind.example",
+                            "city": "Valencia",
+                            "roles": [
+                                "customer"
+                            ],
                             "action": "create",
                             "reason": null,
                             "target_uuid": null,
@@ -610155,6 +610201,22 @@
                             }
                         ]
                     },
+                    "duration_minutes": {
+                        "anyOf": [
+                            {
+                                "type": "integer",
+                                "minimum": 5,
+                                "maximum": 1440,
+                                "examples": [
+                                    45
+                                ]
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "description": "How long a call, a meeting or a note takes, in minutes. Tasks and emails have no duration."
+                    },
                     "timezone": {
                         "anyOf": [
                             {
@@ -610253,6 +610315,7 @@
                     "team_id",
                     "status",
                     "due_at",
+                    "duration_minutes",
                     "timezone",
                     "completed_at",
                     "reminder_at",
@@ -610731,6 +610794,22 @@
                             }
                         ]
                     },
+                    "duration_minutes": {
+                        "anyOf": [
+                            {
+                                "type": "integer",
+                                "minimum": 5,
+                                "maximum": 1440,
+                                "examples": [
+                                    45
+                                ]
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "description": "How long a call, a meeting or a note takes, in minutes. Tasks and emails have no duration."
+                    },
                     "timezone": {
                         "anyOf": [
                             {
@@ -610887,6 +610966,7 @@
                     "team_id",
                     "status",
                     "due_at",
+                    "duration_minutes",
                     "timezone",
                     "completed_at",
                     "reminder_at",
@@ -640190,6 +640270,14 @@
                             "null"
                         ],
                         "description": "Box [13]: net income of the PREVIOUS fiscal year, in cents (base of the reduction of art. 110.3.c RIRPF). It can be negative, because that year may have closed with a loss."
+                    },
+                    "cifra_negocios_referencia_centimos": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "Box [04], from 2027 on: net turnover of the fiscal year two years before (2025 for 2027), in cents. Below 250,000 EUR, or with no activity that year, the instalment is 19 % of the net income; otherwise it is 20 %. If you omit it, Factuarea uses what was invoiced in it that year. It has no effect before 2027.",
+                        "minimum": 0
                     }
                 },
                 "required": [
@@ -764927,6 +765015,22 @@
                         "format": "uuid",
                         "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$",
                         "description": "Project of the task. Required with `type: task` and not accepted with the other types."
+                    },
+                    "duration_minutes": {
+                        "anyOf": [
+                            {
+                                "type": "integer",
+                                "minimum": 5,
+                                "maximum": 1440,
+                                "examples": [
+                                    45
+                                ]
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "description": "How long a call, a meeting or a note takes, in minutes. Tasks and emails have no duration."
                     }
                 },
                 "required": [
@@ -770233,6 +770337,22 @@
                                         "type": "null"
                                     }
                                 ]
+                            },
+                            "duration_minutes": {
+                                "anyOf": [
+                                    {
+                                        "type": "integer",
+                                        "minimum": 5,
+                                        "maximum": 1440,
+                                        "examples": [
+                                            45
+                                        ]
+                                    },
+                                    {
+                                        "type": "null"
+                                    }
+                                ],
+                                "description": "How long a call, a meeting or a note takes, in minutes. Tasks and emails have no duration."
                             }
                         },
                         "required": [],
