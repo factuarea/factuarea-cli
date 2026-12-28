@@ -55,6 +55,7 @@ var reservedBuiltinFlagNames = map[string]struct{}{
 	"show-etag":        {},
 	"if-match":         {},
 	"if-none-match":    {},
+	"idempotency-key":  {},
 }
 
 func fieldFlagName(path []string) string {
@@ -236,6 +237,9 @@ func validateRequiredQueryFlags(cmd *cobra.Command, op genOp) error {
 			if len(values) > 0 {
 				continue
 			}
+		}
+		if p.DeepObject && cmd.Flags().Changed(p.Name) {
+			continue
 		}
 		v, _ := cmd.Flags().GetString(p.Name)
 		if !cmd.Flags().Changed(p.Name) || strings.TrimSpace(v) == "" {

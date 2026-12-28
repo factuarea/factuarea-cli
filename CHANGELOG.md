@@ -9,6 +9,110 @@ viaja en una `minor`, y `1.0.0` queda reservado para la GA de la API pública
 Este fichero arranca con la ventana de rotura del eje de empresa; las etiquetas
 anteriores (hasta `v0.4.0`) no tienen entrada aquí.
 
+## [0.17.0] - 2026-12-28
+
+`internal/spec/openapi.json` embebe el contrato v1 con **CRM y leads**: **1346
+operaciones** en **1077 paths** (sha256 `b5d42f66…f27d`, digest canónico
+`850803e9…6e58`), y `internal/cmd/resources_gen.go` se ha regenerado entero desde
+él. Frente a la `0.16.0` (1168 operaciones en 924 paths) son **178 comandos
+nuevos** y ninguno retirado, renombrado ni movido de ruta. El árbol queda en 1261
+operaciones del eje de empresa, 68 del eje de cuenta, 6 de cuentas gestionadas, 6
+rutas raíz de provisión e importación y 5 catálogos e identidad de raíz
+(1261 + 68 + 6 + 6 + 5 = 1346).
+
+### Añadido
+
+- **CRM y leads: 177 comandos**, en `factuarea crm …` (26 grupos) y
+  `factuarea contacts lead …`. Un Lead es un contacto con el rol `lead`: no
+  necesita NIF y nunca es a la vez cliente. Todos usan el eje de empresa y
+  responden también con una clave de pruebas (`fact_test_`).
+
+  | Grupo | Comandos | Plan |
+  | --- | --- | --- |
+  | `contacts lead` | `show`, `update`, `assign`, `change-stage`, `qualify`, `disqualify`, `reopen`, `record-consent`, `history`, `stats`, `bulk-update`, `export`, `erasure-preview` | Esencial |
+  | `crm activities` | `list`, `show`, `create`, `create-original`, `update`, `change-status`, `comment`, `log-email`, `response-sla`, `stats` | Esencial |
+  | `crm activities attachments` | `show`, `upload`, `delete` | Esencial |
+  | `crm capture-forms` | `list`, `show`, `prepare-save`, `save`, `save-original`, `publish`, `reauthorize`, `rotate-access`, `metrics`, `metrics-summary` | Esencial |
+  | `crm capture-submissions` | `list`, `show`, `create`, `replay` | Esencial |
+  | `crm contact-people` | `list`, `show`, `create`, `update`, `archive`, `options`, `duplicates`, `merge-preview`, `merge`, `normalization-preview`, `set-relationships`, `interactions` | Esencial |
+  | `crm task-links` | `list`, `create`, `update`, `unlink`, `availability` | Esencial |
+  | `crm documents` | `list`, `show`, `upload`, `download`, `rename`, `link`, `replace-version`, `archive`, `restore`, `restore-original`, `share`, `revoke-share`, `invoice-original` | Esencial |
+  | `crm configuration` | `list`, `options`, `save-field-definition`, `save-field-option`, `archive-field-definition`, `show-field-values`, `preview-field-values`, `replace-field-values`, `export-field-values`, `enable-contact-lifecycle` | Esencial |
+  | `crm imports` | `preview`, `show`, `apply`, `apply-original`, `recovery-preview` | Esencial |
+  | `crm entity-exports` | `create`, `show`, `download` | Esencial |
+  | `crm make-webhooks` | `prepare`, `attach`, `detach`, `show-delivery` | Esencial |
+  | `crm access` | `context`, `credential-context` | Esencial |
+  | `crm access-policies` | `set` (`list`: Profesional) | Esencial |
+  | `crm opportunities` | `list`, `show`, `create`, `create-original`, `update`, `move-stage`, `move-stage-original`, `close`, `reopen`, `set-participants`, `bulk-update`, `export`, `timeline`, `trend`, `health` | Profesional |
+  | `crm opportunities lines` | `add`, `update`, `remove`, `replace` (y sus `*-original`), `totals`, `quote-preview` | Profesional |
+  | `crm opportunities documents` | `list`, `candidates`, `link`, `unlink`, `create-quote`, `convert-quote-to-invoice`, `financial-summary` | Profesional |
+  | `crm pipelines` | `list`, `show`, `create`, `update`, `archive-preview`, `archive` | Profesional |
+  | `crm pipelines stages` | `save`, `reorder`, `archive`, `save-health-configuration` | Profesional |
+  | `crm pipelines loss-reasons` | `save` | Profesional |
+  | `crm stage-playbooks` | `show`, `create`, `update`, `publish` | Profesional |
+  | `crm forecast` | `show`, `series` | Profesional |
+  | `crm insights` | `funnel`, `stage-flow`, `stalled` | Profesional |
+  | `crm insights exports` | `create`, `show`, `download` | Profesional |
+  | `crm sales-goals` | `list`, `create`, `update`, `archive`, `progress`, `series`, `breakdown`, `drill-through` | Profesional |
+  | `crm sales-teams` | `list`, `show`, `create`, `update`, `set-member`, `archive` | Profesional |
+  | `crm saved-views` | `list`, `show`, `records`, `create`, `update`, `delete`, `export`, `show-export`, `export-receipt`, `create-receipt`, `update-receipt`, `delete-receipt` | Profesional |
+
+  El plan de la columna es el mínimo. Sin él la API responde `403`
+  (`module_not_in_plan` o `feature_not_available_in_plan`).
+
+- **`automations stats show`**: estadísticas de las ejecuciones.
+- **Consultar el resultado de una escritura sin respuesta.** Los comandos
+  `*-original` son lecturas: no piden `--live`, y reciben en `--idempotency-key`
+  la clave de la escritura original y en `--original_body_sha256` el hash del
+  cuerpo enviado, que es el que imprime `--dry-run`.
+- **Duración de las actividades.** `crm activities create` y `update` reciben
+  `--duration-minutes` en llamadas, reuniones y notas.
+- **Exportaciones.** `crm saved-views export` y `crm entity-exports create` no
+  piden `--live` y aceptan `--idempotency-key`.
+- **Irreversibles.** `crm capture-forms rotate-access`, `crm saved-views delete`
+  y `crm opportunities documents convert-quote-to-invoice` piden
+  `--confirm <id del recurso>` sin terminal interactiva.
+- **Filtros de objetivos.** `crm sales-goals list` y `drill-through` reciben
+  `--filters` como pares `clave=valor` (`--filters status=archived`).
+- **`commands --json`** anuncia las cabeceras que un comando necesita como flags
+  (`--idempotency-key`, `--x-crm-save-attempt`).
+
+### Cambiado
+
+- **`contacts create` ya no exige `--name`.** La API lo sigue pidiendo salvo para
+  un Lead del que se envía correo, teléfono o móvil.
+- **`quotes create`, `proformas create` y `delivery-notes create` ya no exigen
+  `--client-id`.** Admiten `--recipient.kind` y `--recipient.id`.
+- **Comandos existentes con flags o valores nuevos.**
+  - `contacts list` y `search` ganan los filtros de Lead (`--lead_status`,
+    `--lead_stage`, `--lead_lifecycle`, `--owner_id`, `--lead_source`,
+    `--has_owner`); `contacts stats`, los mismos salvo `--has_owner`.
+  - `contacts assign-contact-role` gana los datos fiscales, la dirección y los
+    perfiles de cliente y de proveedor.
+  - `--expected-document-revision` y `--expected-recipient-version` en `create` y
+    `update` de `quotes`, `proformas` y `delivery-notes`, y en
+    `delivery-notes mark-delivered`.
+  - `delivery-notes create` y `update` ganan `--delivery-purpose`; `convert` de
+    presupuestos, proformas y albaranes, `--document-promotion-json`;
+    `sales-orders create`, `--prices-include-tax`; `quotes accept`,
+    `--acceptance-method`.
+  - `tasks create` y `tasks entity-links create` aceptan `opportunity`.
+  - `tax-reports generate-130` gana `--cifra-negocios-referencia-centimos`.
+  - `account webhooks` (`create`, `update`, `test`) y `webhook-endpoints`
+    (`create`, `update`, `test-event`) aceptan los 21 eventos de CRM y leads.
+  - `account api-keys create` acepta los scopes del CRM.
+  - `webhook-endpoints test-event` ya no ofrece en `--type` los tres eventos
+    `mandate.*`, que no se podían suscribir.
+
+### Corregido
+
+- **Filtros `nombre[clave]=valor`.** `--metadata` en los listados (`invoices`,
+  `quotes`, `proformas`, `delivery-notes`, `recurring-invoices`,
+  `purchase-invoices` y `products`) y `--invoice_lines` en
+  `sales-orders serving-plan` se enviaban como un solo parámetro `nombre=valor`,
+  que no es la forma del contrato. Ahora se escriben como pares `clave=valor`
+  (`--metadata erp=A-1`) y viajan como `metadata[erp]=A-1`.
+
 ## [0.16.0] - 2026-12-23
 
 `internal/spec/openapi.json` embebe el contrato v1 con **banca, tesorería y pagos

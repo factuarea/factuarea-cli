@@ -246,6 +246,12 @@ func buildGeneratedCommand(op genOp) *cobra.Command {
 						q.Add(p.Name, value)
 					}
 				}
+				if p.DeepObject {
+					pairs, _ := cmd.Flags().GetStringToString(p.Name)
+					for key, value := range pairs {
+						q.Add(p.Name+"["+key+"]", value)
+					}
+				}
 				if v, _ := cmd.Flags().GetString(p.Name); v != "" {
 					q.Add(p.Name, v)
 				}
@@ -369,6 +375,10 @@ func buildGeneratedCommand(op genOp) *cobra.Command {
 				continue
 			}
 		}
+		if p.DeepObject {
+			c.Flags().StringToString(p.Name, nil, strings.TrimSpace(desc+" (pares clave=valor)"))
+			continue
+		}
 		c.Flags().String(p.Name, "", desc)
 	}
 	for _, p := range op.HeaderParams {
@@ -384,7 +394,7 @@ func buildGeneratedCommand(op genOp) *cobra.Command {
 	if op.ReturnsETag {
 		c.Flags().BoolVar(&showETag, "show-etag", false, "escribe el ETag de la respuesta en stderr (stdout no cambia)")
 	}
-	if op.isMutating() {
+	if op.offersIdempotencyKey() {
 		c.Flags().StringVar(&idempotencyKey, "idempotency-key", "", "clave estable para repetir esta misma operación sin duplicarla")
 	}
 	if op.Body != nil && op.Body.Kind == "json" {

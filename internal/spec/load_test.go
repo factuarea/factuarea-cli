@@ -307,8 +307,12 @@ func TestBodyFieldsScalarEnumNested(t *testing.T) {
 	fields := indexFields(create.Body.Fields)
 
 	name := fields["name"]
-	if name == nil || name.Kind != "scalar" || name.Type != "string" || !name.Required {
-		t.Errorf("name debe ser scalar/string/required: %+v", name)
+	// Requerido salvo para un Lead con correo o teléfono: no figura en `required`.
+	if name == nil || name.Kind != "scalar" || name.Type != "string" || name.Required {
+		t.Errorf("name debe ser scalar/string y no requerido: %+v", name)
+	}
+	if kind := fields["kind"]; kind == nil || !kind.Required {
+		t.Errorf("kind debe ser requerido: %+v", kind)
 	}
 	if name.Nullable {
 		t.Errorf("name no es nullable: %+v", name)

@@ -58,8 +58,13 @@ func TestRequiredBodyFlagEnforced(t *testing.T) {
 	}))
 	t.Cleanup(srv.Close)
 	_, err := runCmd(t, srv.URL, "contacts", "create", "--company", "acme_co", "--skip-scope-check", "--tax-id", "B1")
-	if err == nil || !strings.Contains(err.Error(), "--name") {
-		t.Fatalf("esperaba campo requerido --name, got %v", err)
+	if err == nil || !strings.Contains(err.Error(), "--kind") || !strings.Contains(err.Error(), "--roles") {
+		t.Fatalf("esperaba campos requeridos --kind y --roles, got %v", err)
+	}
+	// El nombre de un Lead puede salir de su correo o teléfono: lo exige la API,
+	// no la CLI.
+	if strings.Contains(err.Error(), "--name") {
+		t.Fatalf("--name no es requerido en el contrato, got %v", err)
 	}
 	if exit.ForError(err) != exit.Usage {
 		t.Fatalf("exit = %d, want Usage", exit.ForError(err))

@@ -131,7 +131,11 @@ func writeCanonicalJSON(b *bytes.Buffer, v any) error {
 			b.WriteString("false")
 		}
 	case json.Number:
-		b.WriteString(t.String())
+		n, err := jsNumberString(t.String())
+		if err != nil {
+			return err
+		}
+		b.WriteString(n)
 	case string:
 		writeJSString(b, t)
 	case []any:
@@ -169,6 +173,44 @@ func writeCanonicalJSON(b *bytes.Buffer, v any) error {
 		return fmt.Errorf("tipo JSON inesperado %T", v)
 	}
 	return nil
+}
+
+// jsNumberString serializa un número como `JSON.stringify` tras `JSON.parse`:
+// pasa por float64 y aplica `Number::toString` de ECMAScript. El CRM declara
+// máximos (`9223372036854775806`) que no caben en un doble.
+func jsNumberString(text string) (string, error) {
+	f, err := strconv.ParseFloat(text, 64)
+	if err != nil {
+		return "", fmt.Errorf("número JSON %q: %w", text, err)
+	}
+	if f == 0 {
+		return "0", nil // también -0
+	}
+	sign := ""
+	if f < 0 {
+		sign, f = "-", -f
+	}
+	// 'e' con precisión -1: los dígitos más cortos que reconstruyen el doble.
+	mant, expText, _ := strings.Cut(strconv.FormatFloat(f, 'e', -1, 64), "e")
+	exp, _ := strconv.Atoi(expText)
+	digits := strings.Replace(mant, ".", "", 1)
+	k, n := len(digits), exp+1
+	switch {
+	case k <= n && n <= 21:
+		return sign + digits + strings.Repeat("0", n-k), nil
+	case 0 < n && n <= 21:
+		return sign + digits[:n] + "." + digits[n:], nil
+	case -6 < n && n <= 0:
+		return sign + "0." + strings.Repeat("0", -n) + digits, nil
+	}
+	e, esign := n-1, "+"
+	if e < 0 {
+		esign, e = "-", -e
+	}
+	if k > 1 {
+		digits = digits[:1] + "." + digits[1:]
+	}
+	return sign + digits + "e" + esign + strconv.Itoa(e), nil
 }
 
 // jsPropertyOrder devuelve las claves en el ORDEN EN QUE JAVASCRIPT LAS EMITE.
@@ -330,6 +372,8 @@ func TestFrozenOperationManifestIsCoherentWithItsHeader(t *testing.T) {
 		t.Error("$meta.generated_by está vacío: sin el comando de regeneración, el fichero invita a editarse a mano")
 	}
 
+	// El CRM saca su comando de `x-route-name`, que solo está en el contrato.
+	_, routeNames := documentOperations(t, spec.Raw)
 	seenID, seenCmd := map[string]bool{}, map[string]string{}
 	for _, op := range m.Operations {
 		if seenID[op.OperationID] {
@@ -342,7 +386,7 @@ func TestFrozenOperationManifestIsCoherentWithItsHeader(t *testing.T) {
 		}
 		seenCmd[op.Command] = op.OperationID
 
-		groups, action, ok := spec.Resolve(op.OperationID)
+		groups, action, ok := spec.CommandName(op.OperationID, routeNames[op.OperationID])
 		if !ok {
 			t.Errorf("%s no resuelve el espacio de nombres %q: no puede producir comando",
 				op.OperationID, spec.OperationIDPrefix)
@@ -719,4 +763,28 @@ func findCommand(t *testing.T, path ...string) *cobra.Command {
 		t.Fatalf("no encuentro el comando %v (resto %v): %v", path, rest, err)
 	}
 	return c
+}
+
+// El emisor del digest es JavaScript, que parsea todo número como doble y lo
+// reserializa: copiar el texto cambiaría el digest del documento.
+func TestCanonicalNumbersFollowJavaScript(t *testing.T) {
+	for in, want := range map[string]string{
+		"9223372036854775805":      "9223372036854776000",
+		"9223372036854775806":      "9223372036854776000",
+		"1.0":                      "1",
+		"100":                      "100",
+		"-0":                       "0",
+		"1.5":                      "1.5",
+		"0.000001":                 "0.000001",
+		"0.0000001":                "1e-7",
+		"1e21":                     "1e+21",
+		"1e20":                     "100000000000000000000",
+		"123456789012345678901234": "1.2345678901234569e+23",
+		"-2.5e-3":                  "-0.0025",
+	} {
+		var b bytes.Buffer
+		if err := writeCanonicalJSON(&b, json.Number(in)); err != nil || b.String() != want {
+			t.Errorf("%s = %q, %v; quiero %q", in, b.String(), err, want)
+		}
+	}
 }

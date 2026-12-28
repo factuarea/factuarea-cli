@@ -137,6 +137,9 @@ func (op genOp) automaticCompanyError() error {
 		companyPathParam)
 }
 
+// crmGroup es el grupo de comandos del CRM.
+const crmGroup = "crm"
+
 // accountPathParam es el nombre del marcador de ruta del eje de cuenta.
 const accountPathParam = "account"
 
@@ -371,10 +374,13 @@ func validateResourceArgs(op genOp, pathValues []string) error {
 	return nil
 }
 
-// `:export` es lectura: el POST de `bank_transactions:export` solo descarga.
-// Medido sobre 1168 operaciones: ningún GET lleva un scope distinto de `:read`, y
-// el otro final nuevo, `:connect`, muta.
+// Un GET solo lee, aunque pida el scope de escritura: el CRM protege así la
+// consulta del resultado de una escritura. `:export` también es lectura: el POST
+// de `bank_transactions:export` solo descarga. `:connect` muta.
 func (op genOp) isMutating() bool {
+	if op.Method == "GET" {
+		return false
+	}
 	if scope := op.RequiredScope; scope != "" {
 		return !strings.HasSuffix(scope, ":read") && !strings.HasSuffix(scope, ":export")
 	}
@@ -383,6 +389,12 @@ func (op genOp) isMutating() bool {
 		return true
 	}
 	return false
+}
+
+// Las exportaciones del CRM no mutan, pero su resultado se consulta después con
+// la misma clave (`crm saved-views export-receipt --key`): hay que poder fijarla.
+func (op genOp) offersIdempotencyKey() bool {
+	return op.isMutating() || (op.Method != "GET" && op.IdempotencyRequired && op.Groups[0] == crmGroup)
 }
 
 func (op genOp) isPaginated() bool {

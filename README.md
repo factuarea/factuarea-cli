@@ -107,6 +107,7 @@ ni `suppliers`: se opera sobre `contacts` y se filtra o asigna el rol
 (`customer`, `supplier`, `lead`) — `factuarea contacts create --name … --kind company --roles customer`,
 `factuarea contacts list --roles supplier`, `factuarea contacts assign-contact-role <uuid> supplier`.
 El `client_id` que piden los documentos es el UUID del contacto con rol `customer`.
+Un contacto con rol `lead` no necesita NIF y nunca es a la vez cliente (ver «CRM y leads»).
 
 ### Escáner de documentos
 
@@ -354,7 +355,7 @@ pasa a viajar en la URL, donde se ve, se registra y se puede auditar; una clave
 que alcanza dos empresas ya no puede acabar escribiendo en la que no era sin que
 quede rastro de a cuál se apuntó.
 
-De las **1168** operaciones del contrato, **1083** cuelgan del eje de empresa y
+De las **1346** operaciones del contrato, **1261** cuelgan del eje de empresa y
 **68** del eje de cuenta (`/v1/accounts/{account}/…`: la cuenta propia, con su
 equipo, sus NIF, sus plazas, sus webhooks y sus request logs). Otras **17** no son de ninguno
 de los dos: **6** son las operaciones de cuentas gestionadas, donde `{account}`
@@ -363,7 +364,7 @@ provisión e importación (`/v1/accounts`, `/v1/accounts/provisioning-preview` y
 `/v1/accounts/imports…`), sin cuenta en la ruta; y las **5** restantes son los
 catálogos y la identidad de raíz: `/v1/me`, `/v1/event-catalog`,
 `/v1/tax-catalog`, `/v1/payment-methods` y `/v1/payroll-export-formats`
-(6 + 6 + 5 = 17, y 1083 + 68 + 17 = 1168).
+(6 + 6 + 5 = 17, y 1261 + 68 + 17 = 1346).
 
 Lo que se pasa en ese segmento es el **`id` de la empresa** —el que publica
 `factuarea account show` en `data.scope[].id`—, nunca su NIF ni su nombre. El
@@ -1140,6 +1141,60 @@ exportación incluida, no. **Los importes van siempre como cadena decimal**
 factuarea bank-payments verify-payees --company acme_co \
   -d '{"debtor_account_id":"0199bb00-0000-7000-8000-0000000000c1","creditor_iban":"ES9121000418450200051332","amount":"112.28"}'
 ```
+
+### CRM y leads
+
+**177 comandos**: `factuarea crm …`, en 26 grupos, y `factuarea contacts lead …`.
+Un Lead es un contacto con el rol `lead`, no un registro aparte: no necesita NIF
+y nunca es a la vez cliente. Todos usan el eje de empresa.
+
+| Plan | Qué incluye |
+| --- | --- |
+| Esencial o superior | Leads (`contacts lead`), actividades, formularios y solicitudes (`crm capture-forms`, `crm capture-submissions`), personas de contacto, documentos, campos personalizados, importaciones y exportaciones |
+| Profesional o superior | Oportunidades, embudos, previsión, informes, objetivos, equipos y vistas guardadas |
+
+Sin el plan la API responde `403` (`module_not_in_plan` o
+`feature_not_available_in_plan`) y la CLI sale con código `4`. El CRM también
+responde con una clave de pruebas (`fact_test_`), sobre la empresa sandbox. Con una
+clave de producción, los comandos que escriben piden `--live`.
+
+```bash
+# Un Lead se da de alta como contacto, sin NIF.
+factuarea contacts create --company acme_co --kind person --roles lead \
+  --name "Ada Pérez" --email ada@example.com --live
+
+# Su ficha comercial trae la versión que piden los cambios.
+factuarea contacts lead show --company acme_co <contacto> --json
+factuarea contacts lead change-stage --company acme_co <contacto> \
+  --stage contacted --expected-version <versión> --live
+
+# Una oportunidad va en una etapa de un embudo.
+factuarea crm pipelines list --company acme_co --json
+factuarea crm opportunities create --company acme_co --title "Renovación anual" \
+  --contact-id <contacto> --pipeline-id <embudo> --stage-id <etapa> \
+  --amount 1250.00 --currency EUR --live
+
+# Previsión de enero. El final del periodo no se incluye y '{}' no filtra nada.
+factuarea crm forecast show --company acme_co \
+  --period 2027-01-01/2027-02-01 --timezone Europe/Madrid --filtersJson '{}'
+```
+
+**Si una escritura se corta sin respuesta**, los comandos `*-original` dicen qué
+pasó sin repetirla. Fija la clave al escribir y consulta con la misma clave y el
+SHA-256 del cuerpo exacto que se envió. La CLI reescribe el JSON antes de
+enviarlo, así que el hash sale de `--dry-run`, no del fichero:
+
+```bash
+factuarea crm opportunities create --company acme_co --data-file alta.json \
+  --idempotency-key alta-0001 --live
+
+hash=$(factuarea crm opportunities create --data-file alta.json --dry-run | tr -d '\n' | sha256sum | cut -d' ' -f1)
+factuarea crm opportunities create-original --company acme_co \
+  --idempotency-key alta-0001 --original_body_sha256 "$hash"
+```
+
+Los listados del CRM paginan con `--cursor` y `--limit`. La lista completa de
+comandos, con su scope, sale de `factuarea commands --json`.
 
 ## Devloop (webhooks)
 
