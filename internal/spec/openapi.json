@@ -40094,6 +40094,9 @@
                                                 "bank_account": null,
                                                 "expense_account": "6280001",
                                                 "expense_category_id": "01931b3e-7c4a-7f2e-9a8b-3c5d6e7f8c01",
+                                                "activity_id": null,
+                                                "is_common_expense": true,
+                                                "common_vat_percentage": 80,
                                                 "deductible_percentage": 100,
                                                 "operation_class": "corriente",
                                                 "operation_class_source": "supplier_country",
@@ -40131,6 +40134,7 @@
                                                         "retention_amount": "0.00",
                                                         "surcharge_amount": "0.00",
                                                         "vat_deductible": true,
+                                                        "vat_deductible_percentage": 80,
                                                         "total": "423.50",
                                                         "exemption_reason": null,
                                                         "indirect_tax_regime": null,
@@ -128380,7 +128384,7 @@
         "/companies/{company}/purchase-invoices": {
             "post": {
                 "operationId": "public-api.v1.purchase_invoices.create",
-                "description": "Record an invoice received from a supplier.\n- With `supplier_offer_id`, cost, purchase unit and base conversion are frozen; `unit_price` is optional.\n- `pending` registers inbound stock once; `draft` leaves stock untouched until marked as paid.\n- When `operation_class` is omitted, it is proposed from the supplier's country and tax identification (`operation_class_source` says where it came from).\n- A line that is an investment good carries a `fixed_asset` block: the server creates the asset and derives its value from the line.",
+                "description": "Record an invoice received from a supplier.\n- With `supplier_offer_id`, cost, purchase unit and base conversion are frozen; `unit_price` is optional.\n- `pending` registers inbound stock once; `draft` leaves stock untouched until marked as paid.\n- When omitted, `operation_class` is proposed from the supplier's country and tax identification, and the deducted VAT of each line, from the activity (`activity_id` or `is_common_expense`).\n- A line that is an investment good carries a `fixed_asset` block: the server creates the asset and derives its value from the line.",
                 "summary": "Create an expense",
                 "tags": [
                     "Purchase Invoices"
@@ -128504,6 +128508,9 @@
                                                 "bank_account": null,
                                                 "expense_account": "6280001",
                                                 "expense_category_id": "01931b3e-7c4a-7f2e-9a8b-3c5d6e7f8c01",
+                                                "activity_id": null,
+                                                "is_common_expense": true,
+                                                "common_vat_percentage": 80,
                                                 "deductible_percentage": 100,
                                                 "operation_class": "corriente",
                                                 "operation_class_source": "supplier_country",
@@ -128546,6 +128553,7 @@
                                                         "retention_amount": "0.00",
                                                         "surcharge_amount": "0.00",
                                                         "vat_deductible": true,
+                                                        "vat_deductible_percentage": 80,
                                                         "total": "423.50",
                                                         "exemption_reason": null,
                                                         "indirect_tax_regime": null,
@@ -128858,6 +128866,47 @@
                                     "$ref": "#/components/schemas/Error"
                                 },
                                 "examples": {
+                                    "common_vat_percentage_required": {
+                                        "summary": "POST /v1/companies/{company}/purchase-invoices \u00b7 422 common_vat_percentage_required",
+                                        "value": {
+                                            "error": {
+                                                "type": "invalid_request_error",
+                                                "code": "common_vat_percentage_required",
+                                                "message": "Falta el porcentaje de gastos comunes del a\u00f1o de este gasto. F\u00edjalo en Ajustes \u203a Datos de la empresa o indica el porcentaje de IVA deducible en cada l\u00ednea.",
+                                                "param": "is_common_expense",
+                                                "doc_url": "https://docs.factuarea.com/guides/errors#common_vat_percentage_required",
+                                                "request_id": "req_1b5e9a07c3d84e6fb2150a7d9c"
+                                            }
+                                        }
+                                    },
+                                    "vat_deductibility_conflict": {
+                                        "summary": "POST /v1/companies/{company}/purchase-invoices \u00b7 422 vat_deductibility_conflict",
+                                        "value": {
+                                            "error": {
+                                                "type": "invalid_request_error",
+                                                "code": "vat_deductibility_conflict",
+                                                "message": "La l\u00ednea 1 dice dos cosas distintas sobre su IVA deducible: env\u00eda solo el porcentaje o solo si se deduce o no.",
+                                                "param": "lines.0.vat_deductible_percentage",
+                                                "line_index": 0,
+                                                "doc_url": "https://docs.factuarea.com/guides/errors#vat_deductibility_conflict",
+                                                "request_id": "req_2c6f9a07c3d84e6fb2150a7d9c"
+                                            }
+                                        }
+                                    },
+                                    "invalid_expense_activity": {
+                                        "summary": "POST /v1/companies/{company}/purchase-invoices \u00b7 422 invalid_expense_activity",
+                                        "value": {
+                                            "error": {
+                                                "type": "invalid_request_error",
+                                                "code": "business_rule_violation",
+                                                "subcode": "invalid_expense_activity",
+                                                "message": "Un gasto es de una actividad o com\u00fan a varias, no las dos cosas a la vez.",
+                                                "param": "activity_id",
+                                                "doc_url": "https://docs.factuarea.com/guides/errors#business_rule_violation",
+                                                "request_id": "req_3d709a07c3d84e6fb2150a7d9c"
+                                            }
+                                        }
+                                    },
                                     "invalid_param_value": {
                                         "summary": "POST /v1/companies/{company}/purchase-invoices \u00b7 422 invalid_param_value",
                                         "value": {
@@ -129040,6 +129089,22 @@
                         "description": "Expense category ID (UUID v7), archived ones included, or `none` for expenses without a category. An unknown or foreign category returns an empty page. Exact match on `expense_category_id`.",
                         "schema": {
                             "type": "string"
+                        }
+                    },
+                    {
+                        "name": "activity_id",
+                        "in": "query",
+                        "description": "Activity ID (UUID v7), archived ones included, or `none` for expenses with no activity and not shared. An unknown or foreign activity returns an empty page. Exact match on `activity_id`.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "is_common_expense",
+                        "in": "query",
+                        "description": "`true` returns only expenses shared by several activities, `false` only the others (`1` and `0` also work). Other values give 422. Exact match on `is_common_expense`.",
+                        "schema": {
+                            "type": "boolean"
                         }
                     },
                     {
@@ -129342,6 +129407,9 @@
                                                     "bank_account": null,
                                                     "expense_account": "6280001",
                                                     "expense_category_id": "01931b3e-7c4a-7f2e-9a8b-3c5d6e7f8c01",
+                                                    "activity_id": null,
+                                                    "is_common_expense": true,
+                                                    "common_vat_percentage": 80,
                                                     "deductible_percentage": 100,
                                                     "operation_class": "corriente",
                                                     "operation_class_source": "supplier_country",
@@ -129384,6 +129452,7 @@
                                                             "retention_amount": "0.00",
                                                             "surcharge_amount": "0.00",
                                                             "vat_deductible": true,
+                                                            "vat_deductible_percentage": 80,
                                                             "total": "423.50",
                                                             "exemption_reason": null,
                                                             "indirect_tax_regime": null,
@@ -129461,6 +129530,9 @@
                                                     "bank_account": null,
                                                     "expense_account": "6000001",
                                                     "expense_category_id": null,
+                                                    "activity_id": null,
+                                                    "is_common_expense": false,
+                                                    "common_vat_percentage": null,
                                                     "deductible_percentage": 100,
                                                     "operation_class": "corriente",
                                                     "operation_class_source": "supplier_country",
@@ -129492,6 +129564,7 @@
                                                             "retention_amount": "0.00",
                                                             "surcharge_amount": "0.00",
                                                             "vat_deductible": true,
+                                                            "vat_deductible_percentage": null,
                                                             "total": "680.63",
                                                             "exemption_reason": null,
                                                             "indirect_tax_regime": null,
@@ -129557,6 +129630,9 @@
                                                     "bank_account": null,
                                                     "expense_account": "6000001",
                                                     "expense_category_id": null,
+                                                    "activity_id": null,
+                                                    "is_common_expense": false,
+                                                    "common_vat_percentage": null,
                                                     "deductible_percentage": 100,
                                                     "operation_class": "corriente",
                                                     "operation_class_source": "supplier_country",
@@ -129588,6 +129664,7 @@
                                                             "retention_amount": "0.00",
                                                             "surcharge_amount": "0.00",
                                                             "vat_deductible": true,
+                                                            "vat_deductible_percentage": null,
                                                             "total": "453.75",
                                                             "exemption_reason": null,
                                                             "indirect_tax_regime": null,
@@ -129671,6 +129748,9 @@
                                                     "bank_account": null,
                                                     "expense_account": "6280001",
                                                     "expense_category_id": "01931b3e-7c4a-7f2e-9a8b-3c5d6e7f8c01",
+                                                    "activity_id": null,
+                                                    "is_common_expense": true,
+                                                    "common_vat_percentage": 80,
                                                     "deductible_percentage": 100,
                                                     "operation_class": "corriente",
                                                     "operation_class_source": "supplier_country",
@@ -129708,6 +129788,7 @@
                                                             "retention_amount": "0.00",
                                                             "surcharge_amount": "0.00",
                                                             "vat_deductible": true,
+                                                            "vat_deductible_percentage": 80,
                                                             "total": "423.50",
                                                             "exemption_reason": null,
                                                             "indirect_tax_regime": null,
@@ -192212,6 +192293,9 @@
                                                 "bank_account": null,
                                                 "expense_account": "6280001",
                                                 "expense_category_id": "01931b3e-7c4a-7f2e-9a8b-3c5d6e7f8c01",
+                                                "activity_id": null,
+                                                "is_common_expense": true,
+                                                "common_vat_percentage": 80,
                                                 "deductible_percentage": 100,
                                                 "operation_class": "corriente",
                                                 "operation_class_source": "supplier_country",
@@ -192254,6 +192338,7 @@
                                                         "retention_amount": "0.00",
                                                         "surcharge_amount": "0.00",
                                                         "vat_deductible": true,
+                                                        "vat_deductible_percentage": 80,
                                                         "total": "423.50",
                                                         "exemption_reason": null,
                                                         "indirect_tax_regime": null,
@@ -192707,6 +192792,9 @@
                                                 "bank_account": null,
                                                 "expense_account": "6280001",
                                                 "expense_category_id": "01931b3e-7c4a-7f2e-9a8b-3c5d6e7f8c01",
+                                                "activity_id": null,
+                                                "is_common_expense": true,
+                                                "common_vat_percentage": 80,
                                                 "deductible_percentage": 100,
                                                 "operation_class": "corriente",
                                                 "operation_class_source": "supplier_country",
@@ -192749,6 +192837,7 @@
                                                         "retention_amount": "0.00",
                                                         "surcharge_amount": "0.00",
                                                         "vat_deductible": true,
+                                                        "vat_deductible_percentage": 80,
                                                         "total": "423.50",
                                                         "exemption_reason": null,
                                                         "indirect_tax_regime": null,
@@ -193088,6 +193177,47 @@
                                     "$ref": "#/components/schemas/Error"
                                 },
                                 "examples": {
+                                    "common_vat_percentage_required": {
+                                        "summary": "PATCH /v1/companies/{company}/purchase-invoices/{purchase_invoice} \u00b7 422 common_vat_percentage_required",
+                                        "value": {
+                                            "error": {
+                                                "type": "invalid_request_error",
+                                                "code": "common_vat_percentage_required",
+                                                "message": "Falta el porcentaje de gastos comunes del a\u00f1o de este gasto. F\u00edjalo en Ajustes \u203a Datos de la empresa o indica el porcentaje de IVA deducible en cada l\u00ednea.",
+                                                "param": "is_common_expense",
+                                                "doc_url": "https://docs.factuarea.com/guides/errors#common_vat_percentage_required",
+                                                "request_id": "req_5f929a07c3d84e6fb2150a7d9c"
+                                            }
+                                        }
+                                    },
+                                    "vat_deductibility_conflict": {
+                                        "summary": "PATCH /v1/companies/{company}/purchase-invoices/{purchase_invoice} \u00b7 422 vat_deductibility_conflict",
+                                        "value": {
+                                            "error": {
+                                                "type": "invalid_request_error",
+                                                "code": "vat_deductibility_conflict",
+                                                "message": "La l\u00ednea 1 dice dos cosas distintas sobre su IVA deducible: env\u00eda solo el porcentaje o solo si se deduce o no.",
+                                                "param": "lines.0.vat_deductible_percentage",
+                                                "line_index": 0,
+                                                "doc_url": "https://docs.factuarea.com/guides/errors#vat_deductibility_conflict",
+                                                "request_id": "req_60a39a07c3d84e6fb2150a7d9c"
+                                            }
+                                        }
+                                    },
+                                    "invalid_expense_activity": {
+                                        "summary": "PATCH /v1/companies/{company}/purchase-invoices/{purchase_invoice} \u00b7 422 invalid_expense_activity",
+                                        "value": {
+                                            "error": {
+                                                "type": "invalid_request_error",
+                                                "code": "business_rule_violation",
+                                                "subcode": "invalid_expense_activity",
+                                                "message": "La actividad est\u00e1 archivada y no puede asignarse a otros gastos.",
+                                                "param": "activity_id",
+                                                "doc_url": "https://docs.factuarea.com/guides/errors#business_rule_violation",
+                                                "request_id": "req_71b49a07c3d84e6fb2150a7d9c"
+                                            }
+                                        }
+                                    },
                                     "expense_payment_in_progress": {
                                         "summary": "PATCH /v1/companies/{company}/purchase-invoices/{purchase_invoice} \u00b7 422 expense_payment_in_progress",
                                         "value": {
@@ -259087,6 +259217,9 @@
                                                 "bank_account": null,
                                                 "expense_account": "6280001",
                                                 "expense_category_id": "01931b3e-7c4a-7f2e-9a8b-3c5d6e7f8c01",
+                                                "activity_id": null,
+                                                "is_common_expense": true,
+                                                "common_vat_percentage": 80,
                                                 "deductible_percentage": 100,
                                                 "operation_class": "corriente",
                                                 "operation_class_source": "supplier_country",
@@ -259124,6 +259257,7 @@
                                                         "retention_amount": "0.00",
                                                         "surcharge_amount": "0.00",
                                                         "vat_deductible": true,
+                                                        "vat_deductible_percentage": 80,
                                                         "total": "423.50",
                                                         "exemption_reason": null,
                                                         "indirect_tax_regime": null,
@@ -371551,6 +371685,363 @@
                 "x-required-scope": "companies:write"
             }
         },
+        "/companies/{company}/activities": {
+            "get": {
+                "operationId": "public-api.v1.company_activities.list",
+                "description": "List the economic activities of the company, archived ones included. Use the `id` of an active one as the `activity_id` of an expense.\n- `vat_deduction` says whether the VAT of the expenses of an activity can be deducted; Factuarea uses it to propose the deducted share of each line.\n- The complete list is returned in `data`, without pagination: the main activity first and the archived ones last. It is empty until the company registers a second activity.\n- Activities are managed in the app; the API only reads them.",
+                "summary": "List the activities of a company",
+                "tags": [
+                    "Purchase Invoices"
+                ],
+                "parameters": [
+                    {
+                        "name": "company",
+                        "in": "path",
+                        "required": true,
+                        "description": "Public identifier (UUID v7) of the company. Get it from `GET /v1/me` (`data.scope[].id`).",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    },
+                    {
+                        "$ref": "#/components/parameters/FactuareaVersion"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/CompanyActivity"
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                },
+                                "examples": {
+                                    "success": {
+                                        "summary": "GET /v1/companies/{company}/activities \u00b7 200",
+                                        "value": {
+                                            "data": [
+                                                {
+                                                    "id": "01931b3e-7c4a-7f2e-9a8b-3c5d6e7fa901",
+                                                    "object": "company_activity",
+                                                    "name": "Estudio de fotograf\u00eda",
+                                                    "iae_epigraph": "973.1",
+                                                    "activity_type": "empresarial",
+                                                    "vat_deduction": "full",
+                                                    "is_main": true,
+                                                    "archived_at": null
+                                                },
+                                                {
+                                                    "id": "01931b3e-7c4a-7f2e-9a8b-3c5d6e7fa902",
+                                                    "object": "company_activity",
+                                                    "name": "Clases de m\u00fasica",
+                                                    "iae_epigraph": null,
+                                                    "activity_type": "profesional",
+                                                    "vat_deduction": "none",
+                                                    "is_main": false,
+                                                    "archived_at": null
+                                                },
+                                                {
+                                                    "id": "01931b3e-7c4a-7f2e-9a8b-3c5d6e7fa903",
+                                                    "object": "company_activity",
+                                                    "name": "Traducci\u00f3n",
+                                                    "iae_epigraph": "774",
+                                                    "activity_type": "profesional",
+                                                    "vat_deduction": "full",
+                                                    "is_main": false,
+                                                    "archived_at": "2026-10-31T09:15:00+01:00"
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "single_activity": {
+                                        "summary": "GET /v1/companies/{company}/activities \u00b7 200 (company that has not registered a second activity)",
+                                        "value": {
+                                            "data": []
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Request-Id": {
+                                "description": "Identifier of this request (`req_` + ULID, or the value you sent, up to 40 characters). Quote it when contacting support.",
+                                "schema": {
+                                    "type": "string",
+                                    "examples": [
+                                        "req_01JQZP8K4M9N2T5V7X0Y3B6D8F"
+                                    ]
+                                }
+                            },
+                            "RateLimit-Limit": {
+                                "description": "Canonical rate-limit field (RFC 9331): maximum number of requests allowed in the current rate limit window (60 seconds). Prefer this field over its legacy twin `X-RateLimit-Limit`, which carries the same value and is kept only for backwards compatibility.",
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            },
+                            "RateLimit-Remaining": {
+                                "description": "Canonical rate-limit field (RFC 9331): number of requests remaining in the current rate limit window before receiving a 429. Prefer this field over its legacy twin `X-RateLimit-Remaining`, which carries the same value and is kept only for backwards compatibility.",
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            },
+                            "RateLimit-Reset": {
+                                "description": "Canonical rate-limit field (RFC 9331): SECONDS REMAINING until the rate limit window resets \u2014 a duration, not a clock reading. Its legacy twin `X-RateLimit-Reset` expresses the SAME instant as a Unix timestamp, so the two values are deliberately different and must not be swapped: read this one as a delay and that one as an epoch.",
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            },
+                            "X-RateLimit-Limit": {
+                                "description": "Legacy rate-limit header, kept for backwards compatibility; the canonical field is `RateLimit-Limit`. Maximum number of requests allowed in the current rate limit window (60 seconds).",
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            },
+                            "X-RateLimit-Remaining": {
+                                "description": "Legacy rate-limit header, kept for backwards compatibility; the canonical field is `RateLimit-Remaining`. Number of requests remaining in the current rate limit window before receiving a 429.",
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            },
+                            "X-RateLimit-Reset": {
+                                "description": "Legacy rate-limit header, kept for backwards compatibility; the canonical field is `RateLimit-Reset`. Unix timestamp (seconds) at which the rate limit window resets and the counter returns to its maximum. Careful: the canonical `RateLimit-Reset` publishes the same instant as SECONDS REMAINING, so the two values never match.",
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            },
+                            "Factuarea-Version": {
+                                "description": "Effective API version (`YYYY-MM-DD`, Stripe-style date versioning) resolved for this request: the `Factuarea-Version` request header if sent, otherwise the version pinned on the API key, otherwise the latest version. Present on every response.",
+                                "schema": {
+                                    "type": "string",
+                                    "format": "date",
+                                    "examples": [
+                                        "2026-06-01"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid API key.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                },
+                                "examples": {
+                                    "missing_api_key": {
+                                        "summary": "GET /v1/companies/{company}/activities \u00b7 401 missing_api_key",
+                                        "value": {
+                                            "error": {
+                                                "type": "authentication_error",
+                                                "code": "missing_api_key",
+                                                "message": "Falta header Authorization o X-API-Key.",
+                                                "doc_url": "https://docs.factuarea.com/guides/errors#missing_api_key",
+                                                "request_id": "req_93d69a07c3d84e6fb2150a7d9c"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Request-Id": {
+                                "description": "Identifier of this request (`req_` + ULID, or the value you sent, up to 40 characters). Quote it when contacting support.",
+                                "schema": {
+                                    "type": "string",
+                                    "examples": [
+                                        "req_01JQZP8K4M9N2T5V7X0Y3B6D8F"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "The request is authenticated but not allowed: the API key lacks the required scope (`insufficient_scope`), the plan does not include the public API or this feature (`addon_not_active`, `feature_not_available_in_plan`), or the module is not available with a test key (`module_not_available_in_sandbox`).",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                },
+                                "examples": {
+                                    "insufficient_scope": {
+                                        "summary": "GET /v1/companies/{company}/activities \u00b7 403 insufficient_scope",
+                                        "value": {
+                                            "error": {
+                                                "type": "authorization_error",
+                                                "code": "insufficient_scope",
+                                                "message": "Esta operaci\u00f3n requiere el scope 'purchase_invoices:read'. Tu API key solo tiene los scopes: ninguno.",
+                                                "doc_url": "https://docs.factuarea.com/guides/errors#insufficient_scope",
+                                                "request_id": "req_a4e79a07c3d84e6fb2150a7d9c"
+                                            }
+                                        }
+                                    },
+                                    "company_inactive": {
+                                        "$ref": "#/components/examples/middleware_error_company_inactive"
+                                    }
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Request-Id": {
+                                "description": "Identifier of this request (`req_` + ULID, or the value you sent, up to 40 characters). Quote it when contacting support.",
+                                "schema": {
+                                    "type": "string",
+                                    "examples": [
+                                        "req_01JQZP8K4M9N2T5V7X0Y3B6D8F"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Rate limit exceeded. Retry after the duration in `Retry-After`.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                },
+                                "examples": {
+                                    "rate_limit_exceeded": {
+                                        "summary": "GET /v1/companies/{company}/activities \u00b7 429 rate_limit_exceeded",
+                                        "value": {
+                                            "error": {
+                                                "type": "rate_limit_error",
+                                                "code": "rate_limit_exceeded",
+                                                "message": "Has excedido el l\u00edmite de requests permitido. Reintenta m\u00e1s tarde.",
+                                                "doc_url": "https://docs.factuarea.com/guides/errors#rate_limit_exceeded",
+                                                "request_id": "req_b5f89a07c3d84e6fb2150a7d9c"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                        "headers": {
+                            "Retry-After": {
+                                "description": "Number of seconds to wait before retrying.",
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            },
+                            "RateLimit-Limit": {
+                                "description": "Request quota for the current window (RFC 9331).",
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            },
+                            "RateLimit-Remaining": {
+                                "description": "Remaining requests in the current window (RFC 9331).",
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            },
+                            "RateLimit-Reset": {
+                                "description": "Seconds until the quota window resets (RFC 9331).",
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            },
+                            "X-RateLimit-Limit": {
+                                "description": "Request quota for the current window (legacy header).",
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            },
+                            "X-RateLimit-Remaining": {
+                                "description": "Remaining requests in the current window (legacy header).",
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            },
+                            "X-RateLimit-Reset": {
+                                "description": "Unix timestamp (seconds) at which the rate limit window resets (legacy header).",
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            },
+                            "X-Request-Id": {
+                                "description": "Identifier of this request (`req_` + ULID, or the value you sent, up to 40 characters). Quote it when contacting support.",
+                                "schema": {
+                                    "type": "string",
+                                    "examples": [
+                                        "req_01JQZP8K4M9N2T5V7X0Y3B6D8F"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Unexpected server error.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                },
+                                "examples": {
+                                    "internal_error": {
+                                        "summary": "GET /v1/companies/{company}/activities \u00b7 500 internal_error",
+                                        "value": {
+                                            "error": {
+                                                "type": "api_error",
+                                                "code": "internal_error",
+                                                "message": "Algo se rompi\u00f3 en nuestro lado al procesar la petici\u00f3n. La condici\u00f3n no la provoca tu payload.",
+                                                "doc_url": "https://docs.factuarea.com/guides/errors#internal_error",
+                                                "request_id": "req_c6099a07c3d84e6fb2150a7d9c"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Request-Id": {
+                                "description": "Identifier of this request (`req_` + ULID, or the value you sent, up to 40 characters). Quote it when contacting support.",
+                                "schema": {
+                                    "type": "string",
+                                    "examples": [
+                                        "req_01JQZP8K4M9N2T5V7X0Y3B6D8F"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFoundCompanyAxis"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequestRequestHeadersOnly"
+                    }
+                },
+                "x-speakeasy-group": "companyActivities",
+                "x-speakeasy-retries": {
+                    "strategy": "backoff",
+                    "backoff": {
+                        "initialInterval": 500,
+                        "maxInterval": 60000,
+                        "maxElapsedTime": 3600000,
+                        "exponent": 1.5
+                    },
+                    "statusCodes": [
+                        "429",
+                        "5XX"
+                    ],
+                    "retryConnectionErrors": true
+                },
+                "x-required-scope": "purchase_invoices:read"
+            }
+        },
         "/companies/{company}/verifactu/certificates": {
             "get": {
                 "operationId": "public-api.v1.verifactu.certificates.list",
@@ -390549,6 +391040,9 @@
                                                     "bank_account": null,
                                                     "expense_account": "6280001",
                                                     "expense_category_id": "01931b3e-7c4a-7f2e-9a8b-3c5d6e7f8c01",
+                                                    "activity_id": null,
+                                                    "is_common_expense": true,
+                                                    "common_vat_percentage": 80,
                                                     "deductible_percentage": 100,
                                                     "operation_class": "corriente",
                                                     "operation_class_source": "supplier_country",
@@ -390586,6 +391080,7 @@
                                                             "retention_amount": "0.00",
                                                             "surcharge_amount": "0.00",
                                                             "vat_deductible": true,
+                                                            "vat_deductible_percentage": 80,
                                                             "total": "423.50",
                                                             "exemption_reason": null,
                                                             "indirect_tax_regime": null,
@@ -392087,6 +392582,9 @@
                                                     "bank_account": null,
                                                     "expense_account": "6280001",
                                                     "expense_category_id": "01931b3e-7c4a-7f2e-9a8b-3c5d6e7f8c01",
+                                                    "activity_id": null,
+                                                    "is_common_expense": true,
+                                                    "common_vat_percentage": 80,
                                                     "deductible_percentage": 100,
                                                     "operation_class": "corriente",
                                                     "operation_class_source": "supplier_country",
@@ -392124,6 +392622,7 @@
                                                             "retention_amount": "0.00",
                                                             "surcharge_amount": "0.00",
                                                             "vat_deductible": true,
+                                                            "vat_deductible_percentage": 80,
                                                             "total": "423.50",
                                                             "exemption_reason": null,
                                                             "indirect_tax_regime": null,
@@ -419231,6 +419730,9 @@
                                                 "bank_account": null,
                                                 "expense_account": "6280001",
                                                 "expense_category_id": "01931b3e-7c4a-7f2e-9a8b-3c5d6e7f8c01",
+                                                "activity_id": null,
+                                                "is_common_expense": true,
+                                                "common_vat_percentage": 80,
                                                 "deductible_percentage": 100,
                                                 "operation_class": "corriente",
                                                 "operation_class_source": "supplier_country",
@@ -419268,6 +419770,7 @@
                                                         "retention_amount": "0.00",
                                                         "surcharge_amount": "0.00",
                                                         "vat_deductible": true,
+                                                        "vat_deductible_percentage": 80,
                                                         "total": "423.50",
                                                         "exemption_reason": null,
                                                         "indirect_tax_regime": null,
@@ -591616,6 +592119,105 @@
                 ],
                 "title": "Company"
             },
+            "CompanyActivity": {
+                "type": "object",
+                "description": "An economic activity of the company. An expense can be assigned to one of them, and the activity proposes how much of its VAT is deducted.",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "description": "Identifier (UUID v7) of the activity: the value to send as `activity_id` of an expense.",
+                        "example": "01931b3e-7c4a-7f2e-9a8b-3c5d6e7fa901",
+                        "examples": [
+                            "01931b3e-7c4a-7f2e-9a8b-3c5d6e7fa901"
+                        ]
+                    },
+                    "object": {
+                        "type": "string",
+                        "enum": [
+                            "company_activity"
+                        ],
+                        "example": "company_activity",
+                        "examples": [
+                            "company_activity"
+                        ]
+                    },
+                    "name": {
+                        "type": "string",
+                        "description": "Name of the activity, unique within the company (case-insensitive, archived activities included).",
+                        "example": "Estudio de fotograf\u00eda",
+                        "examples": [
+                            "Estudio de fotograf\u00eda"
+                        ]
+                    },
+                    "iae_epigraph": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Epigraph of the activity in the Spanish tax on economic activities (IAE), or `null` when the company has not stated it.",
+                        "example": "973.1",
+                        "examples": [
+                            "973.1"
+                        ]
+                    },
+                    "activity_type": {
+                        "type": "string",
+                        "enum": [
+                            "empresarial",
+                            "profesional"
+                        ],
+                        "description": "Kind of activity for personal income tax (IRPF): `empresarial` (business) or `profesional` (professional services).",
+                        "example": "empresarial",
+                        "examples": [
+                            "empresarial"
+                        ]
+                    },
+                    "vat_deduction": {
+                        "type": "string",
+                        "enum": [
+                            "full",
+                            "none"
+                        ],
+                        "description": "Whether the VAT of the expenses of this activity can be deducted: `full`, all of it; `none`, nothing, as in an activity whose sales are exempt from VAT. It is what Factuarea proposes for the lines of an expense that do not state their own share.",
+                        "example": "full",
+                        "examples": [
+                            "full"
+                        ]
+                    },
+                    "is_main": {
+                        "type": "boolean",
+                        "description": "Whether it is the main activity of the company. Only one is.",
+                        "example": true,
+                        "examples": [
+                            true
+                        ]
+                    },
+                    "archived_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time",
+                        "description": "When the activity was archived (ISO 8601), or `null` while it is active. An archived activity keeps its expenses but cannot be assigned to others (422 `invalid_expense_activity`).",
+                        "example": null,
+                        "examples": [
+                            null
+                        ]
+                    }
+                },
+                "required": [
+                    "id",
+                    "object",
+                    "name",
+                    "iae_epigraph",
+                    "activity_type",
+                    "vat_deduction",
+                    "is_main",
+                    "archived_at"
+                ],
+                "title": "CompanyActivity"
+            },
             "CompanyCertificate": {
                 "type": "object",
                 "description": "Metadata of an FNMT (PKCS#12) certificate used to sign VeriFactu transmissions. The certificate password and binary are never exposed \u2014 only X.509 metadata.",
@@ -603516,6 +604118,21 @@
                         ],
                         "format": "uuid"
                     },
+                    "activity_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "uuid",
+                        "description": "Economic activity the expense belongs to: the `id` (UUID v7) of an active activity of the company, from `GET /v1/companies/{company}/activities`. It proposes the deducted VAT of the lines that do not state theirs. Omitted or `null`, the expense has no activity; when you copy another expense with `source_purchase_invoice_id`, omitting it keeps the activity of the source. An archived activity, or one sent together with `is_common_expense: true`, is rejected with 422 `invalid_expense_activity`."
+                    },
+                    "is_common_expense": {
+                        "type": [
+                            "boolean",
+                            "null"
+                        ],
+                        "description": "Whether the expense serves several activities of the company at once, for example accounting fees or the phone line. With `true`, the lines that do not state their deducted VAT take 100 if every active activity of the company gives the right to deduct, 0 if none does, and otherwise the percentage the company has set in the app for the shared expenses of the year of `issued_on`; if that year has none, the request is rejected with 422 `common_vat_percentage_required`. It cannot be combined with `activity_id`."
+                    },
                     "external_invoice_number": {
                         "type": "string",
                         "maxLength": 255
@@ -603660,6 +604277,7 @@
                             "number",
                             "null"
                         ],
+                        "description": "Share of the whole expense, from 0 to 100 with up to two decimals, that is deductible in personal income tax (IRPF): it feeds box [02] of Modelo 130. Omitted or `null`, it is 100. It does NOT affect VAT: for the VAT of Modelo 303 use `lines[].vat_deductible_percentage`.",
                         "maximum": 100
                     },
                     "operation_class": {
@@ -603778,14 +604396,23 @@
                                         "number",
                                         "null"
                                     ],
-                                    "description": "Per-line IRPF retention and deductible VAT. `retention_rate` is the percentage withheld from the supplier (0\u2013100); `vat_deductible` flags VAT deductibility \u2014 it does not change the amount paid, but a `false` line is excluded from the deductible input VAT of Modelo 303 (boxes [28]-[37]).",
+                                    "description": "IRPF withheld from the supplier on the line, as a percentage of its subtotal (0\u2013100).",
                                     "maximum": 100
                                 },
                                 "vat_deductible": {
                                     "type": [
                                         "boolean",
                                         "null"
-                                    ]
+                                    ],
+                                    "description": "Whether the VAT of the line is deducted at all. It does not change the amount paid, but a `false` line is excluded from the deductible input VAT of Modelo 303 (boxes [28]-[37]). To deduct only a part, send `vat_deductible_percentage` instead: if you send both and they contradict each other, the request is rejected with 422 `vat_deductibility_conflict`. Omitted without a percentage, the activity of the expense decides, and without an activity all the VAT is deducted; `null` without a percentage means `false`."
+                                },
+                                "vat_deductible_percentage": {
+                                    "type": [
+                                        "number",
+                                        "null"
+                                    ],
+                                    "description": "Share of the VAT of the line that you deduct in the VAT return (Modelo 303), from 0 to 100 with up to two decimals. It does not change the amount paid. Omitted or `null`, no share is stated: `vat_deductible` decides and, if you omit that one too, the activity of the expense proposes the share (without an activity, all the VAT is deducted). This is not the personal income tax (IRPF) share of Modelo 130, which is the `deductible_percentage` of the expense.",
+                                    "maximum": 100
                                 },
                                 "surcharge_rate": {
                                     "type": [
@@ -639958,7 +640585,7 @@
                     },
                     "line_vat_deductible": {
                         "type": "boolean",
-                        "description": "Whether the VAT of the line is deductible in modelo 303. When it is not, it is part of the amortizable value.",
+                        "description": "Whether any of the VAT of the line is deductible in modelo 303. The part that is not deductible is included in the amortizable value.",
                         "example": true,
                         "examples": [
                             true
@@ -674750,13 +675377,46 @@
                             "01931b3e-7c4a-7f2e-9a8b-3c5d6e7f8c01"
                         ]
                     },
+                    "activity_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "uuid",
+                        "description": "Economic activity of the company this expense belongs to: the `id` (UUID v7) of one of its activities, which may have been archived since. `null` when the expense has no activity or is shared by several (`is_common_expense`).",
+                        "example": null,
+                        "examples": [
+                            null
+                        ]
+                    },
+                    "is_common_expense": {
+                        "type": "boolean",
+                        "description": "`true` when the expense serves several activities of the company at once, for example accounting fees or the phone line. `activity_id` is then `null`.",
+                        "example": true,
+                        "examples": [
+                            true
+                        ]
+                    },
+                    "common_vat_percentage": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "minimum": 0,
+                        "maximum": 100,
+                        "description": "Read-only. Share of the VAT, in percent, that the company deducts on the expenses shared by its activities, because some of those activities do not give the right to deduct it. The company sets it in the app for each year, and the expense keeps the one its year had when it was marked as shared: changing the yearly value later does not change it here. `null` when the expense is not shared, or when its year had no value set. Changing it in a create or update request is rejected with 400 `parameter_unknown`; sending back the value you read is accepted.",
+                        "example": 80,
+                        "examples": [
+                            80
+                        ]
+                    },
                     "deductible_percentage": {
                         "type": [
                             "number",
                             "null"
                         ],
                         "format": "float",
-                        "description": "Deductible percentage of the input VAT (0\u2013100), or `null` when not set.",
+                        "description": "Share of the whole expense, from 0 to 100, that is deductible in personal income tax (IRPF): it feeds box [02] of Modelo 130. An expense for which nobody stated a share returns 100. It does NOT affect VAT: the VAT you deduct in Modelo 303 is set on each line, with `lines[].vat_deductible_percentage`.",
                         "example": 100,
                         "examples": [
                             100
@@ -674970,7 +675630,7 @@
                     },
                     "documented_without_invoice": {
                         "type": "boolean",
-                        "description": "Read-only. `true` when this expense was generated by a purchase receipt (a purchase from a private individual documented without an invoice): it is left out of the VAT received book and of the quarterly VAT return count, and it stays in the personal income tax return, the reports and the accounting export. `false` for every other expense. Sending it in a create or update request is rejected with 400 `parameter_unknown`.",
+                        "description": "Read-only. `true` when this expense was generated by a purchase receipt (a purchase from a private individual documented without an invoice): it is left out of the VAT received book and of the quarterly VAT return count, and it stays in the personal income tax return, the reports and the accounting export. `false` for every other expense. Changing it in a create or update request is rejected with 400 `parameter_unknown`; sending back the value you read is accepted.",
                         "example": false,
                         "examples": [
                             false
@@ -674981,7 +675641,7 @@
                             "object",
                             "null"
                         ],
-                        "description": "Read-only. The self-billing document that generated this expense, or `null` for an expense created by the API, by the app or by the scanner. An expense with a source document is managed by it: its data, lines and status cannot be edited or deleted (422 `purchase_invoice_managed_by_self_billing`); only payments and attachments can. Sending it in a create or update request is rejected with 400 `parameter_unknown`.",
+                        "description": "Read-only. The self-billing document that generated this expense, or `null` for an expense created by the API, by the app or by the scanner. An expense with a source document is managed by it: its data, lines and status cannot be edited or deleted (422 `purchase_invoice_managed_by_self_billing`); only payments and attachments can. Changing it in a create or update request is rejected with 400 `parameter_unknown`; sending back the value you read is accepted.",
                         "properties": {
                             "type": {
                                 "type": "string",
@@ -675044,6 +675704,9 @@
                     "bank_account",
                     "expense_account",
                     "expense_category_id",
+                    "activity_id",
+                    "is_common_expense",
+                    "common_vat_percentage",
                     "deductible_percentage",
                     "operation_class",
                     "operation_class_source",
@@ -675294,10 +675957,23 @@
                     },
                     "vat_deductible": {
                         "type": "boolean",
-                        "description": "Whether the line VAT is deductible. It does not change the amount paid, but a `false` line is excluded from the deductible input VAT of Modelo 303 (boxes [28]-[37]).",
+                        "description": "Whether any of the VAT of the line is deducted: `true` when the deducted share is above 0. It does not change the amount paid, but a `false` line is excluded from the deductible input VAT of Modelo 303 (boxes [28]-[37]). `vat_deductible_percentage` says how much of it.",
                         "example": true,
                         "examples": [
                             true
+                        ]
+                    },
+                    "vat_deductible_percentage": {
+                        "type": [
+                            "number",
+                            "null"
+                        ],
+                        "minimum": 0,
+                        "maximum": 100,
+                        "description": "Share of the VAT of the line that is deducted in the VAT return (Modelo 303), from 0 to 100 with up to two decimals: with `80`, a line with 21.00 of VAT deducts 16.80. It does not change the amount paid. `null` means that nobody stated a share, and then `vat_deductible` decides: all the VAT when it is `true`, none when it is `false`. `null` is not the same as 100: send it back as `null` to keep it unstated. This is not the personal income tax (IRPF) share of Modelo 130, which is the `deductible_percentage` of the expense.",
+                        "example": 80,
+                        "examples": [
+                            80
                         ]
                     },
                     "total": {
@@ -675633,6 +676309,7 @@
                     "retention_amount",
                     "surcharge_amount",
                     "vat_deductible",
+                    "vat_deductible_percentage",
                     "total",
                     "product",
                     "variant",
@@ -719549,7 +720226,7 @@
                         "additionalProperties": {
                             "type": "integer"
                         },
-                        "description": "Aggregated totals of the declaration (amounts in cents). For the Modelo 303 they also carry `baseInversion` and `cuotaInversion` (boxes [30] and [31]): the input VAT of the investment goods (bienes de inversi\u00f3n) of domestic purchases, which the Modelo 303 routes per expense line.",
+                        "description": "Aggregated totals of the declaration (amounts in cents). For the Modelo 303 they also carry `baseInversion` and `cuotaInversion` (boxes [30] and [31]): the input VAT of the investment goods (bienes de inversi\u00f3n) of domestic purchases, which the Modelo 303 routes per expense line. In the fourth quarter, `resultadoLiquidacion` already includes the yearly adjustment of the deducted VAT of shared expenses (box [44]), which is not published as a separate total.",
                         "example": {
                             "baseDevengada": 1300000,
                             "cuotaDevengada": 237000,
@@ -736074,6 +736751,21 @@
                         ],
                         "format": "uuid"
                     },
+                    "activity_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "uuid",
+                        "description": "Economic activity the expense belongs to: the `id` (UUID v7) of an activity of the company, from `GET /v1/companies/{company}/activities`. Partial update: omitted, it does not change; `null` removes it. Assigning one clears `is_common_expense`. If you do not send `lines`, the lines that followed the previous proposal take the one of the new activity, and the ones whose share was set by hand keep it. An archived activity is only accepted if the expense already has it (422 `invalid_expense_activity` otherwise)."
+                    },
+                    "is_common_expense": {
+                        "type": [
+                            "boolean",
+                            "null"
+                        ],
+                        "description": "Whether the expense serves several activities of the company at once, for example accounting fees or the phone line. Partial update: omitted, it does not change; `true` removes its `activity_id`; `false` or `null` removes the mark. As on create, it may need the percentage the company sets for the shared expenses of the year (422 `common_vat_percentage_required`)."
+                    },
                     "external_invoice_number": {
                         "type": "string",
                         "maxLength": 255
@@ -736212,6 +736904,7 @@
                             "number",
                             "null"
                         ],
+                        "description": "Share of the whole expense, from 0 to 100 with up to two decimals, that is deductible in personal income tax (IRPF): it feeds box [02] of Modelo 130. Partial update: omitted, it does not change; `null` sets it back to 100. It does NOT affect VAT: for the VAT of Modelo 303 use `lines[].vat_deductible_percentage`.",
                         "maximum": 100
                     },
                     "operation_class": {
@@ -736329,14 +737022,23 @@
                                         "number",
                                         "null"
                                     ],
-                                    "description": "Per-line IRPF retention and deductible VAT. Same shape rules as create.",
+                                    "description": "IRPF withheld from the supplier on the line, as a percentage of its subtotal (0\u2013100).",
                                     "maximum": 100
                                 },
                                 "vat_deductible": {
                                     "type": [
                                         "boolean",
                                         "null"
-                                    ]
+                                    ],
+                                    "description": "Whether the VAT of the line is deducted at all. It does not change the amount paid, but a `false` line is excluded from the deductible input VAT of Modelo 303 (boxes [28]-[37]). To deduct only a part, send `vat_deductible_percentage` instead: if you send both and they contradict each other, the request is rejected with 422 `vat_deductibility_conflict`. Omitted without a percentage, the activity of the expense decides, and without an activity all the VAT is deducted; `null` without a percentage means `false`."
+                                },
+                                "vat_deductible_percentage": {
+                                    "type": [
+                                        "number",
+                                        "null"
+                                    ],
+                                    "description": "Share of the VAT of the line that you deduct in the VAT return (Modelo 303), from 0 to 100 with up to two decimals. It does not change the amount paid. Omitted or `null`, no share is stated: `vat_deductible` decides and, if you omit that one too, the activity of the expense proposes the share (without an activity, all the VAT is deducted). This is not the personal income tax (IRPF) share of Modelo 130, which is the `deductible_percentage` of the expense.",
+                                    "maximum": 100
                                 },
                                 "surcharge_rate": {
                                     "type": [

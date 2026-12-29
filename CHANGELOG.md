@@ -9,6 +9,68 @@ viaja en una `minor`, y `1.0.0` queda reservado para la GA de la API pública
 Este fichero arranca con la ventana de rotura del eje de empresa; las etiquetas
 anteriores (hasta `v0.4.0`) no tienen entrada aquí.
 
+## [Unreleased]
+
+`internal/spec/openapi.json` embebe el contrato v1 con **la actividad de los
+gastos y la parte del IVA que se deduce**: **1347 operaciones** en **1078 paths**
+(sha256 `cc5e482a…c8a3`, digest canónico `2f008538…33fd`), y
+`internal/cmd/resources_gen.go` se ha regenerado desde él. Frente a la `0.17.0`
+(1346 operaciones en 1077 paths) es **un comando nuevo** y ninguno retirado,
+renombrado ni movido de ruta. El árbol queda en 1262 operaciones del eje de
+empresa, 68 del eje de cuenta, 6 de cuentas gestionadas, 6 rutas raíz de provisión
+e importación y 5 catálogos e identidad de raíz (1262 + 68 + 6 + 6 + 5 = 1347).
+
+### Añadido
+
+- **`company-activities list`**: las actividades económicas de la empresa, con las
+  archivadas al final y sin paginación. `vat_deduction` (`full` o `none`) dice si el
+  IVA de sus gastos se puede deducir. Las actividades se gestionan en la aplicación.
+  Scope `purchase_invoices:read`.
+- **La actividad de un gasto.** `purchase-invoices create` y `update` aceptan
+  `--activity-id` (y `--null-activity-id`) o `--is-common-expense` (y
+  `--null-is-common-expense`) para un gasto común a varias actividades. Son
+  excluyentes: al editar, poner una quita la otra.
+- **Deducir solo una parte del IVA de una línea.** `lines[].vat_deductible_percentage`,
+  de 0 a 100, en `purchase-invoices create` y `update`. Como `lines` es una lista de
+  objetos, va con el cuerpo completo (`-d` o `--data-file`).
+- **Filtros.** `purchase-invoices list` acepta `--activity_id` (el UUID de la actividad,
+  o `none` para los gastos sin actividad que tampoco son comunes) e
+  `--is_common_expense` (`true` o `false`). Una actividad ajena o inexistente da una
+  página vacía, no un error.
+- **Códigos `422`** al crear y editar un gasto: `common_vat_percentage_required` (el
+  gasto es común, alguna línea no lleva su porcentaje y el año no tiene uno),
+  `vat_deductibility_conflict` (`vat_deductible` y `vat_deductible_percentage` se
+  contradicen en una línea) y `business_rule_violation` con subcódigo
+  `invalid_expense_activity` (actividad archivada, o enviada junto a
+  `is_common_expense: true`). Terminan con el código de salida `5`, como cualquier
+  error de validación.
+
+  ```bash
+  factuarea company-activities list acme_co --json
+  factuarea purchase-invoices update acme_co <gasto> --activity-id <actividad>
+  factuarea purchase-invoices list acme_co --is_common_expense true --paginate --json
+  ```
+
+### Cambiado
+
+- **El gasto publica su actividad.** Las respuestas que devuelven un gasto
+  (`purchase-invoices show`, `list`, `create`, `update`, `attach-file`, `mark-paid`,
+  `find-by-external-id`, `pending` y `overdue`) y los eventos y entregas de webhook que
+  lo llevan añaden `activity_id`, `is_common_expense` y `common_vat_percentage` (de solo
+  lectura) y, en cada línea, `vat_deductible_percentage`. En la línea, `null` significa
+  que nadie indicó un porcentaje y decide `vat_deductible`: no equivale a `100`.
+- **Una línea sin `vat_deductible` ni porcentaje toma lo que propone la actividad del
+  gasto.** Sin actividad ni marca de común se sigue deduciendo entera.
+- **`purchase-invoices update` acepta un campo de solo lectura con el valor que ya
+  tiene** (`common_vat_percentage`, `documented_without_invoice` y `source_document`):
+  se puede leer un gasto y reenviarlo. Cambiarlo responde `400` `parameter_unknown`.
+
+### Corregido
+
+- **`--deductible-percentage` es el porcentaje del IRPF**, no el del IVA, como decía el
+  contrato embebido: alimenta la casilla `[02]` del Modelo 130 y vale para el gasto
+  entero. El del IVA es `lines[].vat_deductible_percentage`. El comportamiento no cambia.
+
 ## [0.17.0] - 2026-12-28
 
 `internal/spec/openapi.json` embebe el contrato v1 con **CRM y leads**: **1346

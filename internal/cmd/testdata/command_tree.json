@@ -1890,6 +1890,21 @@
       "company"
     ],
     "binary": false,
+    "command": "factuarea company-activities list",
+    "flags": [],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.company_activities.list",
+    "optional_args": {
+      "company": "--company"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "company"
+    ],
+    "binary": false,
     "command": "factuarea agenda list",
     "flags": [
       {
@@ -15580,6 +15595,14 @@
       {
         "name": "expense_category_id",
         "type": "string"
+      },
+      {
+        "name": "activity_id",
+        "type": "string"
+      },
+      {
+        "name": "is_common_expense",
+        "type": "boolean"
       },
       {
         "name": "created[gte]",

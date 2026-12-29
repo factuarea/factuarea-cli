@@ -61,15 +61,16 @@ make generate-dev
 
 ### Contrato embebido
 
-El spec embebido de `internal/spec/openapi.json` es el contrato v1 con **CRM y
-leads**: **1346 operaciones en 1077 paths** (sha256 del documento
-`b5d42f66c9c49c4bcaccc12d3da405dbd2fee09f82b4b361cf20923f913cf27d`, el que
+El spec embebido de `internal/spec/openapi.json` es el contrato v1 de la `0.17.0`
+más **la actividad de los gastos y la parte del IVA que se deduce**: **1347
+operaciones en 1078 paths** (sha256 del documento
+`cc5e482ad04c196655cbb8715fb2a6d66011816e88de131d11ec95589ee5c8a3`, el que
 muestra `factuarea version` con sus primeros 12 hex; digest canónico
-`850803e9871590d0eea8ba03baa2d8af4c53e5c236c2ce4c3a5660593e8d6e58`, el que
-declara `internal/cmd/testdata/v1-command-tree-manifest.json`). La `0.16.0`
-embebe 1168 operaciones en 924 paths: el delta es **+178** operaciones y ninguna
-retirada. Hasta que el contrato publicado coincida con este documento,
-`make generate` cambiaría lo embebido por el de producción.
+`2f0085389f44d834d6cd5f9fd10cb4056ca262646e669621ab9b7b0e897833fd`, el que
+declara `internal/cmd/testdata/v1-command-tree-manifest.json`). La `0.17.0`
+embebe 1346 operaciones en 1077 paths: el delta es **+1** operación y ninguna
+retirada. Va por delante de producción: no se etiqueta hasta que la API sirva
+estos campos, y antes se vuelve a tomar el contrato publicado.
 
 El comando de una operación sale de su `operationId` (`public-api.v1.*`) o, si no
 lo tiene, de `x-route-name`. Los nombres del CRM se ajustan en

@@ -218,6 +218,42 @@ factuarea vat-registers export --company acme_co received --year 2026 --quarter 
 
 Una nota por pieza. Una categoría archivada se restaura con `restore`, y repetir `archive` sobre una ya archivada responde 200 sin cambiar nada. Un gasto con `lines[].fixed_asset` crea el bien al guardarse, y los 422 de dominio de ese bloque traen `line_index` (posición de la línea desde 0). Marcar un trimestre del 130 fija las cuotas de amortización de los bienes hasta ese trimestre, y solo se puede reabrir el último presentado del año. El 130 que devuelve la API (`tax-reports generate-130` y el MCP) lleva la casilla `[02]` ya sumada y sin desglose de amortizaciones: ese desglose solo está en la vista previa de la aplicación web. Con `xlsx`, el fichero de los libros trae las hojas `EXPEDIDAS`, `RECIBIDAS` y `BIENES-INVERSIÓN` (esta, omitida si está vacía) y `book` solo se valida; con `csv`, exporta únicamente el libro pedido.
 
+#### Actividad del gasto y parte del IVA que se deduce
+
+Si la empresa tiene varias actividades, cada gasto puede ser de una de ellas o común a varias, y cada línea puede deducir solo una parte de su IVA. Son los mismos scopes de los gastos: `purchase_invoices:read` para leer y `:write` para escribir.
+
+```bash
+# Las actividades de la empresa, con las archivadas al final. Se gestionan en la aplicación.
+# La lista está vacía hasta que la empresa da de alta una segunda actividad.
+factuarea company-activities list --company acme_co --json
+
+# Un gasto es de una actividad o común a varias, nunca las dos cosas: poner una quita la otra.
+factuarea purchase-invoices update --company acme_co <gasto> --activity-id <actividad>
+factuarea purchase-invoices update --company acme_co <gasto> --is-common-expense
+factuarea purchase-invoices update --company acme_co <gasto> --null-activity-id
+
+# Los gastos de una actividad, los que no tienen ninguna ni son comunes (`none`) y los comunes.
+factuarea purchase-invoices list --company acme_co --activity_id <actividad> --paginate --json
+factuarea purchase-invoices list --company acme_co --activity_id none --paginate --json
+factuarea purchase-invoices list --company acme_co --is_common_expense true --paginate --json
+
+# Deducir el 64 % del IVA de una línea. `lines` va con el cuerpo completo (-d / --data-file).
+factuarea purchase-invoices create --company acme_co --json -d '{
+  "external_invoice_number": "S-35", "issued_on": "2026-10-15",
+  "lines": [{"description": "Asesoría", "quantity": 1, "unit_price": 100, "tax_rate": 21, "vat_deductible_percentage": 64}]
+}'
+```
+
+**Hay dos porcentajes y no se mezclan.** `lines[].vat_deductible_percentage` es el del IVA (Modelo 303) y va en cada línea. `--deductible-percentage` es el del IRPF (casilla `[02]` del Modelo 130), vale para el gasto entero y no toca el IVA.
+
+**Sin porcentaje, propone la actividad.** Una línea que no lleva `vat_deductible_percentage` ni `vat_deductible` toma lo que corresponde a la actividad del gasto; sin actividad, se deduce entera. En la respuesta, `null` significa que nadie indicó un porcentaje y manda `vat_deductible`: no es lo mismo que `100`, así que reenvíalo como `null`. Un gasto común toma el porcentaje que la empresa tiene fijado en la aplicación para el año del gasto, y la respuesta lo devuelve en `common_vat_percentage`, de solo lectura.
+
+| Error (`422`) | Qué pasa |
+| --- | --- |
+| `common_vat_percentage_required` | El gasto es común, alguna línea no lleva su porcentaje y el año no tiene uno: fíjalo en la aplicación o indica el de cada línea. |
+| `vat_deductibility_conflict` | Una línea lleva `vat_deductible` y `vat_deductible_percentage` y se contradicen. `error.param` dice cuál: `lines.0.vat_deductible_percentage`. |
+| `business_rule_violation`, subcódigo `invalid_expense_activity` | La actividad está archivada, o se ha enviado junto a `is_common_expense: true`. |
+
 ### Control horario (workforce)
 
 El módulo de **control horario** (`control_horario`) viene incluido en el plan
@@ -355,7 +391,7 @@ pasa a viajar en la URL, donde se ve, se registra y se puede auditar; una clave
 que alcanza dos empresas ya no puede acabar escribiendo en la que no era sin que
 quede rastro de a cuál se apuntó.
 
-De las **1346** operaciones del contrato, **1261** cuelgan del eje de empresa y
+De las **1347** operaciones del contrato, **1262** cuelgan del eje de empresa y
 **68** del eje de cuenta (`/v1/accounts/{account}/…`: la cuenta propia, con su
 equipo, sus NIF, sus plazas, sus webhooks y sus request logs). Otras **17** no son de ninguno
 de los dos: **6** son las operaciones de cuentas gestionadas, donde `{account}`
@@ -364,7 +400,7 @@ provisión e importación (`/v1/accounts`, `/v1/accounts/provisioning-preview` y
 `/v1/accounts/imports…`), sin cuenta en la ruta; y las **5** restantes son los
 catálogos y la identidad de raíz: `/v1/me`, `/v1/event-catalog`,
 `/v1/tax-catalog`, `/v1/payment-methods` y `/v1/payroll-export-formats`
-(6 + 6 + 5 = 17, y 1261 + 68 + 17 = 1346).
+(6 + 6 + 5 = 17, y 1262 + 68 + 17 = 1347).
 
 Lo que se pasa en ese segmento es el **`id` de la empresa** —el que publica
 `factuarea account show` en `data.scope[].id`—, nunca su NIF ni su nombre. El
