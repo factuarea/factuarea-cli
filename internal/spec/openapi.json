@@ -371688,7 +371688,7 @@
         "/companies/{company}/activities": {
             "get": {
                 "operationId": "public-api.v1.company_activities.list",
-                "description": "List the economic activities of the company, archived ones included. Use the `id` of an active one as the `activity_id` of an expense.\n- `vat_deduction` says whether the VAT of the expenses of an activity can be deducted; Factuarea uses it to propose the deducted share of each line.\n- The complete list is returned in `data`, without pagination: the main activity first and the archived ones last. It is empty until the company registers a second activity.\n- Activities are managed in the app; the API only reads them.",
+                "description": "List the economic activities of the company, archived ones included. Use the `id` of an active one as the `activity_id` of an expense.\n- `vat_deduction` says whether the VAT of the expenses of an activity can be deducted; Factuarea uses it to propose the deducted share of each line.\n- The complete list is returned in `data`, without pagination: the main activity first and the archived ones last. It is empty until the company, in the app, says whether it deducts the VAT of its expenses or registers a second activity.\n- Activities are managed in the app; the API only reads them.",
                 "summary": "List the activities of a company",
                 "tags": [
                     "Purchase Invoices"
@@ -604404,14 +604404,14 @@
                                         "boolean",
                                         "null"
                                     ],
-                                    "description": "Whether the VAT of the line is deducted at all. It does not change the amount paid, but a `false` line is excluded from the deductible input VAT of Modelo 303 (boxes [28]-[37]). To deduct only a part, send `vat_deductible_percentage` instead: if you send both and they contradict each other, the request is rejected with 422 `vat_deductibility_conflict`. Omitted without a percentage, the activity of the expense decides, and without an activity all the VAT is deducted; `null` without a percentage means `false`."
+                                    "description": "Whether the VAT of the line is deducted at all. It does not change the amount paid, but a `false` line is excluded from the deductible input VAT of Modelo 303 (boxes [28]-[37]). To deduct only a part, send `vat_deductible_percentage` instead: if you send both and they contradict each other, the request is rejected with 422 `vat_deductibility_conflict`. Omitted without a percentage, the activity of the expense decides; without an activity, all the VAT is deducted, unless the company has active activities and all of them have `vat_deduction` `none`: then none is. `null` without a percentage means `false`."
                                 },
                                 "vat_deductible_percentage": {
                                     "type": [
                                         "number",
                                         "null"
                                     ],
-                                    "description": "Share of the VAT of the line that you deduct in the VAT return (Modelo 303), from 0 to 100 with up to two decimals. It does not change the amount paid. Omitted or `null`, no share is stated: `vat_deductible` decides and, if you omit that one too, the activity of the expense proposes the share (without an activity, all the VAT is deducted). This is not the personal income tax (IRPF) share of Modelo 130, which is the `deductible_percentage` of the expense.",
+                                    "description": "Share of the VAT of the line that you deduct in the VAT return (Modelo 303), from 0 to 100 with up to two decimals. It does not change the amount paid. Omitted or `null`, no share is stated: `vat_deductible` decides and, if you omit that one too, the activity of the expense proposes the share. Without an activity, all the VAT is deducted, unless the company has active activities and all of them have `vat_deduction` `none`: then none is. This is not the personal income tax (IRPF) share of Modelo 130, which is the `deductible_percentage` of the expense.",
                                     "maximum": 100
                                 },
                                 "surcharge_rate": {
@@ -737030,14 +737030,14 @@
                                         "boolean",
                                         "null"
                                     ],
-                                    "description": "Whether the VAT of the line is deducted at all. It does not change the amount paid, but a `false` line is excluded from the deductible input VAT of Modelo 303 (boxes [28]-[37]). To deduct only a part, send `vat_deductible_percentage` instead: if you send both and they contradict each other, the request is rejected with 422 `vat_deductibility_conflict`. Omitted without a percentage, the activity of the expense decides, and without an activity all the VAT is deducted; `null` without a percentage means `false`."
+                                    "description": "Whether the VAT of the line is deducted at all. It does not change the amount paid, but a `false` line is excluded from the deductible input VAT of Modelo 303 (boxes [28]-[37]). To deduct only a part, send `vat_deductible_percentage` instead: if you send both and they contradict each other, the request is rejected with 422 `vat_deductibility_conflict`. Omitted without a percentage, the activity of the expense decides; without an activity, all the VAT is deducted, unless the company has active activities and all of them have `vat_deduction` `none`: then none is. `null` without a percentage means `false`. On an edit, if the expense already had no activity, that exception only applies when one of its saved lines has a `vat_deductible_percentage` of 0."
                                 },
                                 "vat_deductible_percentage": {
                                     "type": [
                                         "number",
                                         "null"
                                     ],
-                                    "description": "Share of the VAT of the line that you deduct in the VAT return (Modelo 303), from 0 to 100 with up to two decimals. It does not change the amount paid. Omitted or `null`, no share is stated: `vat_deductible` decides and, if you omit that one too, the activity of the expense proposes the share (without an activity, all the VAT is deducted). This is not the personal income tax (IRPF) share of Modelo 130, which is the `deductible_percentage` of the expense.",
+                                    "description": "Share of the VAT of the line that you deduct in the VAT return (Modelo 303), from 0 to 100 with up to two decimals. It does not change the amount paid. Omitted or `null`, no share is stated: `vat_deductible` decides and, if you omit that one too, the activity of the expense proposes the share. Without an activity, all the VAT is deducted, unless the company has active activities and all of them have `vat_deduction` `none`: then none is. This is not the personal income tax (IRPF) share of Modelo 130, which is the `deductible_percentage` of the expense. On an edit, if the expense already had no activity, that exception only applies when one of its saved lines has a `vat_deductible_percentage` of 0.",
                                     "maximum": 100
                                 },
                                 "surcharge_rate": {

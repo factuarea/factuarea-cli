@@ -1,7 +1,7 @@
 {
   "$meta": {
-    "source_digest": "2f0085389f44d834d6cd5f9fd10cb4056ca262646e669621ab9b7b0e897833fd",
-    "measured_commit": "3feda55ae5",
+    "source_digest": "0337d083cab8c7e72f536a761385413fd08d8660156ccf01d6b14d11a8be4af7",
+    "measured_commit": "2b505342fb",
     "generated_by": "desde la raiz de factuarea-cli: FACTUAREA_SPEC_COMMIT=<commit del backend> go test ./internal/cmd/ -run TestUpdateOperationManifest -update-operation-manifest  -- reconstruye operations[] desde internal/spec/openapi.json, que es el contrato publicado. El comando sale de spec.CommandName: el operationId canonico `public-api.v1.*` o, si no lo es, `x-route-name`, con el CRM bajo `crm` y el rol lead bajo `contacts lead` (internal/spec/crm_names.go). source_digest es el sha256 CANONICO del documento (claves ordenadas, sin x-codeSamples ni espacios, numeros como JavaScript). NO EDITAR A MANO.",
     "operations": 1347,
     "paths": 1078

@@ -13,7 +13,7 @@ anteriores (hasta `v0.4.0`) no tienen entrada aquí.
 
 `internal/spec/openapi.json` embebe el contrato v1 con **la actividad de los
 gastos y la parte del IVA que se deduce**: **1347 operaciones** en **1078 paths**
-(sha256 `cc5e482a…c8a3`, digest canónico `2f008538…33fd`), y
+(sha256 `b436955a…ea55`, digest canónico `0337d083…4af7`), y
 `internal/cmd/resources_gen.go` se ha regenerado desde él. Frente a la `0.17.0`
 (1346 operaciones en 1077 paths) es **un comando nuevo** y ninguno retirado,
 renombrado ni movido de ruta. El árbol queda en 1262 operaciones del eje de
@@ -60,7 +60,9 @@ e importación y 5 catálogos e identidad de raíz (1262 + 68 + 6 + 6 + 5 = 1347
   lectura) y, en cada línea, `vat_deductible_percentage`. En la línea, `null` significa
   que nadie indicó un porcentaje y decide `vat_deductible`: no equivale a `100`.
 - **Una línea sin `vat_deductible` ni porcentaje toma lo que propone la actividad del
-  gasto.** Sin actividad ni marca de común se sigue deduciendo entera.
+  gasto.** Sin actividad ni marca de común se sigue deduciendo entera, salvo que la
+  empresa tenga actividades activas y todas estén exentas (`vat_deduction` `none`):
+  entonces un gasto nuevo no deduce nada de su IVA.
 - **`purchase-invoices update` acepta un campo de solo lectura con el valor que ya
   tiene** (`common_vat_percentage`, `documented_without_invoice` y `source_document`):
   se puede leer un gasto y reenviarlo. Cambiarlo responde `400` `parameter_unknown`.

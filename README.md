@@ -224,7 +224,7 @@ Si la empresa tiene varias actividades, cada gasto puede ser de una de ellas o c
 
 ```bash
 # Las actividades de la empresa, con las archivadas al final. Se gestionan en la aplicación.
-# La lista está vacía hasta que la empresa da de alta una segunda actividad.
+# La lista está vacía hasta que la empresa indica en la aplicación si deduce el IVA de sus gastos o da de alta una segunda.
 factuarea company-activities list --company acme_co --json
 
 # Un gasto es de una actividad o común a varias, nunca las dos cosas: poner una quita la otra.
@@ -246,7 +246,7 @@ factuarea purchase-invoices create --company acme_co --json -d '{
 
 **Hay dos porcentajes y no se mezclan.** `lines[].vat_deductible_percentage` es el del IVA (Modelo 303) y va en cada línea. `--deductible-percentage` es el del IRPF (casilla `[02]` del Modelo 130), vale para el gasto entero y no toca el IVA.
 
-**Sin porcentaje, propone la actividad.** Una línea que no lleva `vat_deductible_percentage` ni `vat_deductible` toma lo que corresponde a la actividad del gasto; sin actividad, se deduce entera. En la respuesta, `null` significa que nadie indicó un porcentaje y manda `vat_deductible`: no es lo mismo que `100`, así que reenvíalo como `null`. Un gasto común toma el porcentaje que la empresa tiene fijado en la aplicación para el año del gasto, y la respuesta lo devuelve en `common_vat_percentage`, de solo lectura.
+**Sin porcentaje, propone la actividad.** Una línea que no lleva `vat_deductible_percentage` ni `vat_deductible` toma lo que corresponde a la actividad del gasto. Sin actividad, se deduce entera, salvo que la empresa tenga actividades activas y todas estén exentas (`vat_deduction` `none`): entonces un gasto nuevo no deduce nada de su IVA. En la respuesta, `null` significa que nadie indicó un porcentaje y manda `vat_deductible`: no es lo mismo que `100`, así que reenvíalo como `null`. Un gasto común toma el porcentaje que la empresa tiene fijado en la aplicación para el año del gasto, y la respuesta lo devuelve en `common_vat_percentage`, de solo lectura.
 
 | Error (`422`) | Qué pasa |
 | --- | --- |

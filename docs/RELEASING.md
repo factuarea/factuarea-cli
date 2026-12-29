@@ -64,9 +64,9 @@ make generate-dev
 El spec embebido de `internal/spec/openapi.json` es el contrato v1 de la `0.17.0`
 más **la actividad de los gastos y la parte del IVA que se deduce**: **1347
 operaciones en 1078 paths** (sha256 del documento
-`cc5e482ad04c196655cbb8715fb2a6d66011816e88de131d11ec95589ee5c8a3`, el que
+`b436955ab2fb4163777aec66a0728fed3431fc0b9d85571b76dad15069feea55`, el que
 muestra `factuarea version` con sus primeros 12 hex; digest canónico
-`2f0085389f44d834d6cd5f9fd10cb4056ca262646e669621ab9b7b0e897833fd`, el que
+`0337d083cab8c7e72f536a761385413fd08d8660156ccf01d6b14d11a8be4af7`, el que
 declara `internal/cmd/testdata/v1-command-tree-manifest.json`). La `0.17.0`
 embebe 1346 operaciones en 1077 paths: el delta es **+1** operación y ninguna
 retirada. Va por delante de producción: no se etiqueta hasta que la API sirva
