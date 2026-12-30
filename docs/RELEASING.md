@@ -61,16 +61,14 @@ make generate-dev
 
 ### Contrato embebido
 
-El spec embebido de `internal/spec/openapi.json` es el contrato v1 de la `0.17.0`
-más **la actividad de los gastos y la parte del IVA que se deduce**: **1347
-operaciones en 1078 paths** (sha256 del documento
-`b436955ab2fb4163777aec66a0728fed3431fc0b9d85571b76dad15069feea55`, el que
+El spec embebido de `internal/spec/openapi.json` es el contrato v1 que sirve
+producción el 2026-12-30: **1348 operaciones en 1079 paths** (sha256 del documento
+`03f197f433b5a1ea857a18f6f7b2231e35ae6886845a56d01eafa55c02d8fa5a`, el que
 muestra `factuarea version` con sus primeros 12 hex; digest canónico
-`0337d083cab8c7e72f536a761385413fd08d8660156ccf01d6b14d11a8be4af7`, el que
+`45e32dd3808b471def5623c3b2bf6d7af5aedbf02146af645feab8bd4d194582`, el que
 declara `internal/cmd/testdata/v1-command-tree-manifest.json`). La `0.17.0`
-embebe 1346 operaciones en 1077 paths: el delta es **+1** operación y ninguna
-retirada. Va por delante de producción: no se etiqueta hasta que la API sirva
-estos campos, y antes se vuelve a tomar el contrato publicado.
+embebe 1346 operaciones en 1077 paths: el delta es **+2** operaciones
+(`company-activities list` y `account document-overage`) y ninguna retirada.
 
 El comando de una operación sale de su `operationId` (`public-api.v1.*`) o, si no
 lo tiene, de `x-route-name`. Los nombres del CRM se ajustan en

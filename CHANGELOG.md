@@ -11,14 +11,17 @@ anteriores (hasta `v0.4.0`) no tienen entrada aquí.
 
 ## [Unreleased]
 
+## [0.18.0] - 2026-12-30
+
 `internal/spec/openapi.json` embebe el contrato v1 con **la actividad de los
-gastos y la parte del IVA que se deduce**: **1347 operaciones** en **1078 paths**
-(sha256 `b436955a…ea55`, digest canónico `0337d083…4af7`), y
-`internal/cmd/resources_gen.go` se ha regenerado desde él. Frente a la `0.17.0`
-(1346 operaciones en 1077 paths) es **un comando nuevo** y ninguno retirado,
-renombrado ni movido de ruta. El árbol queda en 1262 operaciones del eje de
-empresa, 68 del eje de cuenta, 6 de cuentas gestionadas, 6 rutas raíz de provisión
-e importación y 5 catálogos e identidad de raíz (1262 + 68 + 6 + 6 + 5 = 1347).
+gastos, la parte del IVA que se deduce y los precios por tramos**: **1348
+operaciones** en **1079 paths** (sha256 `03f197f4…fa5a`, digest canónico
+`45e32dd3…4582`), y `internal/cmd/resources_gen.go` se ha regenerado desde él.
+Frente a la `0.17.0` (1346 operaciones en 1077 paths) son **dos comandos nuevos** y
+ninguno retirado, renombrado ni movido de ruta. El árbol queda en 1262 operaciones
+del eje de empresa, 69 del eje de cuenta, 6 de cuentas gestionadas, 6 rutas raíz de
+provisión e importación y 5 catálogos e identidad de raíz
+(1262 + 69 + 6 + 6 + 5 = 1348).
 
 ### Añadido
 
@@ -26,6 +29,9 @@ e importación y 5 catálogos e identidad de raíz (1262 + 68 + 6 + 6 + 5 = 1347
   archivadas al final y sin paginación. `vat_deduction` (`full` o `none`) dice si el
   IVA de sus gastos se puede deducir. Las actividades se gestionan en la aplicación.
   Scope `purchase_invoices:read`.
+- **`account document-overage`**: los documentos por encima del cupo del plan de cada
+  NIF de la credencial, con su cupo, el precio de cada uno y el importe pendiente de
+  liquidar. Cada NIF tiene su propio cupo y su propia ventana anual.
 - **La actividad de un gasto.** `purchase-invoices create` y `update` aceptan
   `--activity-id` (y `--null-activity-id`) o `--is-common-expense` (y
   `--null-is-common-expense`) para un gasto común a varias actividades. Son
@@ -59,6 +65,12 @@ e importación y 5 catálogos e identidad de raíz (1262 + 68 + 6 + 6 + 5 = 1347
   lo llevan añaden `activity_id`, `is_common_expense` y `common_vat_percentage` (de solo
   lectura) y, en cada línea, `vat_deductible_percentage`. En la línea, `null` significa
   que nadie indicó un porcentaje y decide `vat_deductible`: no equivale a `100`.
+- **Precios por tramos.** `account billing` añade `document_overage`; el estado de las
+  plazas de NIF adicionales, `pricing`; y sus previsualizaciones, el desglose por
+  tramos. Las cuentas gestionadas añaden `welcome_offer`, y sus previsualizaciones de
+  alta y de cambio de plan, `pricing_model` (`plan` o `graduated`).
+- **Evento de cuenta `account.document_quota_threshold_crossed`**, que aceptan
+  `account webhooks create`, `update` y `test`.
 - **Una línea sin `vat_deductible` ni porcentaje toma lo que propone la actividad del
   gasto.** Sin actividad ni marca de común se sigue deduciendo entera, salvo que la
   empresa tenga actividades activas y todas estén exentas (`vat_deduction` `none`):

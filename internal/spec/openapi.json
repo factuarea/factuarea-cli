@@ -3967,7 +3967,7 @@
                                                 "type": "payment_required_error",
                                                 "code": "additional_nif_charge_failed",
                                                 "subcode": "additional_nif_charge_failed",
-                                                "message": "No se pudo cobrar el NIF adicional de la cuenta. Detalle: card_declined.",
+                                                "message": "No se ha podido cobrar el NIF adicional. Revisa el m\u00e9todo de pago de la cuenta y vuelve a intentarlo. No se ha cambiado nada.",
                                                 "doc_url": "https://docs.factuarea.com/guides/errors#additional_nif_charge_failed",
                                                 "request_id": "req_b15e7a1c0d9b3f46a28c030000"
                                             }
@@ -5012,7 +5012,7 @@
                                                 "type": "payment_required_error",
                                                 "code": "additional_nif_charge_failed",
                                                 "subcode": "additional_nif_charge_failed",
-                                                "message": "No se pudo cobrar el NIF adicional de la cuenta. Detalle: card_declined.",
+                                                "message": "No se ha podido cobrar el NIF adicional. Revisa el m\u00e9todo de pago de la cuenta y vuelve a intentarlo. No se ha cambiado nada.",
                                                 "doc_url": "https://docs.factuarea.com/guides/errors#additional_nif_charge_failed",
                                                 "request_id": "req_a15e7a1c0d9b3f46a28c030000"
                                             }
@@ -14183,10 +14183,10 @@
                                             "created": 2,
                                             "reconciled": 0,
                                             "customers_queued": 3,
-                                            "monthly_amount_cents": 5000,
-                                            "proration_amount_cents": 2500,
-                                            "tax_amount_cents": 526,
-                                            "total_amount_cents": 3026
+                                            "monthly_amount_cents": 2700,
+                                            "proration_amount_cents": 1050,
+                                            "tax_amount_cents": 221,
+                                            "total_amount_cents": 1271
                                         },
                                         "rows": [
                                             {
@@ -14199,14 +14199,21 @@
                                                 "errors": {},
                                                 "error_codes": {},
                                                 "plan": "empresario",
-                                                "monthly_amount_cents": 3500,
-                                                "proration_amount_cents": 1750,
+                                                "monthly_amount_cents": 1200,
+                                                "proration_amount_cents": 300,
                                                 "account_id": "0199a1f0-1c22-7a10-b111-6a6b6c6d6e6f",
                                                 "customers_status": "queued",
                                                 "customers_queued": 3,
                                                 "customers_code": null,
                                                 "name": "Talleres Garc\u00eda SL",
                                                 "company_id": null,
+                                                "welcome_offer": {
+                                                    "percent_off": 50,
+                                                    "months": 2,
+                                                    "ends_on": null,
+                                                    "monthly_amount_cents": 600,
+                                                    "full_price_from": "2027-01-01"
+                                                },
                                                 "claim_token": "e3c3e3c3e3c3e3c3e3c3e3c3e3c3e3c3e3c3e3c3e3c3e3c3",
                                                 "claim_url": "https://app.factuarea.com/account-claims/accept?token=e3c3e3c3e3c3e3c3e3c3e3c3e3c3e3c3e3c3e3c3e3c3e3c3"
                                             },
@@ -14228,6 +14235,7 @@
                                                 "customers_code": null,
                                                 "name": "Distribuciones Ib\u00e9ricas, S.L.",
                                                 "company_id": "0199a1f0-1c22-7a10-b111-9a9b9c9d9e9f",
+                                                "welcome_offer": null,
                                                 "claim_token": null,
                                                 "claim_url": null
                                             }
@@ -14306,6 +14314,31 @@
                     },
                     "429": {
                         "$ref": "#/components/responses/TooManyRequests"
+                    },
+                    "503": {
+                        "description": "The cost of the import could not be calculated: no account was created and nothing was charged. Retry the import.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                },
+                                "examples": {
+                                    "gestoria_seat_preview_unavailable": {
+                                        "summary": "POST /v1/accounts/imports \u00b7 503 gestoria_seat_preview_unavailable",
+                                        "value": {
+                                            "error": {
+                                                "type": "service_unavailable_error",
+                                                "code": "gestoria_seat_preview_unavailable",
+                                                "subcode": "gestoria_seat_preview_unavailable",
+                                                "message": "No se puede calcular el cargo de la empresa gestionada. Revisa la configuraci\u00f3n de facturaci\u00f3n antes de continuar.",
+                                                "doc_url": "https://docs.factuarea.com/guides/errors#gestoria_seat_preview_unavailable",
+                                                "request_id": "req_preview_unavailable"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
                     },
                     "401": {
                         "$ref": "#/components/responses/Unauthorized"
@@ -70242,7 +70275,14 @@
                                             "masked_email": null
                                         },
                                         "payment_assumed_at": null,
-                                        "plan_renews_at": "2026-10-27T09:00:00+00:00"
+                                        "plan_renews_at": "2026-10-27T09:00:00+00:00",
+                                        "welcome_offer": {
+                                            "percent_off": 50,
+                                            "months": 2,
+                                            "ends_on": "2026-11-27",
+                                            "monthly_amount_cents": 600,
+                                            "full_price_from": "2026-11-27"
+                                        }
                                     }
                                 }
                             }
@@ -70448,7 +70488,14 @@
                                         "created_at": "2026-09-27T09:00:00+00:00",
                                         "claim": null,
                                         "payment_assumed_at": null,
-                                        "plan_renews_at": "2026-10-27T09:00:00+00:00"
+                                        "plan_renews_at": "2026-10-27T09:00:00+00:00",
+                                        "welcome_offer": {
+                                            "percent_off": 50,
+                                            "months": 2,
+                                            "ends_on": "2026-11-27",
+                                            "monthly_amount_cents": 600,
+                                            "full_price_from": "2026-11-27"
+                                        }
                                     }
                                 }
                             }
@@ -110529,7 +110576,7 @@
                                             "error": {
                                                 "type": "payment_required_error",
                                                 "code": "plan_limit_exceeded",
-                                                "message": "Has alcanzado el l\u00edmite anual de documentos de tu plan (7/7). El periodo termina el 2027-03-14; ampl\u00eda el plan para seguir creando documentos ahora.",
+                                                "message": "Has alcanzado el l\u00edmite anual de documentos de tu plan (7/7). El periodo termina el 14/03/2027; ampl\u00eda el plan para seguir creando documentos ahora.",
                                                 "param": null,
                                                 "details": {
                                                     "resource": "documents_year",
@@ -245429,7 +245476,8 @@
                                             "masked_email": null
                                         },
                                         "payment_assumed_at": null,
-                                        "plan_renews_at": "2026-10-27T09:00:00+00:00"
+                                        "plan_renews_at": "2026-10-27T09:00:00+00:00",
+                                        "welcome_offer": null
                                     }
                                 }
                             }
@@ -269149,7 +269197,7 @@
         "/companies/{company}/billing": {
             "get": {
                 "operationId": "public-api.v1.account.billing",
-                "description": "Return the subscription billing snapshot of the company: base plan, additional NIF subscription and default payment method.\n- The additional NIF subscription is `null` without additional tax IDs.\n- A tax ID paid by another account gets `managed: true`, plan `gestionada`, no payment data.\n- Amounts are 2-decimal euro strings; unresolved ones are `null`.",
+                "description": "Return the subscription billing snapshot of the company: base plan, additional NIF subscription, default payment method and document overage of the account.\n- The additional NIF subscription is `null` without additional tax IDs.\n- A tax ID paid by another account gets `managed: true`, plan `gestionada`, no payment data.\n- Amounts are 2-decimal euro strings; unresolved ones are `null`.",
                 "summary": "Retrieve account billing details",
                 "tags": [
                     "Account"
@@ -269205,8 +269253,97 @@
                                                     "ends_at": null,
                                                     "pending_change": null
                                                 },
-                                                "gestoria_seats": null,
-                                                "payment_method": null
+                                                "gestoria_seats": {
+                                                    "status": "active",
+                                                    "quantity": 6,
+                                                    "active_companies": 6,
+                                                    "unit_amount": "14.50",
+                                                    "tax_rate": 21,
+                                                    "tax_amount": "3.05",
+                                                    "total_per_seat": "17.55",
+                                                    "recurring_total": "105.27",
+                                                    "currency": "EUR",
+                                                    "billing_interval": "month",
+                                                    "next_invoice_at": "2026-08-01T09:12:00+00:00",
+                                                    "ends_at": null,
+                                                    "pricing": {
+                                                        "model": "graduated",
+                                                        "interval": "month",
+                                                        "currency": "EUR",
+                                                        "tiers": [
+                                                            {
+                                                                "from": 1,
+                                                                "to": 5,
+                                                                "unit_amount_cents": 1500
+                                                            },
+                                                            {
+                                                                "from": 6,
+                                                                "to": 20,
+                                                                "unit_amount_cents": 1200
+                                                            },
+                                                            {
+                                                                "from": 21,
+                                                                "to": 50,
+                                                                "unit_amount_cents": 900
+                                                            },
+                                                            {
+                                                                "from": 51,
+                                                                "to": 100,
+                                                                "unit_amount_cents": 700
+                                                            },
+                                                            {
+                                                                "from": 101,
+                                                                "to": 250,
+                                                                "unit_amount_cents": 500
+                                                            },
+                                                            {
+                                                                "from": 251,
+                                                                "to": 500,
+                                                                "unit_amount_cents": 400
+                                                            },
+                                                            {
+                                                                "from": 501,
+                                                                "to": null,
+                                                                "unit_amount_cents": 300
+                                                            }
+                                                        ],
+                                                        "marginal_unit_amount_cents": 1200,
+                                                        "tier_breakdown": [
+                                                            {
+                                                                "from": 1,
+                                                                "to": 5,
+                                                                "units": 5,
+                                                                "unit_amount_cents": 1500,
+                                                                "subtotal_cents": 7500
+                                                            },
+                                                            {
+                                                                "from": 6,
+                                                                "to": 6,
+                                                                "units": 1,
+                                                                "unit_amount_cents": 1200,
+                                                                "subtotal_cents": 1200
+                                                            }
+                                                        ]
+                                                    }
+                                                },
+                                                "payment_method": {
+                                                    "brand": "visa",
+                                                    "last_four": "4242"
+                                                },
+                                                "document_overage": {
+                                                    "mode": "billable",
+                                                    "reason": null,
+                                                    "units": 40,
+                                                    "billed_units": 0,
+                                                    "accrued_amount": "2.80",
+                                                    "next_settlement_on": "2027-03-31",
+                                                    "rates": [
+                                                        {
+                                                            "plan": "empresario",
+                                                            "unit_amount": "0.07"
+                                                        }
+                                                    ]
+                                                }
                                             }
                                         }
                                     }
@@ -269458,6 +269595,401 @@
                     },
                     "404": {
                         "$ref": "#/components/responses/NotFoundCompanyAxis"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequestRequestHeadersOnly"
+                    }
+                },
+                "x-speakeasy-group": "account",
+                "x-speakeasy-retries": {
+                    "strategy": "backoff",
+                    "backoff": {
+                        "initialInterval": 500,
+                        "maxInterval": 60000,
+                        "maxElapsedTime": 3600000,
+                        "exponent": 1.5
+                    },
+                    "statusCodes": [
+                        "429",
+                        "5XX"
+                    ],
+                    "retryConnectionErrors": true
+                },
+                "x-required-scope": "account:read"
+            }
+        },
+        "/accounts/{account}/document-overage": {
+            "get": {
+                "operationId": "public-api.v1.account.document_overage",
+                "description": "Retrieve the documents above the plan limit for every tax ID in the credential scope: annual count, limit, extra documents, price of each one and amount still to be settled, with the totals of those tax IDs.\n- Each tax ID has its own limit and annual window; one below its limit does not offset another above it.\n- When another account pays for a tax ID, `reason`, the price and the amounts are `null`.\n- Distinct from account usage, which counts requests and documents without limits or prices.\n- An account identifier that is not yours returns 404 `account_not_found`.",
+                "summary": "Retrieve the document overage of the account",
+                "tags": [
+                    "Account"
+                ],
+                "parameters": [
+                    {
+                        "name": "account",
+                        "in": "path",
+                        "required": true,
+                        "description": "Public identifier (UUID v7) of your account. Get it from `GET /v1/me` (`data.account.id`).",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    },
+                    {
+                        "$ref": "#/components/parameters/FactuareaVersion"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/AccountDocumentOverage"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                },
+                                "examples": {
+                                    "success": {
+                                        "summary": "GET /v1/accounts/{account}/document-overage \u00b7 200",
+                                        "value": {
+                                            "data": {
+                                                "object": "account_document_overage",
+                                                "mode": "billable",
+                                                "reason": null,
+                                                "units": 40,
+                                                "billed_units": 0,
+                                                "accrued_amount": "2.80",
+                                                "next_settlement_on": "2027-03-31",
+                                                "companies": [
+                                                    {
+                                                        "id": "01931b3e-7c4a-7f2e-9a8b-4d6e7f8a9b0c",
+                                                        "tax_id": "B12345674",
+                                                        "name": "Asesor\u00eda Turia SL",
+                                                        "plan": "empresario",
+                                                        "window": {
+                                                            "start": "2026-05-15",
+                                                            "end": "2027-05-14"
+                                                        },
+                                                        "used": 6040,
+                                                        "limit": 6000,
+                                                        "units": 40,
+                                                        "billed_units": 0,
+                                                        "unit_amount": "0.07",
+                                                        "accrued_amount": "2.80",
+                                                        "mode": "billable",
+                                                        "reason": null
+                                                    },
+                                                    {
+                                                        "id": "01931b3e-7c4a-7f2e-9a8b-4d6e7f8a9b1d",
+                                                        "tax_id": "B87654323",
+                                                        "name": "Talleres Benimaclet SL",
+                                                        "plan": "empresario",
+                                                        "window": {
+                                                            "start": "2026-09-01",
+                                                            "end": "2027-08-31"
+                                                        },
+                                                        "used": 1250,
+                                                        "limit": 6000,
+                                                        "units": 0,
+                                                        "billed_units": 0,
+                                                        "unit_amount": "0.07",
+                                                        "accrued_amount": "0.00",
+                                                        "mode": "billable",
+                                                        "reason": null
+                                                    }
+                                                ]
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Request-Id": {
+                                "description": "Identifier of this request (`req_` + ULID, or the value you sent, up to 40 characters). Quote it when contacting support.",
+                                "schema": {
+                                    "type": "string",
+                                    "examples": [
+                                        "req_01JQZP8K4M9N2T5V7X0Y3B6D8F"
+                                    ]
+                                }
+                            },
+                            "RateLimit-Limit": {
+                                "description": "Canonical rate-limit field (RFC 9331): maximum number of requests allowed in the current rate limit window (60 seconds). Prefer this field over its legacy twin `X-RateLimit-Limit`, which carries the same value and is kept only for backwards compatibility.",
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            },
+                            "RateLimit-Remaining": {
+                                "description": "Canonical rate-limit field (RFC 9331): number of requests remaining in the current rate limit window before receiving a 429. Prefer this field over its legacy twin `X-RateLimit-Remaining`, which carries the same value and is kept only for backwards compatibility.",
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            },
+                            "RateLimit-Reset": {
+                                "description": "Canonical rate-limit field (RFC 9331): SECONDS REMAINING until the rate limit window resets \u2014 a duration, not a clock reading. Its legacy twin `X-RateLimit-Reset` expresses the SAME instant as a Unix timestamp, so the two values are deliberately different and must not be swapped: read this one as a delay and that one as an epoch.",
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            },
+                            "X-RateLimit-Limit": {
+                                "description": "Legacy rate-limit header, kept for backwards compatibility; the canonical field is `RateLimit-Limit`. Maximum number of requests allowed in the current rate limit window (60 seconds).",
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            },
+                            "X-RateLimit-Remaining": {
+                                "description": "Legacy rate-limit header, kept for backwards compatibility; the canonical field is `RateLimit-Remaining`. Number of requests remaining in the current rate limit window before receiving a 429.",
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            },
+                            "X-RateLimit-Reset": {
+                                "description": "Legacy rate-limit header, kept for backwards compatibility; the canonical field is `RateLimit-Reset`. Unix timestamp (seconds) at which the rate limit window resets and the counter returns to its maximum. Careful: the canonical `RateLimit-Reset` publishes the same instant as SECONDS REMAINING, so the two values never match.",
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            },
+                            "Factuarea-Version": {
+                                "description": "Effective API version (`YYYY-MM-DD`, Stripe-style date versioning) resolved for this request: the `Factuarea-Version` request header if sent, otherwise the version pinned on the API key, otherwise the latest version. Present on every response.",
+                                "schema": {
+                                    "type": "string",
+                                    "format": "date",
+                                    "examples": [
+                                        "2026-06-01"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid API key.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                },
+                                "examples": {
+                                    "missing_api_key": {
+                                        "summary": "GET /v1/accounts/{account}/document-overage \u00b7 401 missing_api_key",
+                                        "value": {
+                                            "error": {
+                                                "type": "authentication_error",
+                                                "code": "missing_api_key",
+                                                "message": "Falta header Authorization o X-API-Key.",
+                                                "doc_url": "https://docs.factuarea.com/guides/errors#missing_api_key",
+                                                "request_id": "req_8a9f82326ef979b4a410f0eaf6"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Request-Id": {
+                                "description": "Identifier of this request (`req_` + ULID, or the value you sent, up to 40 characters). Quote it when contacting support.",
+                                "schema": {
+                                    "type": "string",
+                                    "examples": [
+                                        "req_01JQZP8K4M9N2T5V7X0Y3B6D8F"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "The request is authenticated but not allowed: the API key lacks the required scope (`insufficient_scope`), the plan does not include the public API or this feature (`addon_not_active`, `feature_not_available_in_plan`), or the module is not available with a test key (`module_not_available_in_sandbox`).",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                },
+                                "examples": {
+                                    "insufficient_scope": {
+                                        "summary": "GET /v1/accounts/{account}/document-overage \u00b7 403 insufficient_scope",
+                                        "value": {
+                                            "error": {
+                                                "type": "authorization_error",
+                                                "code": "insufficient_scope",
+                                                "message": "Esta operaci\u00f3n requiere el scope 'account:read'. Tu API key solo tiene los scopes: ninguno.",
+                                                "doc_url": "https://docs.factuarea.com/guides/errors#insufficient_scope",
+                                                "request_id": "req_bf3f51c0ce72375173507d581a"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Request-Id": {
+                                "description": "Identifier of this request (`req_` + ULID, or the value you sent, up to 40 characters). Quote it when contacting support.",
+                                "schema": {
+                                    "type": "string",
+                                    "examples": [
+                                        "req_01JQZP8K4M9N2T5V7X0Y3B6D8F"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Rate limit exceeded. Retry after the duration in `Retry-After`.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                },
+                                "examples": {
+                                    "rate_limit_exceeded": {
+                                        "summary": "GET /v1/accounts/{account}/document-overage \u00b7 429 rate_limit_exceeded",
+                                        "value": {
+                                            "error": {
+                                                "type": "rate_limit_error",
+                                                "code": "rate_limit_exceeded",
+                                                "message": "Has excedido el l\u00edmite de requests permitido. Reintenta m\u00e1s tarde.",
+                                                "doc_url": "https://docs.factuarea.com/guides/errors#rate_limit_exceeded",
+                                                "request_id": "req_75016ca51c675b0e131b575128"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                        "headers": {
+                            "Retry-After": {
+                                "description": "Number of seconds to wait before retrying.",
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            },
+                            "RateLimit-Limit": {
+                                "description": "Request quota for the current window (RFC 9331).",
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            },
+                            "RateLimit-Remaining": {
+                                "description": "Remaining requests in the current window (RFC 9331).",
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            },
+                            "RateLimit-Reset": {
+                                "description": "Seconds until the quota window resets (RFC 9331).",
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            },
+                            "X-RateLimit-Limit": {
+                                "description": "Request quota for the current window (legacy header).",
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            },
+                            "X-RateLimit-Remaining": {
+                                "description": "Remaining requests in the current window (legacy header).",
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            },
+                            "X-RateLimit-Reset": {
+                                "description": "Unix timestamp (seconds) at which the rate limit window resets (legacy header).",
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            },
+                            "X-Request-Id": {
+                                "description": "Identifier of this request (`req_` + ULID, or the value you sent, up to 40 characters). Quote it when contacting support.",
+                                "schema": {
+                                    "type": "string",
+                                    "examples": [
+                                        "req_01JQZP8K4M9N2T5V7X0Y3B6D8F"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Unexpected server error.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                },
+                                "examples": {
+                                    "internal_error": {
+                                        "summary": "GET /v1/accounts/{account}/document-overage \u00b7 500 internal_error",
+                                        "value": {
+                                            "error": {
+                                                "type": "api_error",
+                                                "code": "internal_error",
+                                                "message": "Algo se rompi\u00f3 en nuestro lado al procesar la petici\u00f3n. La condici\u00f3n no la provoca tu payload.",
+                                                "doc_url": "https://docs.factuarea.com/guides/errors#internal_error",
+                                                "request_id": "req_951b0075af6e585533d7220e86"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Request-Id": {
+                                "description": "Identifier of this request (`req_` + ULID, or the value you sent, up to 40 characters). Quote it when contacting support.",
+                                "schema": {
+                                    "type": "string",
+                                    "examples": [
+                                        "req_01JQZP8K4M9N2T5V7X0Y3B6D8F"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "The requested resource does not exist or belongs to another company.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                },
+                                "examples": {
+                                    "account_not_found": {
+                                        "summary": "GET /v1/accounts/{account}/document-overage \u00b7 404 account_not_found",
+                                        "value": {
+                                            "error": {
+                                                "type": "not_found_error",
+                                                "code": "account_not_found",
+                                                "message": "La cuenta indicada no existe o no es accesible con esta API key.",
+                                                "doc_url": "https://docs.factuarea.com/guides/errors#account_not_found",
+                                                "request_id": "req_c45390fccac71288fb8018a263"
+                                            }
+                                        }
+                                    },
+                                    "account_not_found_2": {
+                                        "$ref": "#/components/examples/middleware_error_account_not_found"
+                                    }
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-Request-Id": {
+                                "description": "Identifier of this request (`req_` + ULID, or the value you sent, up to 40 characters). Quote it when contacting support.",
+                                "schema": {
+                                    "type": "string",
+                                    "examples": [
+                                        "req_01JQZP8K4M9N2T5V7X0Y3B6D8F"
+                                    ]
+                                }
+                            }
+                        }
                     },
                     "400": {
                         "$ref": "#/components/responses/BadRequestRequestHeadersOnly"
@@ -273354,6 +273886,58 @@
                                                     "reducible_to": 0,
                                                     "pending_reduction": null,
                                                     "enforced": true
+                                                },
+                                                "pricing": {
+                                                    "model": "graduated",
+                                                    "interval": "month",
+                                                    "currency": "EUR",
+                                                    "tiers": [
+                                                        {
+                                                            "from": 1,
+                                                            "to": 5,
+                                                            "unit_amount_cents": 1500
+                                                        },
+                                                        {
+                                                            "from": 6,
+                                                            "to": 20,
+                                                            "unit_amount_cents": 1200
+                                                        },
+                                                        {
+                                                            "from": 21,
+                                                            "to": 50,
+                                                            "unit_amount_cents": 900
+                                                        },
+                                                        {
+                                                            "from": 51,
+                                                            "to": 100,
+                                                            "unit_amount_cents": 700
+                                                        },
+                                                        {
+                                                            "from": 101,
+                                                            "to": 250,
+                                                            "unit_amount_cents": 500
+                                                        },
+                                                        {
+                                                            "from": 251,
+                                                            "to": 500,
+                                                            "unit_amount_cents": 400
+                                                        },
+                                                        {
+                                                            "from": 501,
+                                                            "to": null,
+                                                            "unit_amount_cents": 300
+                                                        }
+                                                    ],
+                                                    "marginal_unit_amount_cents": 1500,
+                                                    "tier_breakdown": [
+                                                        {
+                                                            "from": 1,
+                                                            "to": 3,
+                                                            "units": 3,
+                                                            "unit_amount_cents": 1500,
+                                                            "subtotal_cents": 4500
+                                                        }
+                                                    ]
                                                 }
                                             }
                                         }
@@ -273704,6 +274288,58 @@
                                                     "reducible_to": 0,
                                                     "pending_reduction": null,
                                                     "enforced": true
+                                                },
+                                                "pricing": {
+                                                    "model": "graduated",
+                                                    "interval": "month",
+                                                    "currency": "EUR",
+                                                    "tiers": [
+                                                        {
+                                                            "from": 1,
+                                                            "to": 5,
+                                                            "unit_amount_cents": 1500
+                                                        },
+                                                        {
+                                                            "from": 6,
+                                                            "to": 20,
+                                                            "unit_amount_cents": 1200
+                                                        },
+                                                        {
+                                                            "from": 21,
+                                                            "to": 50,
+                                                            "unit_amount_cents": 900
+                                                        },
+                                                        {
+                                                            "from": 51,
+                                                            "to": 100,
+                                                            "unit_amount_cents": 700
+                                                        },
+                                                        {
+                                                            "from": 101,
+                                                            "to": 250,
+                                                            "unit_amount_cents": 500
+                                                        },
+                                                        {
+                                                            "from": 251,
+                                                            "to": 500,
+                                                            "unit_amount_cents": 400
+                                                        },
+                                                        {
+                                                            "from": 501,
+                                                            "to": null,
+                                                            "unit_amount_cents": 300
+                                                        }
+                                                    ],
+                                                    "marginal_unit_amount_cents": 1500,
+                                                    "tier_breakdown": [
+                                                        {
+                                                            "from": 1,
+                                                            "to": 3,
+                                                            "units": 3,
+                                                            "unit_amount_cents": 1500,
+                                                            "subtotal_cents": 4500
+                                                        }
+                                                    ]
                                                 }
                                             }
                                         }
@@ -273736,6 +274372,58 @@
                                                         "offer_package_loss": null
                                                     },
                                                     "enforced": true
+                                                },
+                                                "pricing": {
+                                                    "model": "graduated",
+                                                    "interval": "month",
+                                                    "currency": "EUR",
+                                                    "tiers": [
+                                                        {
+                                                            "from": 1,
+                                                            "to": 5,
+                                                            "unit_amount_cents": 1500
+                                                        },
+                                                        {
+                                                            "from": 6,
+                                                            "to": 20,
+                                                            "unit_amount_cents": 1200
+                                                        },
+                                                        {
+                                                            "from": 21,
+                                                            "to": 50,
+                                                            "unit_amount_cents": 900
+                                                        },
+                                                        {
+                                                            "from": 51,
+                                                            "to": 100,
+                                                            "unit_amount_cents": 700
+                                                        },
+                                                        {
+                                                            "from": 101,
+                                                            "to": 250,
+                                                            "unit_amount_cents": 500
+                                                        },
+                                                        {
+                                                            "from": 251,
+                                                            "to": 500,
+                                                            "unit_amount_cents": 400
+                                                        },
+                                                        {
+                                                            "from": 501,
+                                                            "to": null,
+                                                            "unit_amount_cents": 300
+                                                        }
+                                                    ],
+                                                    "marginal_unit_amount_cents": 1500,
+                                                    "tier_breakdown": [
+                                                        {
+                                                            "from": 1,
+                                                            "to": 3,
+                                                            "units": 3,
+                                                            "unit_amount_cents": 1500,
+                                                            "subtotal_cents": 4500
+                                                        }
+                                                    ]
                                                 }
                                             }
                                         }
@@ -274009,7 +274697,7 @@
                                             "error": {
                                                 "type": "invalid_request_error",
                                                 "code": "business_rule_violation",
-                                                "message": "Elige exactamente 1 empresas para desactivar en la renovaci\u00f3n.",
+                                                "message": "Elige exactamente 1 empresa para desactivar en la renovaci\u00f3n.",
                                                 "subcode": "contracted_seats_selection_required",
                                                 "param": "deactivate",
                                                 "details": {
@@ -335125,7 +335813,7 @@
         "/accounts/{account}/companies/seat-charge-preview": {
             "get": {
                 "operationId": "public-api.v1.companies.seat_charge_preview",
-                "description": "Preview the prorated amount of registering or activating ADDITIONAL tax IDs, without charging.\n- Use `count` for a batch or `company_ids` for a coverage-aware preview; covered tax IDs cost `0`.\n- Amounts are 2-decimal euro strings; this read never returns 402 or plan and cap rejections.\n- Returns 403 `billing_managed_by_provider` when a provider manages billing.",
+                "description": "Preview the prorated amount of registering or activating ADDITIONAL tax IDs, without charging.\n- Use `count` for a batch or `company_ids` for a coverage-aware preview; covered tax IDs cost `0`.\n- Amounts are 2-decimal euro strings; this read never returns 402 or plan and cap rejections.\n- Returns 403 `billing_managed_by_provider` when a provider pays for the account at volume pricing and you do not operate its billing.",
                 "summary": "Preview the seat charge of adding a company",
                 "tags": [
                     "Companies"
@@ -335224,7 +335912,18 @@
                                                     "enforced": true
                                                 },
                                                 "cancels_pending_reduction": false,
-                                                "offer_package_loss": null
+                                                "offer_package_loss": null,
+                                                "marginal_unit_amount_cents": 1500,
+                                                "tier_breakdown": [
+                                                    {
+                                                        "from": 1,
+                                                        "to": 3,
+                                                        "units": 3,
+                                                        "unit_amount_cents": 1500,
+                                                        "subtotal_cents": 4500
+                                                    }
+                                                ],
+                                                "estimated": false
                                             }
                                         }
                                     }
@@ -371642,7 +372341,7 @@
                                                 "type": "payment_required_error",
                                                 "code": "additional_nif_charge_failed",
                                                 "subcode": "additional_nif_charge_failed",
-                                                "message": "No se pudo cobrar el NIF adicional de la cuenta. Detalle: card_declined.",
+                                                "message": "No se ha podido cobrar el NIF adicional. Revisa el m\u00e9todo de pago de la cuenta y vuelve a intentarlo. No se ha cambiado nada.",
                                                 "doc_url": "https://docs.factuarea.com/guides/errors#additional_nif_charge_failed",
                                                 "request_id": "req_c15e7a1c0d9b3f46a28c030000"
                                             }
@@ -389313,7 +390012,14 @@
                                                 "masked_email": null
                                             },
                                             "payment_assumed_at": null,
-                                            "plan_renews_at": "2026-10-27T09:00:00+00:00"
+                                            "plan_renews_at": "2026-10-27T09:00:00+00:00",
+                                            "welcome_offer": {
+                                                "percent_off": 50,
+                                                "months": 2,
+                                                "ends_on": "2026-11-27",
+                                                "monthly_amount_cents": 600,
+                                                "full_price_from": "2026-11-27"
+                                            }
                                         }
                                     ],
                                     "has_more": false,
@@ -389512,6 +390218,13 @@
                                         },
                                         "payment_assumed_at": null,
                                         "plan_renews_at": "2026-10-27T09:00:00+00:00",
+                                        "welcome_offer": {
+                                            "percent_off": 50,
+                                            "months": 2,
+                                            "ends_on": "2026-11-27",
+                                            "monthly_amount_cents": 600,
+                                            "full_price_from": "2026-11-27"
+                                        },
                                         "claim_token": "c1a1c1a1c1a1c1a1c1a1c1a1c1a1c1a1c1a1c1a1c1a1c1a1",
                                         "claim_url": "https://app.factuarea.com/account-claims/accept?token=c1a1c1a1c1a1c1a1c1a1c1a1c1a1c1a1c1a1c1a1c1a1c1a1",
                                         "claim_expires_at": "2026-10-11T09:00:00+00:00",
@@ -429747,7 +430460,7 @@
                                                 "seats_to_buy": 1,
                                                 "currency": "EUR",
                                                 "recurring_quantity": 3,
-                                                "recurring_total_cents": 908,
+                                                "recurring_total_cents": 5445,
                                                 "next_invoice_at": "2026-12-01T00:00:00+00:00",
                                                 "pending_reduction": null,
                                                 "deactivations_required": 0,
@@ -429767,7 +430480,89 @@
                                                     "reducible_to": 0,
                                                     "pending_reduction": null,
                                                     "enforced": true
-                                                }
+                                                },
+                                                "marginal_unit_amount_cents": 1500,
+                                                "tier_breakdown": [
+                                                    {
+                                                        "from": 1,
+                                                        "to": 3,
+                                                        "units": 3,
+                                                        "unit_amount_cents": 1500,
+                                                        "subtotal_cents": 4500
+                                                    }
+                                                ],
+                                                "estimated": false,
+                                                "released_tier_breakdown": [],
+                                                "monthly_saving_cents": null
+                                            }
+                                        }
+                                    },
+                                    "reduction": {
+                                        "summary": "GET /v1/accounts/{account}/additional-nif-seats/preview \u00b7 200 reduction at renewal",
+                                        "value": {
+                                            "data": {
+                                                "object": "additional_nif_seat_change_preview",
+                                                "amount": "0.00",
+                                                "tax_amount": "0.00",
+                                                "total": "0.00",
+                                                "product": "additional-nifs",
+                                                "current_contracted": 3,
+                                                "target_contracted": 2,
+                                                "seats_to_buy": 0,
+                                                "currency": "EUR",
+                                                "recurring_quantity": 2,
+                                                "recurring_total_cents": 3630,
+                                                "next_invoice_at": "2026-12-01T00:00:00+00:00",
+                                                "pending_reduction": {
+                                                    "contracted": 2,
+                                                    "effective_at": "2026-12-01T00:00:00+00:00",
+                                                    "deactivations": [],
+                                                    "offer_package_loss": null
+                                                },
+                                                "deactivations_required": 0,
+                                                "cancels_pending_reduction": false,
+                                                "offer_package_loss": null,
+                                                "charges_now": false,
+                                                "requires_payment_method": false,
+                                                "requires_active_plan": false,
+                                                "included_in_trial": false,
+                                                "applies_when": "renewal",
+                                                "seats": {
+                                                    "contracted": 3,
+                                                    "occupied": 2,
+                                                    "free": 1,
+                                                    "agreed_minimum": 0,
+                                                    "agreed_minimum_ends_at": null,
+                                                    "reducible_to": 0,
+                                                    "pending_reduction": {
+                                                        "contracted": 2,
+                                                        "effective_at": "2026-12-01T00:00:00+00:00",
+                                                        "deactivations": [],
+                                                        "offer_package_loss": null
+                                                    },
+                                                    "enforced": true
+                                                },
+                                                "marginal_unit_amount_cents": 1500,
+                                                "tier_breakdown": [
+                                                    {
+                                                        "from": 1,
+                                                        "to": 2,
+                                                        "units": 2,
+                                                        "unit_amount_cents": 1500,
+                                                        "subtotal_cents": 3000
+                                                    }
+                                                ],
+                                                "estimated": false,
+                                                "released_tier_breakdown": [
+                                                    {
+                                                        "from": 3,
+                                                        "to": 3,
+                                                        "units": 1,
+                                                        "unit_amount_cents": 1500,
+                                                        "subtotal_cents": 1500
+                                                    }
+                                                ],
+                                                "monthly_saving_cents": 1500
                                             }
                                         }
                                     }
@@ -436258,14 +437053,21 @@
                                                 "errors": {},
                                                 "error_codes": {},
                                                 "plan": "empresario",
-                                                "monthly_amount_cents": 3500,
-                                                "proration_amount_cents": 1750,
+                                                "monthly_amount_cents": 1200,
+                                                "proration_amount_cents": 300,
                                                 "account_id": null,
                                                 "customers_status": "none",
                                                 "customers_queued": 0,
                                                 "customers_code": null,
                                                 "name": "Talleres Garc\u00eda SL",
-                                                "company_id": null
+                                                "company_id": null,
+                                                "welcome_offer": {
+                                                    "percent_off": 50,
+                                                    "months": 2,
+                                                    "ends_on": null,
+                                                    "monthly_amount_cents": 600,
+                                                    "full_price_from": "2027-01-01"
+                                                }
                                             },
                                             {
                                                 "line": 3,
@@ -436284,7 +437086,8 @@
                                                 "customers_queued": 0,
                                                 "customers_code": null,
                                                 "name": "Distribuciones Ib\u00e9ricas, S.L.",
-                                                "company_id": null
+                                                "company_id": null,
+                                                "welcome_offer": null
                                             },
                                             {
                                                 "line": 4,
@@ -436303,7 +437106,8 @@
                                                 "customers_queued": 0,
                                                 "customers_code": null,
                                                 "name": "Reformas Levante, S.A.",
-                                                "company_id": null
+                                                "company_id": null,
+                                                "welcome_offer": null
                                             },
                                             {
                                                 "line": 5,
@@ -436326,7 +437130,8 @@
                                                 "customers_queued": 0,
                                                 "customers_code": null,
                                                 "name": null,
-                                                "company_id": null
+                                                "company_id": null,
+                                                "welcome_offer": null
                                             }
                                         ],
                                         "totals": {
@@ -436340,17 +437145,17 @@
                                         "cost": {
                                             "currency": "EUR",
                                             "managed_account": {
-                                                "monthly_amount_cents": 3500,
-                                                "proration_amount_cents": 1750,
-                                                "tax_amount_cents": 368,
-                                                "total_amount_cents": 2118,
+                                                "monthly_amount_cents": 1200,
+                                                "proration_amount_cents": 300,
+                                                "tax_amount_cents": 63,
+                                                "total_amount_cents": 363,
                                                 "tax_rate": 21,
                                                 "next_invoice_date": "2026-11-01T00:00:00+00:00",
-                                                "recurring_quantity": 3,
-                                                "recurring_base_cents": 10500,
-                                                "recurring_total_cents": 12705,
-                                                "monthly_tax_amount_cents": 735,
-                                                "monthly_total_cents": 4235
+                                                "recurring_quantity": 6,
+                                                "recurring_base_cents": 8100,
+                                                "recurring_total_cents": 9801,
+                                                "monthly_tax_amount_cents": 252,
+                                                "monthly_total_cents": 1452
                                             },
                                             "own_nif": {
                                                 "monthly_amount_cents": 1500,
@@ -436366,18 +437171,19 @@
                                                 "monthly_total_cents": 1815
                                             },
                                             "total": {
-                                                "monthly_amount_cents": 5000,
-                                                "proration_amount_cents": 2500,
-                                                "tax_amount_cents": 526,
-                                                "total_amount_cents": 3026,
+                                                "monthly_amount_cents": 2700,
+                                                "proration_amount_cents": 1050,
+                                                "tax_amount_cents": 221,
+                                                "total_amount_cents": 1271,
                                                 "tax_rate": 21,
                                                 "next_invoice_date": "2026-11-01T00:00:00+00:00",
-                                                "recurring_quantity": 4,
-                                                "recurring_base_cents": 12000,
-                                                "recurring_total_cents": 14520,
-                                                "monthly_tax_amount_cents": 1050,
-                                                "monthly_total_cents": 6050
-                                            }
+                                                "recurring_quantity": 7,
+                                                "recurring_base_cents": 9600,
+                                                "recurring_total_cents": 11616,
+                                                "monthly_tax_amount_cents": 567,
+                                                "monthly_total_cents": 3267
+                                            },
+                                            "pricing_model": "graduated"
                                         },
                                         "own_company_customers": null
                                     }
@@ -436453,6 +437259,31 @@
                     },
                     "429": {
                         "$ref": "#/components/responses/TooManyRequests"
+                    },
+                    "503": {
+                        "description": "The cost of the import could not be calculated. Retry the preview; an unavailable amount is not a free import.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                },
+                                "examples": {
+                                    "gestoria_seat_preview_unavailable": {
+                                        "summary": "POST /v1/accounts/imports/preview \u00b7 503 gestoria_seat_preview_unavailable",
+                                        "value": {
+                                            "error": {
+                                                "type": "service_unavailable_error",
+                                                "code": "gestoria_seat_preview_unavailable",
+                                                "subcode": "gestoria_seat_preview_unavailable",
+                                                "message": "No se puede calcular el cargo de la empresa gestionada. Revisa la configuraci\u00f3n de facturaci\u00f3n antes de continuar.",
+                                                "doc_url": "https://docs.factuarea.com/guides/errors#gestoria_seat_preview_unavailable",
+                                                "request_id": "req_preview_unavailable"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
                     },
                     "401": {
                         "$ref": "#/components/responses/Unauthorized"
@@ -436585,11 +437416,19 @@
                                         "to_plan": "empresario",
                                         "effective": "immediate",
                                         "effective_at": null,
-                                        "prorated_amount_cents": 1250,
-                                        "next_invoice_amount_cents": 3500,
+                                        "prorated_amount_cents": 105,
+                                        "next_invoice_amount_cents": 1200,
                                         "currency": "EUR",
                                         "renews_at": "2026-10-27T09:00:00+00:00",
-                                        "deactivates": []
+                                        "deactivates": [],
+                                        "pricing_model": "graduated",
+                                        "welcome_offer": {
+                                            "percent_off": 50,
+                                            "months": 2,
+                                            "ends_on": "2026-11-27",
+                                            "monthly_amount_cents": 600,
+                                            "full_price_from": "2026-11-27"
+                                        }
                                     }
                                 }
                             }
@@ -436648,6 +437487,31 @@
                                     "examples": [
                                         "2026-06-01"
                                     ]
+                                }
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "The price of the managed account could not be calculated. Retry the preview; an unavailable amount is not a free change.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                },
+                                "examples": {
+                                    "gestoria_seat_preview_unavailable": {
+                                        "summary": "GET /v1/accounts/{account}/plan/preview \u00b7 503 gestoria_seat_preview_unavailable",
+                                        "value": {
+                                            "error": {
+                                                "type": "service_unavailable_error",
+                                                "code": "gestoria_seat_preview_unavailable",
+                                                "subcode": "gestoria_seat_preview_unavailable",
+                                                "message": "No se puede calcular el cargo de la empresa gestionada. Revisa la configuraci\u00f3n de facturaci\u00f3n antes de continuar.",
+                                                "doc_url": "https://docs.factuarea.com/guides/errors#gestoria_seat_preview_unavailable",
+                                                "request_id": "req_preview_unavailable"
+                                            }
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -436717,6 +437581,15 @@
                         }
                     },
                     {
+                        "name": "tax_id",
+                        "in": "query",
+                        "description": "Tax ID (NIF/CIF/NIE) of the holder, optional: `welcome_offer` is `null` when it already had the welcome discount, granted once per tax ID. Without it, the discount is assumed to apply.",
+                        "schema": {
+                            "type": "string",
+                            "maxLength": 20
+                        }
+                    },
+                    {
                         "$ref": "#/components/parameters/FactuareaVersion"
                     }
                 ],
@@ -436736,25 +437609,70 @@
                                         "data"
                                     ]
                                 },
-                                "example": {
-                                    "data": {
-                                        "object": "managed_account_provisioning_preview",
-                                        "amount_cents": 1250,
-                                        "tax_amount_cents": 263,
-                                        "total_cents": 1513,
-                                        "tax_rate": 21,
-                                        "currency": "eur",
-                                        "next_invoice_date": "2026-11-01T00:00:00+00:00",
-                                        "unit_amount_cents": 3500,
-                                        "is_first_seat": false,
-                                        "recurring_quantity": 4,
-                                        "recurring_base_cents": 14000,
-                                        "recurring_total_cents": 16940,
-                                        "requires_payment_method": false,
-                                        "requires_active_plan": false,
-                                        "included_in_trial": false,
-                                        "already_covered": false,
-                                        "zero_reason": null
+                                "examples": {
+                                    "with_welcome_offer": {
+                                        "summary": "New account with the welcome discount",
+                                        "description": "A welcome campaign is open and the tax ID never had the discount, or `tax_id` was not sent. What is charged today is prorated from the discounted price; `account_monthly_amount_cents` is what the account will cost once the discount ends.",
+                                        "value": {
+                                            "data": {
+                                                "object": "managed_account_provisioning_preview",
+                                                "amount_cents": 300,
+                                                "tax_amount_cents": 63,
+                                                "total_cents": 363,
+                                                "tax_rate": 21,
+                                                "currency": "eur",
+                                                "next_invoice_date": "2026-11-01T00:00:00+00:00",
+                                                "unit_amount_cents": 1200,
+                                                "is_first_seat": false,
+                                                "recurring_quantity": 6,
+                                                "recurring_base_cents": 8100,
+                                                "recurring_total_cents": 9801,
+                                                "requires_payment_method": false,
+                                                "requires_active_plan": false,
+                                                "included_in_trial": false,
+                                                "already_covered": false,
+                                                "zero_reason": null,
+                                                "pricing_model": "graduated",
+                                                "welcome_offer": {
+                                                    "percent_off": 50,
+                                                    "months": 2,
+                                                    "ends_on": null,
+                                                    "monthly_amount_cents": 600,
+                                                    "full_price_from": "2027-01-01"
+                                                },
+                                                "account_monthly_amount_cents": 1200,
+                                                "additional_nif_next_cents": 1200
+                                            }
+                                        }
+                                    },
+                                    "without_welcome_offer": {
+                                        "summary": "No welcome discount: `welcome_offer` is null",
+                                        "description": "No welcome campaign is open, or the tax ID already had the discount. The account is charged at full price from the first day.",
+                                        "value": {
+                                            "data": {
+                                                "object": "managed_account_provisioning_preview",
+                                                "amount_cents": 600,
+                                                "tax_amount_cents": 126,
+                                                "total_cents": 726,
+                                                "tax_rate": 21,
+                                                "currency": "eur",
+                                                "next_invoice_date": "2026-11-01T00:00:00+00:00",
+                                                "unit_amount_cents": 1200,
+                                                "is_first_seat": false,
+                                                "recurring_quantity": 6,
+                                                "recurring_base_cents": 8700,
+                                                "recurring_total_cents": 10527,
+                                                "requires_payment_method": false,
+                                                "requires_active_plan": false,
+                                                "included_in_trial": false,
+                                                "already_covered": false,
+                                                "zero_reason": null,
+                                                "pricing_model": "graduated",
+                                                "welcome_offer": null,
+                                                "account_monthly_amount_cents": 1200,
+                                                "additional_nif_next_cents": 1200
+                                            }
+                                        }
                                     }
                                 }
                             }
@@ -528119,7 +529037,14 @@
                                             "masked_email": null
                                         },
                                         "payment_assumed_at": null,
-                                        "plan_renews_at": "2026-10-27T09:00:00+00:00"
+                                        "plan_renews_at": "2026-10-27T09:00:00+00:00",
+                                        "welcome_offer": {
+                                            "percent_off": 50,
+                                            "months": 2,
+                                            "ends_on": "2026-11-27",
+                                            "monthly_amount_cents": 600,
+                                            "full_price_from": "2026-11-27"
+                                        }
                                     }
                                 }
                             }
@@ -569466,7 +570391,7 @@
             },
             "AccountBilling": {
                 "type": "object",
-                "description": "Billing snapshot of the authenticated company: current plan (trial, grace period, pending change), additional NIF subscription in `gestoria_seats` (when the account has additional tax IDs) and payment method. A tax ID whose billing is paid by another account returns `managed: true` with plan `gestionada`, no additional NIF subscription and no payment method: what the payer pays is never shown to it.",
+                "description": "Billing snapshot of the authenticated company: current plan (trial, grace period, pending change), additional NIF subscription in `gestoria_seats` (when the account has additional tax IDs), payment method and documents above the plan limit in `document_overage`. A tax ID whose billing is paid by another account returns `managed: true` with plan `gestionada`, no additional NIF subscription, no payment method and no document overage: what the payer pays is never shown to it.",
                 "properties": {
                     "object": {
                         "type": "string",
@@ -569479,7 +570404,7 @@
                     "managed": {
                         "type": "boolean",
                         "example": false,
-                        "description": "true when the effective tax ID is paid by another account: it has no plan billing of its own, so `gestoria_seats` and `payment_method` are null."
+                        "description": "true when the effective tax ID is paid by another account: it has no plan billing of its own, so `gestoria_seats`, `payment_method` and `document_overage` are null."
                     },
                     "plan": {
                         "type": "object",
@@ -569650,7 +570575,7 @@
                                     "null"
                                 ],
                                 "example": "15.00",
-                                "description": "Taxable base of one seat per billing cycle, in euros as a 2-decimal string."
+                                "description": "Taxable base of one seat per billing cycle, in euros as a 2-decimal string. With tiered pricing it is the average of the billed seats; what each seat costs is in `pricing`."
                             },
                             "tax_rate": {
                                 "type": [
@@ -569682,7 +570607,7 @@
                                     "null"
                                 ],
                                 "example": "72.60",
-                                "description": "Projected recurring total of the seat line: `unit_amount` \u00d7 `quantity` plus the VAT on that amount, as Stripe charges it (not `total_per_seat` \u00d7 `quantity`, which rounds VAT per seat). In euros as a 2-decimal string. Null when VAT is not resolved."
+                                "description": "Projected recurring total of the seat line: its taxable base plus the VAT on that amount, as Stripe charges it (not `total_per_seat` \u00d7 `quantity`, which rounds per seat). With tiered pricing the base is the sum of the tiers, not `unit_amount` \u00d7 `quantity`. In euros as a 2-decimal string. Null when VAT is not resolved."
                             },
                             "currency": {
                                 "type": [
@@ -569720,6 +570645,17 @@
                                 ],
                                 "format": "date-time",
                                 "description": "Scheduled end of the additional NIF subscription (ISO 8601) when cancelled at period end, or null."
+                            },
+                            "pricing": {
+                                "anyOf": [
+                                    {
+                                        "$ref": "#/components/schemas/AdditionalNifPricing"
+                                    },
+                                    {
+                                        "type": "null"
+                                    }
+                                ],
+                                "description": "Price of the additional tax ID seats by tier, with the same shape as in the seats status, or null when the price could not be read."
                             }
                         },
                         "required": [
@@ -569734,7 +570670,8 @@
                             "currency",
                             "billing_interval",
                             "next_invoice_at",
-                            "ends_at"
+                            "ends_at",
+                            "pricing"
                         ]
                     },
                     "payment_method": {
@@ -569765,6 +570702,105 @@
                             "brand",
                             "last_four"
                         ]
+                    },
+                    "document_overage": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "description": "Documents above the plan limit, added up across every company the account pays for. Null when `managed` is true: read it on the company that pays.",
+                        "properties": {
+                            "mode": {
+                                "type": "string",
+                                "enum": [
+                                    "billable",
+                                    "blocked",
+                                    "off"
+                                ],
+                                "example": "billable",
+                                "description": "`billable`: documents above the limit are charged. `blocked`: they cannot be charged, see `reason`. `off`: charging is switched off."
+                            },
+                            "reason": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "enum": [
+                                    "mode_off",
+                                    "no_fixed_limit",
+                                    "sandbox",
+                                    "no_paid_subscription",
+                                    "trialing",
+                                    "free_grant",
+                                    "no_payment_method",
+                                    "payment_issue",
+                                    "billing_not_live",
+                                    "read_failed",
+                                    null
+                                ],
+                                "example": null,
+                                "description": "Why documents above the limit are not charged; `mode_off` when `mode` is `off`. Null when `mode` is `billable`."
+                            },
+                            "units": {
+                                "type": "integer",
+                                "example": 40,
+                                "description": "Chargeable documents above the limit in the current annual windows. It can be lower than the documents counted minus the limit."
+                            },
+                            "billed_units": {
+                                "type": "integer",
+                                "example": 0,
+                                "description": "Units of the current annual windows already settled."
+                            },
+                            "accrued_amount": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "example": "2.80",
+                                "description": "Amount still to be settled, before VAT, in euros as a 2-decimal string. It includes what is pending from an annual window already closed, so it can be above zero with `units` at 0."
+                            },
+                            "next_settlement_on": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "format": "date",
+                                "example": "2027-03-31",
+                                "description": "Day of the next settlement, or null when nothing will be charged."
+                            },
+                            "rates": {
+                                "type": "array",
+                                "description": "Price of one document above the limit for each plan in use. Empty when charging is switched off.",
+                                "items": {
+                                    "type": "object",
+                                    "properties": {
+                                        "plan": {
+                                            "type": "string",
+                                            "example": "empresario",
+                                            "description": "Plan the price applies to."
+                                        },
+                                        "unit_amount": {
+                                            "type": "string",
+                                            "example": "0.07",
+                                            "description": "Price before VAT, in euros as a string with at least 2 decimals."
+                                        }
+                                    },
+                                    "required": [
+                                        "plan",
+                                        "unit_amount"
+                                    ]
+                                }
+                            }
+                        },
+                        "required": [
+                            "mode",
+                            "reason",
+                            "units",
+                            "billed_units",
+                            "accrued_amount",
+                            "next_settlement_on",
+                            "rates"
+                        ]
                     }
                 },
                 "required": [
@@ -569772,9 +570808,233 @@
                     "managed",
                     "plan",
                     "gestoria_seats",
-                    "payment_method"
+                    "payment_method",
+                    "document_overage"
                 ],
                 "title": "AccountBilling"
+            },
+            "AccountDocumentOverage": {
+                "type": "object",
+                "additionalProperties": false,
+                "description": "Documents above the plan limit for the tax IDs in the credential scope. The totals add up those tax IDs only.",
+                "properties": {
+                    "object": {
+                        "type": "string",
+                        "enum": [
+                            "account_document_overage"
+                        ],
+                        "example": "account_document_overage",
+                        "description": "Stripe-like discriminator. Always `account_document_overage` for this resource."
+                    },
+                    "mode": {
+                        "type": "string",
+                        "enum": [
+                            "billable",
+                            "blocked",
+                            "off"
+                        ],
+                        "example": "billable",
+                        "description": "`billable`: documents above the limit are charged. `blocked`: they cannot be charged, see `reason`. `off`: charging is switched off."
+                    },
+                    "reason": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "enum": [
+                            "mode_off",
+                            "no_fixed_limit",
+                            "sandbox",
+                            "no_paid_subscription",
+                            "trialing",
+                            "free_grant",
+                            "no_payment_method",
+                            "payment_issue",
+                            "billing_not_live",
+                            "read_failed",
+                            null
+                        ],
+                        "example": null,
+                        "description": "Why documents above the limit are not charged; `mode_off` when `mode` is `off`. Null when `mode` is `billable` or when another account pays."
+                    },
+                    "units": {
+                        "type": "integer",
+                        "example": 40,
+                        "description": "Chargeable documents above the limit in the current annual windows."
+                    },
+                    "billed_units": {
+                        "type": "integer",
+                        "example": 0,
+                        "description": "Units of the current annual windows already settled."
+                    },
+                    "accrued_amount": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "example": "2.80",
+                        "description": "Amount still to be settled, before VAT, in euros as a 2-decimal string. It includes what is pending from an annual window already closed, so it can be above zero with `units` at 0. Null when another account pays for any of the tax IDs."
+                    },
+                    "next_settlement_on": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date",
+                        "example": "2027-03-31",
+                        "description": "Day of the next settlement, or null when nothing will be charged or another account pays."
+                    },
+                    "companies": {
+                        "type": "array",
+                        "description": "One entry per tax ID in the credential scope, with or without documents above its limit.",
+                        "items": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "properties": {
+                                "id": {
+                                    "type": "string",
+                                    "format": "uuid",
+                                    "example": "01931b3e-7c4a-7f2e-9a8b-4d6e7f8a9b0c",
+                                    "description": "Opaque identifier (UUID v7) of the company."
+                                },
+                                "tax_id": {
+                                    "type": "string",
+                                    "example": "B12345674",
+                                    "description": "Tax ID; empty when the company has none yet."
+                                },
+                                "name": {
+                                    "type": "string",
+                                    "example": "Asesor\u00eda Turia SL",
+                                    "description": "Name of the company."
+                                },
+                                "plan": {
+                                    "type": "string",
+                                    "example": "empresario",
+                                    "description": "Plan that sets the limit and the price; `none` when no plan is in force."
+                                },
+                                "window": {
+                                    "type": "object",
+                                    "additionalProperties": false,
+                                    "description": "Current annual window of the count.",
+                                    "properties": {
+                                        "start": {
+                                            "type": "string",
+                                            "format": "date",
+                                            "example": "2026-05-15",
+                                            "description": "First day, inclusive."
+                                        },
+                                        "end": {
+                                            "type": "string",
+                                            "format": "date",
+                                            "example": "2027-05-14",
+                                            "description": "Last day, inclusive."
+                                        }
+                                    },
+                                    "required": [
+                                        "start",
+                                        "end"
+                                    ]
+                                },
+                                "used": {
+                                    "type": "integer",
+                                    "example": 6040,
+                                    "description": "Documents counted in the window."
+                                },
+                                "limit": {
+                                    "type": [
+                                        "integer",
+                                        "null"
+                                    ],
+                                    "example": 6000,
+                                    "description": "Documents included in the plan per window. Null when the plan has no fixed limit or no plan is in force."
+                                },
+                                "units": {
+                                    "type": "integer",
+                                    "example": 40,
+                                    "description": "Chargeable documents above the limit. It can be lower than `used` minus `limit`."
+                                },
+                                "billed_units": {
+                                    "type": "integer",
+                                    "example": 0,
+                                    "description": "Units of this window already settled."
+                                },
+                                "unit_amount": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ],
+                                    "example": "0.07",
+                                    "description": "Price of one document above the limit, before VAT, in euros as a string with at least 2 decimals. Null when charging is switched off, the plan has no price or another account pays."
+                                },
+                                "accrued_amount": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ],
+                                    "example": "2.80",
+                                    "description": "Amount still to be settled for this tax ID, before VAT, in euros as a 2-decimal string. Null when another account pays."
+                                },
+                                "mode": {
+                                    "type": "string",
+                                    "enum": [
+                                        "billable",
+                                        "blocked",
+                                        "off"
+                                    ],
+                                    "example": "billable",
+                                    "description": "`billable`: documents above the limit are charged. `blocked`: they cannot be charged, see `reason`. `off`: charging is switched off."
+                                },
+                                "reason": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ],
+                                    "enum": [
+                                        "mode_off",
+                                        "no_fixed_limit",
+                                        "sandbox",
+                                        "no_paid_subscription",
+                                        "trialing",
+                                        "free_grant",
+                                        "no_payment_method",
+                                        "payment_issue",
+                                        "billing_not_live",
+                                        "read_failed",
+                                        null
+                                    ],
+                                    "example": null,
+                                    "description": "Why documents above the limit are not charged; `mode_off` when `mode` is `off`. Null when `mode` is `billable` or when another account pays."
+                                }
+                            },
+                            "required": [
+                                "id",
+                                "tax_id",
+                                "name",
+                                "plan",
+                                "window",
+                                "used",
+                                "limit",
+                                "units",
+                                "billed_units",
+                                "unit_amount",
+                                "accrued_amount",
+                                "mode",
+                                "reason"
+                            ]
+                        }
+                    }
+                },
+                "required": [
+                    "object",
+                    "mode",
+                    "reason",
+                    "units",
+                    "billed_units",
+                    "accrued_amount",
+                    "next_settlement_on",
+                    "companies"
+                ],
+                "title": "AccountDocumentOverage"
             },
             "AccountEventEnvelope": {
                 "type": "object",
@@ -569923,10 +571183,11 @@
                     "account.nif_archived",
                     "account.import_completed",
                     "account.seats_updated",
-                    "account.offer_package_ended"
+                    "account.offer_package_ended",
+                    "account.document_quota_threshold_crossed"
                 ],
                 "example": "account.member_added",
-                "description": "Type of an account-level event (the `account.*` catalog). Only account webhook endpoints can subscribe to them: they are not part of the company event catalog (`GET /v1/event-catalog`). Members: `account.member_added`, `account.member_removed`, `account.member_role_changed`, `account.owner_transferred` and `account.member_grant_changed`. Relations between accounts: `account.access_granted`, `account.access_revoked` and `account.access_level_changed`. Managed accounts: `account.managed_account_provisioned`, `account.managed_account_claimed` and `account.management_ended`. Tax IDs of the account: `account.nif_added`, `account.nif_transferred` and `account.nif_archived`. Bulk imports: `account.import_completed`.",
+                "description": "Type of an account-level event (the `account.*` catalog). Only account webhook endpoints can subscribe to them: they are not part of the company event catalog (`GET /v1/event-catalog`). Members: `account.member_added`, `account.member_removed`, `account.member_role_changed`, `account.owner_transferred` and `account.member_grant_changed`. Relations between accounts: `account.access_granted`, `account.access_revoked` and `account.access_level_changed`. Managed accounts: `account.managed_account_provisioned`, `account.managed_account_claimed` and `account.management_ended`. Tax IDs of the account: `account.nif_added`, `account.nif_transferred` and `account.nif_archived`. Bulk imports: `account.import_completed`. Billing: `account.seats_updated`, `account.offer_package_ended` and `account.document_quota_threshold_crossed`.",
                 "title": "AccountEventType"
             },
             "AccountInvitation": {
@@ -571968,9 +573229,95 @@
                 ],
                 "title": "AddTaskExternalLinkV1Request"
             },
+            "AdditionalNifPricing": {
+                "type": "object",
+                "description": "Price of the additional tax ID seats of the account. With `graduated`, each seat costs the price of the tier its position falls in, so the seats already contracted never change price when you add another. With `flat`, every seat costs the same and there is a single tier. Amounts are integer cents per month without VAT.",
+                "properties": {
+                    "model": {
+                        "type": "string",
+                        "enum": [
+                            "flat",
+                            "graduated"
+                        ],
+                        "example": "graduated",
+                        "description": "`flat` (one price for every seat) or `graduated` (price by tier)."
+                    },
+                    "interval": {
+                        "type": "string",
+                        "enum": [
+                            "month"
+                        ],
+                        "example": "month",
+                        "description": "The seats are always billed monthly, regardless of the plan interval."
+                    },
+                    "currency": {
+                        "type": "string",
+                        "example": "EUR",
+                        "description": "ISO 4217 currency code (uppercase)."
+                    },
+                    "tiers": {
+                        "type": "array",
+                        "minItems": 1,
+                        "description": "Price tiers, in order and without gaps from position 1.",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "from": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "example": 6,
+                                    "description": "Position of the first seat of the tier."
+                                },
+                                "to": {
+                                    "type": [
+                                        "integer",
+                                        "null"
+                                    ],
+                                    "minimum": 1,
+                                    "example": 20,
+                                    "description": "Position of the last seat of the tier, or null in the last one, which has no upper limit."
+                                },
+                                "unit_amount_cents": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "example": 1200,
+                                    "description": "Monthly price of each seat of the tier, in cents without VAT."
+                                }
+                            },
+                            "required": [
+                                "from",
+                                "to",
+                                "unit_amount_cents"
+                            ]
+                        }
+                    },
+                    "marginal_unit_amount_cents": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "example": 1200,
+                        "description": "Monthly price of the NEXT seat (the position after the contracted ones), in cents without VAT."
+                    },
+                    "tier_breakdown": {
+                        "type": "array",
+                        "description": "The contracted seats by tier: only the occupied tiers. Empty when the account pays for no seats yet.",
+                        "items": {
+                            "$ref": "#/components/schemas/AdditionalNifTierBreakdownRow"
+                        }
+                    }
+                },
+                "required": [
+                    "model",
+                    "interval",
+                    "currency",
+                    "tiers",
+                    "marginal_unit_amount_cents",
+                    "tier_breakdown"
+                ],
+                "title": "AdditionalNifPricing"
+            },
             "AdditionalNifSeatChangePreview": {
                 "type": "object",
-                "description": "Preview, without charging or writing, of setting the contracted seats of additional tax IDs to `contracted_seats`: the amount charged today when it is a purchase; for a reduction the amount is 0, the pending reduction it would schedule (without selection), how many tax IDs would have to be chosen and the offer package it would lose. `amount`, `tax_amount` and `total` are euro 2-decimal strings; `recurring_total_cents` stays in cents, as its name states.",
+                "description": "Preview, without charging or writing, of setting the contracted seats of additional tax IDs to `contracted_seats`: the amount charged today when it is a purchase; for a reduction the amount is 0, the pending reduction it would schedule (without selection), how many tax IDs would have to be chosen and the offer package it would lose. `amount`, `tax_amount` and `total` are euro 2-decimal strings; every `*_cents` field stays in cents, as its name states.",
                 "properties": {
                     "object": {
                         "type": "string",
@@ -572037,8 +573384,8 @@
                             "integer",
                             "null"
                         ],
-                        "example": 908,
-                        "description": "Projected recurring total with VAT, in cents; null when VAT is not calculable."
+                        "example": 5445,
+                        "description": "Projected recurring total of `recurring_quantity` seats with VAT, in cents. In a reduction it is what the renewal will charge, and 0 when no seats are left. Null when the payment provider does not answer, the price could not be read or VAT is not calculable; when the reduction loses an offer package (see `offer_package_loss`); and when the quantity does not change or the account is not billed."
                     },
                     "next_invoice_at": {
                         "type": [
@@ -572115,6 +573462,43 @@
                     "seats": {
                         "$ref": "#/components/schemas/ContractedSeats",
                         "description": "Contracted-seats block AFTER the change."
+                    },
+                    "marginal_unit_amount_cents": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "minimum": 0,
+                        "example": 1500,
+                        "description": "Monthly price without VAT, in cents, of the first seat bought or, in a reduction, of the last seat released. Null when the price could not be read. Present only when the change buys or reduces seats of a billed account."
+                    },
+                    "tier_breakdown": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AdditionalNifTierBreakdownRow"
+                        },
+                        "description": "The resulting seats by price tier. Empty when none are left or when the price could not be read. Present only when the change buys or reduces seats of a billed account."
+                    },
+                    "estimated": {
+                        "type": "boolean",
+                        "example": false,
+                        "description": "true when the amount charged today is a local estimate because the payment provider could not simulate the invoice. Always false in a reduction. Present only when the change buys or reduces seats of a billed account."
+                    },
+                    "released_tier_breakdown": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AdditionalNifTierBreakdownRow"
+                        },
+                        "description": "The seats a reduction releases, by price tier. Empty in a purchase. Present only when the change buys or reduces seats of a billed account."
+                    },
+                    "monthly_saving_cents": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "minimum": 0,
+                        "example": null,
+                        "description": "How much the monthly fee goes down with the reduction, in cents without VAT. Null in a purchase and when the price could not be read. Present only when the change buys or reduces seats of a billed account."
                     }
                 },
                 "required": [
@@ -572183,6 +573567,17 @@
                     "seats": {
                         "$ref": "#/components/schemas/ContractedSeats",
                         "description": "Contracted-seats block for additional tax IDs."
+                    },
+                    "pricing": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/AdditionalNifPricing"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "description": "Price of the additional tax ID seats of the account, or null when the price could not be read or when the account is paid by its provider."
                     }
                 },
                 "required": [
@@ -572191,9 +573586,54 @@
                     "quantity",
                     "seats_billable",
                     "max_additional_nifs",
-                    "seats"
+                    "seats",
+                    "pricing"
                 ],
                 "title": "AdditionalNifSeats"
+            },
+            "AdditionalNifTierBreakdownRow": {
+                "type": "object",
+                "description": "One occupied price tier: the seats that fall in it and what they cost per month. Amounts are integer cents without VAT.",
+                "properties": {
+                    "from": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "example": 1,
+                        "description": "Position of the first seat of the row. The first additional tax ID of the account is position 1."
+                    },
+                    "to": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "example": 5,
+                        "description": "Position of the last seat of the row."
+                    },
+                    "units": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "example": 5,
+                        "description": "Seats in the row: `to` - `from` + 1."
+                    },
+                    "unit_amount_cents": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "example": 1500,
+                        "description": "Monthly price of each seat of the row, in cents without VAT."
+                    },
+                    "subtotal_cents": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "example": 7500,
+                        "description": "Monthly price of the row: `units` \u00d7 `unit_amount_cents`, in cents without VAT."
+                    }
+                },
+                "required": [
+                    "from",
+                    "to",
+                    "units",
+                    "unit_amount_cents",
+                    "subtotal_cents"
+                ],
+                "title": "AdditionalNifTierBreakdownRow"
             },
             "AeatAccessRecord": {
                 "type": "object",
@@ -592739,6 +594179,27 @@
                             }
                         ],
                         "description": "What the applied offer package would lose, or null."
+                    },
+                    "marginal_unit_amount_cents": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "minimum": 0,
+                        "example": 1500,
+                        "description": "Monthly price without VAT, in cents, of the first tax ID that would be bought: the position after the contracted seats. Null when the price could not be read."
+                    },
+                    "tier_breakdown": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AdditionalNifTierBreakdownRow"
+                        },
+                        "description": "The resulting seats by price tier; a single row when every seat costs the same. Empty when the price could not be read."
+                    },
+                    "estimated": {
+                        "type": "boolean",
+                        "example": false,
+                        "description": "true when the amount charged today is a local estimate because the payment provider could not simulate the invoice."
                     }
                 },
                 "required": [
@@ -592763,7 +594224,10 @@
                     "included_in_seats",
                     "seats",
                     "cancels_pending_reduction",
-                    "offer_package_loss"
+                    "offer_package_loss",
+                    "marginal_unit_amount_cents",
+                    "tier_breakdown",
+                    "estimated"
                 ],
                 "title": "CompanySeatChargePreview"
             },
@@ -595892,7 +597356,8 @@
                                 "account.nif_archived",
                                 "account.import_completed",
                                 "account.seats_updated",
-                                "account.offer_package_ended"
+                                "account.offer_package_ended",
+                                "account.document_quota_threshold_crossed"
                             ]
                         },
                         "minItems": 1
@@ -650377,6 +651842,59 @@
                         "format": "date-time",
                         "example": "2026-10-27T09:00:00+00:00",
                         "description": "End of the current billing period of the plan (ISO 8601): when a pending downgrade takes effect and the next periodic invoice is issued. `null` when the account is not charged to your account."
+                    },
+                    "welcome_offer": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "description": "Welcome discount in force for this account, or `null` when it has none: it already ended, it was never granted (no welcome campaign was open, or its tax ID had already had one) or the account is not charged to your account.",
+                        "properties": {
+                            "percent_off": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 100,
+                                "example": 50,
+                                "description": "Discount on the price of the plan, as a whole-number percentage. Additional tax IDs and employee seats have no discount."
+                            },
+                            "months": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "example": 2,
+                                "description": "Months the discount was granted for."
+                            },
+                            "ends_on": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "format": "date",
+                                "example": "2026-11-27",
+                                "description": "Day the discount ends (`YYYY-MM-DD`): every renewal before it keeps the discount. `null` in the preview of a new account: it is granted when the account is provisioned."
+                            },
+                            "monthly_amount_cents": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "example": 600,
+                                "description": "What you pay per month for this account while the discount lasts, without VAT, in cents."
+                            },
+                            "full_price_from": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "format": "date",
+                                "example": "2026-11-27",
+                                "description": "First renewal charged at full price (`YYYY-MM-DD`), or `null` when it is not known. A period already paid at a discount is never charged again."
+                            }
+                        },
+                        "required": [
+                            "percent_off",
+                            "months",
+                            "ends_on",
+                            "monthly_amount_cents",
+                            "full_price_from"
+                        ]
                     }
                 },
                 "required": [
@@ -650399,7 +651917,8 @@
                     "created_at",
                     "claim",
                     "payment_assumed_at",
-                    "plan_renews_at"
+                    "plan_renews_at",
+                    "welcome_offer"
                 ],
                 "title": "ManagedAccount"
             },
@@ -650540,25 +652059,25 @@
                             "monthly_amount_cents": {
                                 "type": "integer",
                                 "minimum": 0,
-                                "example": 5000,
+                                "example": 3990,
                                 "description": "Monthly net amount added to your subscription, in cents."
                             },
                             "proration_amount_cents": {
                                 "type": "integer",
                                 "minimum": 0,
-                                "example": 2500,
+                                "example": 1995,
                                 "description": "Prorated net amount charged at once, in cents."
                             },
                             "tax_amount_cents": {
                                 "type": "integer",
                                 "minimum": 0,
-                                "example": 525,
+                                "example": 419,
                                 "description": "VAT of the amount charged at once, in cents (already rounded per account). 0 in imports saved before VAT was charged and in test imports."
                             },
                             "total_amount_cents": {
                                 "type": "integer",
                                 "minimum": 0,
-                                "example": 3025,
+                                "example": 2414,
                                 "description": "Amount actually charged at once with VAT (prorated amount plus `tax_amount_cents`), in cents. 0 in imports saved before VAT was charged and in test imports."
                             }
                         },
@@ -650758,25 +652277,25 @@
                                     "monthly_amount_cents": {
                                         "type": "integer",
                                         "minimum": 0,
-                                        "example": 3500,
+                                        "example": 2490,
                                         "description": "Monthly net amount, in cents."
                                     },
                                     "proration_amount_cents": {
                                         "type": "integer",
                                         "minimum": 0,
-                                        "example": 1750,
+                                        "example": 1245,
                                         "description": "Net amount prorated to the end of your current billing period and charged at once when applying, in cents."
                                     },
                                     "tax_amount_cents": {
                                         "type": "integer",
                                         "minimum": 0,
-                                        "example": 368,
+                                        "example": 261,
                                         "description": "VAT of the prorated amount charged at once, in cents (the VAT of the batch is the sum of the VAT rounded per account). 0 when nothing is charged."
                                     },
                                     "total_amount_cents": {
                                         "type": "integer",
                                         "minimum": 0,
-                                        "example": 2118,
+                                        "example": 1506,
                                         "description": "Prorated amount plus its VAT: what is charged today, in cents."
                                     },
                                     "tax_rate": {
@@ -650811,7 +652330,7 @@
                                             "null"
                                         ],
                                         "minimum": 0,
-                                        "example": 3500,
+                                        "example": 2490,
                                         "description": "Joint monthly fee that follows, taxable base, in cents, or `null`."
                                     },
                                     "recurring_total_cents": {
@@ -650820,7 +652339,7 @@
                                             "null"
                                         ],
                                         "minimum": 0,
-                                        "example": 4235,
+                                        "example": 3013,
                                         "description": "Joint monthly fee that follows with VAT, in cents; `null` without a VAT rate."
                                     },
                                     "monthly_tax_amount_cents": {
@@ -650829,7 +652348,7 @@
                                             "null"
                                         ],
                                         "minimum": 0,
-                                        "example": 735,
+                                        "example": 523,
                                         "description": "VAT of the monthly fee the batch ADDS, in cents, or `null` without a VAT rate."
                                     },
                                     "monthly_total_cents": {
@@ -650838,7 +652357,7 @@
                                             "null"
                                         ],
                                         "minimum": 0,
-                                        "example": 4235,
+                                        "example": 3013,
                                         "description": "Monthly fee the batch adds with VAT, in cents, or `null` without a VAT rate."
                                     }
                                 },
@@ -650950,25 +652469,25 @@
                                     "monthly_amount_cents": {
                                         "type": "integer",
                                         "minimum": 0,
-                                        "example": 5000,
+                                        "example": 3990,
                                         "description": "Monthly net amount, in cents."
                                     },
                                     "proration_amount_cents": {
                                         "type": "integer",
                                         "minimum": 0,
-                                        "example": 2500,
+                                        "example": 1995,
                                         "description": "Net amount prorated to the end of your current billing period and charged at once when applying, in cents."
                                     },
                                     "tax_amount_cents": {
                                         "type": "integer",
                                         "minimum": 0,
-                                        "example": 525,
+                                        "example": 419,
                                         "description": "VAT of the prorated amount charged at once, in cents (the VAT of the batch is the sum of the VAT rounded per account). 0 when nothing is charged."
                                     },
                                     "total_amount_cents": {
                                         "type": "integer",
                                         "minimum": 0,
-                                        "example": 3025,
+                                        "example": 2414,
                                         "description": "Prorated amount plus its VAT: what is charged today, in cents."
                                     },
                                     "tax_rate": {
@@ -651003,7 +652522,7 @@
                                             "null"
                                         ],
                                         "minimum": 0,
-                                        "example": 5000,
+                                        "example": 3990,
                                         "description": "Joint monthly fee that follows, taxable base, in cents, or `null`."
                                     },
                                     "recurring_total_cents": {
@@ -651012,7 +652531,7 @@
                                             "null"
                                         ],
                                         "minimum": 0,
-                                        "example": 6050,
+                                        "example": 4828,
                                         "description": "Joint monthly fee that follows with VAT, in cents; `null` without a VAT rate."
                                     },
                                     "monthly_tax_amount_cents": {
@@ -651021,7 +652540,7 @@
                                             "null"
                                         ],
                                         "minimum": 0,
-                                        "example": 1050,
+                                        "example": 838,
                                         "description": "VAT of the monthly fee the batch ADDS, in cents, or `null` without a VAT rate."
                                     },
                                     "monthly_total_cents": {
@@ -651030,7 +652549,7 @@
                                             "null"
                                         ],
                                         "minimum": 0,
-                                        "example": 6050,
+                                        "example": 4828,
                                         "description": "Monthly fee the batch adds with VAT, in cents, or `null` without a VAT rate."
                                     }
                                 },
@@ -651038,13 +652557,23 @@
                                     "monthly_amount_cents",
                                     "proration_amount_cents"
                                 ]
+                            },
+                            "pricing_model": {
+                                "type": "string",
+                                "enum": [
+                                    "plan",
+                                    "graduated"
+                                ],
+                                "example": "graduated",
+                                "description": "How your managed accounts are priced. `plan`: each account pays the price of its plan. `graduated`: the price depends on how many managed accounts and additional tax IDs you already pay for."
                             }
                         },
                         "required": [
                             "currency",
                             "managed_account",
                             "own_nif",
-                            "total"
+                            "total",
+                            "pricing_model"
                         ]
                     },
                     "own_company_customers": {
@@ -651220,13 +652749,13 @@
                     "monthly_amount_cents": {
                         "type": "integer",
                         "minimum": 0,
-                        "example": 3500,
+                        "example": 2490,
                         "description": "Monthly net amount the row adds to your subscription, in cents (0 when it is not charged: test import, row not applicable, already existing, trial)."
                     },
                     "proration_amount_cents": {
                         "type": "integer",
                         "minimum": 0,
-                        "example": 1750,
+                        "example": 1245,
                         "description": "Net amount prorated to the end of your current billing period that applying the row charges at once, in cents."
                     },
                     "account_id": {
@@ -651287,6 +652816,59 @@
                         ],
                         "example": null,
                         "description": "Reason of `customers_status: blocked`: the row itself was not applied (`nif_not_applied`), your account does not `operate` the managed account, the issuer is not an owner or admin of your own tax ID, your own tax ID is outside the tax ID scope of the key and was not registered by this import (`nif_not_in_key_scope`), the key lacks `contacts:write`, or the contact importer failed."
+                    },
+                    "welcome_offer": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "description": "Welcome discount of the new `managed_account` row, or `null` when none applies (no welcome campaign is open, its tax ID already had one, the account already exists or the row is not charged). `monthly_amount_cents` of the row never includes it.",
+                        "properties": {
+                            "percent_off": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 100,
+                                "example": 50,
+                                "description": "Discount on the price of the plan, as a whole-number percentage. Additional tax IDs and employee seats have no discount."
+                            },
+                            "months": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "example": 2,
+                                "description": "Months the discount was granted for."
+                            },
+                            "ends_on": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "format": "date",
+                                "example": null,
+                                "description": "Day the discount ends (`YYYY-MM-DD`): every renewal before it keeps the discount. `null` in the preview of a new account: it is granted when the account is provisioned."
+                            },
+                            "monthly_amount_cents": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "example": 600,
+                                "description": "What you pay per month for this account while the discount lasts, without VAT, in cents."
+                            },
+                            "full_price_from": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "format": "date",
+                                "example": "2027-01-01",
+                                "description": "First renewal charged at full price (`YYYY-MM-DD`), or `null` when it is not known. A period already paid at a discount is never charged again."
+                            }
+                        },
+                        "required": [
+                            "percent_off",
+                            "months",
+                            "ends_on",
+                            "monthly_amount_cents",
+                            "full_price_from"
+                        ]
                     }
                 },
                 "required": [
@@ -651306,7 +652888,8 @@
                     "customers_queued",
                     "customers_code",
                     "name",
-                    "company_id"
+                    "company_id",
+                    "welcome_offer"
                 ],
                 "title": "ManagedAccountImportRow"
             },
@@ -651446,15 +653029,14 @@
                     },
                     "prorated_amount_cents": {
                         "type": "integer",
-                        "minimum": 0,
-                        "example": 1250,
-                        "description": "Prorated net amount charged to your account at once, in cents (upgrade only; 0 otherwise)."
+                        "example": 105,
+                        "description": "Prorated net amount charged to your account at once, in cents (upgrade only; 0 otherwise). With `pricing_model: graduated` it can be negative, a credit: the change can move other accounts to a cheaper tier."
                     },
                     "next_invoice_amount_cents": {
                         "type": "integer",
                         "minimum": 0,
-                        "example": 3500,
-                        "description": "Monthly fee of the requested plan on the next periodic invoice, in cents (0 when not charged to your account)."
+                        "example": 1200,
+                        "description": "Monthly fee of the requested plan on the next periodic invoice, in cents (0 when not charged to your account). With `pricing_model: graduated` it is what you will pay per month for the whole account: plan, additional tax IDs and employee seats, without the welcome discount."
                     },
                     "currency": {
                         "type": "string",
@@ -651499,6 +653081,68 @@
                                 "tax_id"
                             ]
                         }
+                    },
+                    "pricing_model": {
+                        "type": "string",
+                        "enum": [
+                            "plan",
+                            "graduated"
+                        ],
+                        "example": "graduated",
+                        "description": "How your managed accounts are priced. `plan`: each account pays the price of its plan. `graduated`: the price depends on how many managed accounts and additional tax IDs you already pay for."
+                    },
+                    "welcome_offer": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "description": "Welcome discount this account would keep with the requested plan, or `null` when it has none or it would have ended by the time that plan starts being paid.",
+                        "properties": {
+                            "percent_off": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 100,
+                                "example": 50,
+                                "description": "Discount on the price of the plan, as a whole-number percentage. Additional tax IDs and employee seats have no discount."
+                            },
+                            "months": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "example": 2,
+                                "description": "Months the discount was granted for."
+                            },
+                            "ends_on": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "format": "date",
+                                "example": "2026-11-27",
+                                "description": "Day the discount ends (`YYYY-MM-DD`): every renewal before it keeps the discount. `null` in the preview of a new account: it is granted when the account is provisioned."
+                            },
+                            "monthly_amount_cents": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "example": 600,
+                                "description": "What you pay per month for this account while the discount lasts, without VAT, in cents."
+                            },
+                            "full_price_from": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "format": "date",
+                                "example": "2026-11-27",
+                                "description": "First renewal charged at full price (`YYYY-MM-DD`), or `null` when it is not known. A period already paid at a discount is never charged again."
+                            }
+                        },
+                        "required": [
+                            "percent_off",
+                            "months",
+                            "ends_on",
+                            "monthly_amount_cents",
+                            "full_price_from"
+                        ]
                     }
                 },
                 "required": [
@@ -651511,7 +653155,9 @@
                     "next_invoice_amount_cents",
                     "currency",
                     "renews_at",
-                    "deactivates"
+                    "deactivates",
+                    "pricing_model",
+                    "welcome_offer"
                 ],
                 "title": "ManagedAccountPlanChangePreview"
             },
@@ -651530,7 +653176,7 @@
                     "amount_cents": {
                         "type": "integer",
                         "minimum": 0,
-                        "example": 1250,
+                        "example": 300,
                         "description": "Taxable base (without VAT) charged today, in cents."
                     },
                     "tax_amount_cents": {
@@ -651539,7 +653185,7 @@
                             "null"
                         ],
                         "minimum": 0,
-                        "example": 263,
+                        "example": 63,
                         "description": "VAT of `amount_cents`, in cents. `null` when something is charged but no rate could be computed."
                     },
                     "total_cents": {
@@ -651548,7 +653194,7 @@
                             "null"
                         ],
                         "minimum": 0,
-                        "example": 1513,
+                        "example": 363,
                         "description": "`amount_cents` plus `tax_amount_cents`: what is charged, in cents. `null` when the VAT could not be computed: do not present `amount_cents` as the total."
                     },
                     "tax_rate": {
@@ -651579,8 +653225,8 @@
                             "null"
                         ],
                         "minimum": 0,
-                        "example": 3500,
-                        "description": "Monthly price of the requested plan, without VAT, in cents, or `null`."
+                        "example": 1200,
+                        "description": "What the new account adds to your monthly fee, without VAT and without the welcome discount, in cents, or `null`. With `pricing_model: plan` it is the monthly price of the requested plan; with `graduated` it can be lower than `account_monthly_amount_cents`, because one more account can move others to a cheaper tier."
                     },
                     "is_first_seat": {
                         "type": "boolean",
@@ -651593,7 +653239,7 @@
                             "null"
                         ],
                         "minimum": 0,
-                        "example": 4,
+                        "example": 6,
                         "description": "Units of the joint monthly fee that follows (your whole book plus the requested plan), or `null`."
                     },
                     "recurring_base_cents": {
@@ -651602,7 +653248,7 @@
                             "null"
                         ],
                         "minimum": 0,
-                        "example": 14000,
+                        "example": 8100,
                         "description": "Joint monthly fee that follows, taxable base, in cents, or `null`."
                     },
                     "recurring_total_cents": {
@@ -651611,7 +653257,7 @@
                             "null"
                         ],
                         "minimum": 0,
-                        "example": 16940,
+                        "example": 9801,
                         "description": "Joint monthly fee that follows with VAT, in cents; `null` without a VAT rate."
                     },
                     "requires_payment_method": {
@@ -651641,6 +653287,86 @@
                         ],
                         "example": null,
                         "description": "Why nothing is charged today: `no_immediate_charge` (test key or no real charge). `null` when something is charged."
+                    },
+                    "pricing_model": {
+                        "type": "string",
+                        "enum": [
+                            "plan",
+                            "graduated"
+                        ],
+                        "example": "graduated",
+                        "description": "How your managed accounts are priced. `plan`: each account pays the price of its plan. `graduated`: the price depends on how many managed accounts and additional tax IDs you already pay for."
+                    },
+                    "welcome_offer": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "description": "Welcome discount the new account would get if it were provisioned now, or `null` when none applies: no welcome campaign is open, `pricing_model` is `plan`, nothing is really charged or the tax ID already had one. It is granted once per tax ID: without `tax_id` it is announced assuming that the tax ID never had one.",
+                        "properties": {
+                            "percent_off": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 100,
+                                "example": 50,
+                                "description": "Discount on the price of the plan, as a whole-number percentage. Additional tax IDs and employee seats have no discount."
+                            },
+                            "months": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "example": 2,
+                                "description": "Months the discount was granted for."
+                            },
+                            "ends_on": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "format": "date",
+                                "example": null,
+                                "description": "Day the discount ends (`YYYY-MM-DD`): every renewal before it keeps the discount. `null` in the preview of a new account: it is granted when the account is provisioned."
+                            },
+                            "monthly_amount_cents": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "example": 600,
+                                "description": "What you pay per month for this account while the discount lasts, without VAT, in cents."
+                            },
+                            "full_price_from": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "format": "date",
+                                "example": "2027-01-01",
+                                "description": "First renewal charged at full price (`YYYY-MM-DD`), or `null` when it is not known. A period already paid at a discount is never charged again."
+                            }
+                        },
+                        "required": [
+                            "percent_off",
+                            "months",
+                            "ends_on",
+                            "monthly_amount_cents",
+                            "full_price_from"
+                        ]
+                    },
+                    "account_monthly_amount_cents": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "minimum": 0,
+                        "example": 1200,
+                        "description": "What you will pay per month for this account, without VAT and without the welcome discount, in cents. `null` with `pricing_model: plan` and when nothing is really charged."
+                    },
+                    "additional_nif_next_cents": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "minimum": 0,
+                        "example": 1200,
+                        "description": "Monthly price of the first additional tax ID of this account, without VAT, in cents. `null` with `pricing_model: plan`, when nothing is really charged and when the plan admits no additional tax IDs."
                     }
                 },
                 "required": [
@@ -651660,7 +653386,11 @@
                     "requires_active_plan",
                     "included_in_trial",
                     "already_covered",
-                    "zero_reason"
+                    "zero_reason",
+                    "pricing_model",
+                    "welcome_offer",
+                    "account_monthly_amount_cents",
+                    "additional_nif_next_cents"
                 ],
                 "title": "ManagedAccountProvisioningPreview"
             },
@@ -651925,6 +653655,59 @@
                         "example": "2026-10-27T09:00:00+00:00",
                         "description": "End of the current billing period of the plan (ISO 8601): when a pending downgrade takes effect and the next periodic invoice is issued. `null` when the account is not charged to your account."
                     },
+                    "welcome_offer": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "description": "Welcome discount in force for this account, or `null` when it has none: it already ended, it was never granted (no welcome campaign was open, or its tax ID had already had one) or the account is not charged to your account.",
+                        "properties": {
+                            "percent_off": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 100,
+                                "example": 50,
+                                "description": "Discount on the price of the plan, as a whole-number percentage. Additional tax IDs and employee seats have no discount."
+                            },
+                            "months": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "example": 2,
+                                "description": "Months the discount was granted for."
+                            },
+                            "ends_on": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "format": "date",
+                                "example": "2026-11-27",
+                                "description": "Day the discount ends (`YYYY-MM-DD`): every renewal before it keeps the discount. `null` in the preview of a new account: it is granted when the account is provisioned."
+                            },
+                            "monthly_amount_cents": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "example": 600,
+                                "description": "What you pay per month for this account while the discount lasts, without VAT, in cents."
+                            },
+                            "full_price_from": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "format": "date",
+                                "example": "2026-11-27",
+                                "description": "First renewal charged at full price (`YYYY-MM-DD`), or `null` when it is not known. A period already paid at a discount is never charged again."
+                            }
+                        },
+                        "required": [
+                            "percent_off",
+                            "months",
+                            "ends_on",
+                            "monthly_amount_cents",
+                            "full_price_from"
+                        ]
+                    },
                     "claim_token": {
                         "type": [
                             "string",
@@ -651978,6 +653761,7 @@
                     "claim",
                     "payment_assumed_at",
                     "plan_renews_at",
+                    "welcome_offer",
                     "claim_token",
                     "claim_url",
                     "claim_expires_at",
@@ -706193,6 +707977,7 @@
                             "account.import_completed",
                             "account.seats_updated",
                             "account.offer_package_ended",
+                            "account.document_quota_threshold_crossed",
                             null
                         ]
                     }
@@ -730078,7 +731863,8 @@
                                 "account.nif_archived",
                                 "account.import_completed",
                                 "account.seats_updated",
-                                "account.offer_package_ended"
+                                "account.offer_package_ended",
+                                "account.document_quota_threshold_crossed"
                             ]
                         },
                         "minItems": 1
@@ -771931,7 +773717,7 @@
                                     "error": {
                                         "type": "payment_required_error",
                                         "code": "plan_limit_exceeded",
-                                        "message": "Has alcanzado el l\u00edmite anual de documentos de tu plan (7/7). El periodo termina el 2027-03-14; ampl\u00eda el plan para seguir creando documentos ahora.",
+                                        "message": "Has alcanzado el l\u00edmite anual de documentos de tu plan (7/7). El periodo termina el 14/03/2027; ampl\u00eda el plan para seguir creando documentos ahora.",
                                         "param": null,
                                         "details": {
                                             "resource": "documents_year",
@@ -771967,7 +773753,7 @@
                                         "type": "payment_required_error",
                                         "code": "additional_nif_charge_failed",
                                         "subcode": "additional_nif_charge_failed",
-                                        "message": "No se pudo cobrar el NIF adicional de la cuenta. Detalle: card_declined.",
+                                        "message": "No se ha podido cobrar el NIF adicional. Revisa el m\u00e9todo de pago de la cuenta y vuelve a intentarlo. No se ha cambiado nada.",
                                         "param": null,
                                         "doc_url": "https://docs.factuarea.com/guides/errors#additional_nif_charge_failed",
                                         "request_id": "req_01HKQS5NADDNIFCHARGEFAIL02"

@@ -234,10 +234,10 @@ func TestCommandTreeClassifiesEveryManifestField(t *testing.T) {
 }
 
 // commandTreeOperationsFrozen es el número de operaciones del contrato público
-// final que embebe el binario (1347 operaciones en 1078 paths, huella canónica
-// 0337d083…, sha256 del documento b436955a…); el binario publica un comando por
+// final que embebe el binario (1348 operaciones en 1079 paths, huella canónica
+// 45e32dd3…, sha256 del documento 03f197f4…); el binario publica un comando por
 // operación.
-const commandTreeOperationsFrozen = 1347
+const commandTreeOperationsFrozen = 1348
 
 // TestCommandTreeCoversTheFrozenContract fija que el binario publica UN comando
 // por operación del contrato final.

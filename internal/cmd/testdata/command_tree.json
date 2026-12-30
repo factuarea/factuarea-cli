@@ -74,6 +74,10 @@
       {
         "name": "plan",
         "type": "string"
+      },
+      {
+        "name": "tax_id",
+        "type": "string"
       }
     ],
     "irreversible": false,
@@ -571,6 +575,21 @@
     "irreversible": false,
     "mutating": true,
     "operation_id": "public-api.v1.account.connect_return_domains.delete",
+    "optional_args": {
+      "account": "--account"
+    },
+    "paginated": false
+  },
+  {
+    "args": [
+      "account"
+    ],
+    "binary": false,
+    "command": "factuarea account document-overage",
+    "flags": [],
+    "irreversible": false,
+    "mutating": false,
+    "operation_id": "public-api.v1.account.document_overage",
     "optional_args": {
       "account": "--account"
     },
